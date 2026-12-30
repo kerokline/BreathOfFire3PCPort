@@ -101,8 +101,8 @@ accessor	src/game/scenario_harness.cpp	at::kCounter	1	case 6: Byte(at::kCounter)
 accessor	src/game/scenario_harness.cpp	at::kMenuTimer	1	if (v % 3 == 2) Byte(at::kMenuTimer)[0] = b;
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectAngle_Mean	1	{" ", bof3::addr::EffectAngle_Mean, 0x44, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectAngle_Mean), 0xFFFFFFFFu, false, Shape::kCall},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind01_Start	1	{" ", bof3::addr::EffectKind01_Start, 0x23, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind01_Start), 0, false, Shape::kEffect, 0, 2, 0, 1},
-accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18Sub0F_Open	1	{" ", bof3::addr::EffectKind18Sub0F_Open, 0xD1, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub0F_Open), 0, false, Shape::kEffect, 0, 16, 6, 0x18},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18Sub04_Run	1	{" ", bof3::addr::EffectKind18Sub04_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub04_Run), 0, false, Shape::kEffect, 0, 0, 4, 0x18},
+accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind18Sub0F_Open	1	{" ", bof3::addr::EffectKind18Sub0F_Open, 0xD1, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind18Sub0F_Open), 0, false, Shape::kEffect, 0, 16, 6, 0x18},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind21_Run	1	{" ", bof3::addr::EffectKind21_Run, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind21_Run), 0, false, Shape::kEffect, 0, 6, 0, 0x21},
 accessor	src/game/scenario_harness_ekh.cpp	bof3::addr::EffectKind73_SparkInit	1	{" ", bof3::addr::EffectKind73_SparkInit, 0x41, nullptr, 0, nullptr, 0, nullptr, 0, InPlace(bof3::addr::EffectKind73_SparkInit), 0, false, Shape::kCall, ArgAt(0, Arg::kEffect)},
 literal	src/game/area/area_100.cpp	0x460000	1	tE->x = 0x460000;

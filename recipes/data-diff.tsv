@@ -3,7 +3,7 @@
 # PC's: its key, `hole` (the PC's non-zero, the image's zero or missing) or `differ`, and where
 # the image's bytes came from. Keys, verdicts and provenance only - no value (CLAUDE.md rule 1).
 # Every row is listed in recipes/data-known.toml; `data_diff.py check` holds that in CI.
-# views: 165b4b3428b03ccbe82418de6a28cf34aa167e463957747fec1956825a147139
+# views: de0dd17368d619aaf1fd491fa53920f5c078ae9f45773feaf38c901865a8ab00
 # image: psp-eu 8c57b097c176f7bb9069dd8bf96110d579791ab88568208c02bad1debd718819
 # image: psp-jp a921c7cd9b9e69a5c5f26532330671bdbd411317435559f6fac8d7d1ed0c0823
 # image: psx-de b8d0505f6827e940cfdce377e27128ba7d6cfe5fa6ba8143a5c8c466db62bc8b

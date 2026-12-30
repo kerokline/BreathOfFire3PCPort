@@ -1258,7 +1258,6 @@ site	src/game/area/area_171.cpp	158	record	Mem	t.rects + 4 + found * at::kRectSt
 site	src/game/area/area_171.cpp	195	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_171.cpp	201	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_171.cpp	250	global	B	Party_Members_addr + 0x89	0x802dc9	-	inside	Party_Members+0x89	records::PartyMember	0
-site	src/game/area/area_171.cpp	251	global	B	AreaW4b_GateKey_addr	0x903db6	-	exact	AreaW4b_GateKey	unsigned char	0
 site	src/game/area/area_171.cpp	259	global	B	Party_Members_addr + 0x89	0x802dc9	-	inside	Party_Members+0x89	records::PartyMember	0
 site	src/game/area/area_171.cpp	293	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
 site	src/game/area/area_171.cpp	301	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
@@ -1412,8 +1411,8 @@ site	src/game/area/area_184.cpp	134	global	B	Rest4b_BoardFlag_addr + 2	0x939a3e	
 site	src/game/area/area_185.cpp	43	global	Mem	at::kMessage	0x7dee48	-	none	-	-	0
 site	src/game/area/area_185.cpp	45	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	0
 site	src/game/area/area_185.cpp	50	global	Ptr	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
-site	src/game/area/area_185.cpp	77	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/area/area_185.cpp	77	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
+site	src/game/area/area_185.cpp	77	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/area/area_185.cpp	77	global	Mem	ReturnPoint_Z_addr	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
 site	src/game/area/area_185.cpp	91	global	B	Rest4b_BoardFlag_addr	0x939a3c	-	exact	Rest4b_BoardFlag	unsigned char	0
 site	src/game/area/area_185.cpp	103	global	B	AreaW4d_HookArmed_addr	0x9046cf	-	exact	AreaW4d_HookArmed	unsigned char	0
@@ -1458,8 +1457,8 @@ site	src/game/area/area_186.cpp	126	global	B	AreaW0a_TailKind_addr	0x9039f3	-	ex
 site	src/game/area/area_187.cpp	40	global	Mem	at::kMessage	0x7dee48	-	none	-	-	0
 site	src/game/area/area_187.cpp	42	global	B	AreaW0c_ChoiceAnswer_addr	0x7dee67	-	exact	AreaW0c_ChoiceAnswer	signed char	0
 site	src/game/area/area_187.cpp	44	global	Mem	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/area/area_187.cpp	48	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/area/area_187.cpp	48	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
+site	src/game/area/area_187.cpp	48	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/area/area_187.cpp	48	global	Mem	ReturnPoint_Z_addr	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
 site	src/game/area/area_187.cpp	59	global	Ptr	AreaW1a_FocusObject_addr	0x903804	-	exact	AreaW1a_FocusObject	unsigned long	0
 site	src/game/area/area_187.cpp	60	global	B	Area187_FocusPairs_addr + static_cast<U>(first * 2)	0x645a5c	-	exact	Area187_FocusPairs	unsigned char	0
@@ -1517,9 +1516,9 @@ site	src/game/area/area_189.cpp	50	global	Mem	Cond_Flags_addr + 0x70	0x904000	-	
 site	src/game/area/area_189.cpp	62	record	Mem	table + index * 4u	-	-	-	-	-	0
 site	src/game/area/area_189.cpp	69	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
 site	src/game/area/area_189.cpp	70	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
+site	src/game/area/area_189.cpp	87	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	0
 site	src/game/area/area_189.cpp	87	global	B	AreaEntry_PendingFlags_addr	0x905b88	-	exact	AreaEntry_PendingFlags	unsigned char	0
 site	src/game/area/area_189.cpp	87	global	Mem	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	0
-site	src/game/area/area_189.cpp	87	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	0
 site	src/game/area/area_189.cpp	87	global	Mem	at::kPendingX	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	0
 site	src/game/area/area_189.cpp	95	global	B	Area189_FacingJitter_addr + r	0x64759c	-	exact	Area189_FacingJitter	signed char	0
 site	src/game/area/area_189.cpp	95	global	B	ReturnPoint_Facing_addr	0x904153	-	exact	ReturnPoint_Facing	unsigned char	0
@@ -1601,8 +1600,8 @@ site	src/game/area/area_191.cpp	229	global	B	Area189_StepsSinceEvent_addr	0x929e
 site	src/game/area/area_191.cpp	230	global	B	Area189_EventsInRow_addr	0x9036d0	-	exact	Area189_EventsInRow	unsigned char	0
 site	src/game/area/area_191.cpp	231	global	B	at::kWalkCount	0x90405e	-	inside	Cond_Flags+0xce	unsigned char	0
 site	src/game/area/area_191.cpp	233	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	0
-site	src/game/area/area_191.cpp	239	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/area/area_191.cpp	239	global	Mem	ReturnPoint_Area_addr	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
+site	src/game/area/area_191.cpp	239	global	Mem	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/area/area_191.cpp	239	global	Mem	ReturnPoint_Z_addr	0x90414c	-	exact	ReturnPoint_Z	unsigned long	0
 site	src/game/area/area_191.cpp	241	global	B	at::kSavedCount	0x904152	-	exact	ReturnPoint_Away	unsigned char	0
 site	src/game/area/area_191.cpp	243	global	B	AreaW0a_TailKind_addr	0x9039f3	-	exact	AreaW0a_TailKind	signed char	0
@@ -2772,7 +2771,7 @@ site	src/game/area/area_w0b_fuzz.cpp	274	global	Mem	AreaW0c_TailState_addr	0x903
 site	src/game/area/area_w0b_fuzz.cpp	277	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w0b_fuzz.cpp	278	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w0b_fuzz.cpp	279	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
-site	src/game/area/area_w0b_fuzz.cpp	280	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/area/area_w0b_fuzz.cpp	280	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/area/area_w0b_fuzz.cpp	296	global	Mem	Area16_PlateAnims_addr	0x5e5be0	-	exact	Area16_PlateAnims	unsigned char	1
 site	src/game/area/area_w0b_fuzz.cpp	297	global	Mem	Area16_Directions_addr	0x5e6014	-	exact	Area16_Directions	short	1
 site	src/game/area/area_w0b_fuzz.cpp	298	global	Mem	Area16_DriftUV_addr	0x5e6034	-	exact	Area16_DriftUV	unsigned char	1
@@ -2896,7 +2895,7 @@ site	src/game/area/area_w1b_fuzz.cpp	69	global	SetPointer	Field_ActiveMember_add
 site	src/game/area/area_w1b_fuzz.cpp	123	global	Mem	Area42_Rank_addr	0x675a00	-	exact	Area42_Rank	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	123	global	-	at::kFlagsCC	0x9040cc	-	none	-	-	1
 site	src/game/area/area_w1b_fuzz.cpp	151	global	Mem	Party_Members_addr + 0x89	0x802dc9	-	inside	Party_Members+0x89	records::PartyMember	1
-site	src/game/area/area_w1b_fuzz.cpp	152	global	Mem	Character_IndexById_addr + Mem(Party_Members_addr + 0x89)[0] % 24	0x66972c	-	exact	Character_IndexById	unsigned char	1
+site	src/game/area/area_w1b_fuzz.cpp	152	global	Mem	Character_IndexById_addr + Mem(Party_Members_addr + 0x89)[0]	0x66972c	-	exact	Character_IndexById	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	152	global	Mem	Party_Members_addr + 0x89	0x802dc9	-	inside	Party_Members+0x89	records::PartyMember	1
 site	src/game/area/area_w1b_fuzz.cpp	153	global	Mem	Area42_Rank_addr	0x675a00	-	exact	Area42_Rank	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	154	global	Mem	at::kTailTimer	0x9039f6	-	none	-	-	1
@@ -2939,7 +2938,7 @@ site	src/game/area/area_w1b_fuzz.cpp	591	global	Mem	AreaW0c_TailState_addr	0x903
 site	src/game/area/area_w1b_fuzz.cpp	594	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1b_fuzz.cpp	595	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w1b_fuzz.cpp	596	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
-site	src/game/area/area_w1b_fuzz.cpp	597	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/area/area_w1b_fuzz.cpp	597	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/area/area_w1b_fuzz.cpp	613	global	Mem	Area45_PlateAnims_addr	0x5f7098	-	exact	Area45_PlateAnims	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	614	global	Mem	Area45_Directions_addr	0x5f770c	-	exact	Area45_Directions	unsigned char	1
 site	src/game/area/area_w1b_fuzz.cpp	615	global	Mem	Area45_DriftUV_addr	0x5f772c	-	exact	Area45_DriftUV	unsigned char	1
@@ -3074,7 +3073,7 @@ site	src/game/area/area_w1e_fuzz.cpp	293	global	Mem	AreaW0c_TailState_addr	0x903
 site	src/game/area/area_w1e_fuzz.cpp	296	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w1e_fuzz.cpp	297	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w1e_fuzz.cpp	298	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
-site	src/game/area/area_w1e_fuzz.cpp	299	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/area/area_w1e_fuzz.cpp	299	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/area/area_w1e_fuzz.cpp	315	global	Mem	Area65_PlateAnims_addr	0x6043c8	-	exact	Area65_PlateAnims	unsigned char	1
 site	src/game/area/area_w1e_fuzz.cpp	316	global	Mem	Area65_PlaceMessages_addr	0x604714	-	exact	Area65_PlaceMessages	unsigned short	1
 site	src/game/area/area_w1e_fuzz.cpp	317	global	Mem	Area65_Directions_addr	0x604938	-	exact	Area65_Directions	short	1
@@ -3244,7 +3243,7 @@ site	src/game/area/area_w2b_fuzz.cpp	578	global	Mem	AreaW0c_TailState_addr	0x903
 site	src/game/area/area_w2b_fuzz.cpp	581	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w2b_fuzz.cpp	582	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w2b_fuzz.cpp	583	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
-site	src/game/area/area_w2b_fuzz.cpp	584	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/area/area_w2b_fuzz.cpp	584	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/area/area_w2b_fuzz.cpp	598	global	Mem	Party_Members_addr + 0x36	0x802d76	-	inside	Party_Members+0x36	records::PartyMember	1
 site	src/game/area/area_w2b_fuzz.cpp	598	global	Mem	Party_Members_addr + 0x3a	0x802d7a	-	inside	Party_Members+0x3a	records::PartyMember	1
 site	src/game/area/area_w2b_fuzz.cpp	600	record	Mem	t.cells + (CellRecords() - 1) * 4	-	-	-	-	-	1
@@ -3524,7 +3523,7 @@ site	src/game/area/area_w3a_fuzz.cpp	340	global	Mem	AreaW0c_TailState_addr	0x903
 site	src/game/area/area_w3a_fuzz.cpp	343	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3a_fuzz.cpp	344	global	Mem	at::kLeaderCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w3a_fuzz.cpp	345	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
-site	src/game/area/area_w3a_fuzz.cpp	346	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/area/area_w3a_fuzz.cpp	346	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/area/area_w3a_fuzz.cpp	360	global	Mem	Party_Members_addr + 0x36	0x802d76	-	inside	Party_Members+0x36	records::PartyMember	1
 site	src/game/area/area_w3a_fuzz.cpp	360	global	Mem	Party_Members_addr + 0x3a	0x802d7a	-	inside	Party_Members+0x3a	records::PartyMember	1
 site	src/game/area/area_w3a_fuzz.cpp	362	record	Mem	t.cells + (CellRecords() - 1) * 4	-	-	-	-	-	1
@@ -3833,7 +3832,7 @@ site	src/game/area/area_w3f_fuzz.cpp	461	global	Mem	at::kMessage	0x7dee48	-	none
 site	src/game/area/area_w3f_fuzz.cpp	508	global	B	Party_Members_addr + 0x89	0x802dc9	-	inside	Party_Members+0x89	records::PartyMember	1
 site	src/game/area/area_w3f_fuzz.cpp	513	global	B	Party_Members_addr + 0x321	0x803061	-	inside	Party_Members+0x321	records::PartyMember	1
 site	src/game/area/area_w3f_fuzz.cpp	531	global	SetPointer	Field_State_addr	0x905d98	-	exact	Field_State	unsigned char *	1
-site	src/game/area/area_w3f_fuzz.cpp	531	global	Mem	static_cast<U>(static_cast<std::int32_t>(Party_Members_addr) + off	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/area/area_w3f_fuzz.cpp	531	global	Mem	static_cast<U>(static_cast<std::int32_t>(Party_Members_addr)	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/area/area_w3f_fuzz.cpp	542	global	Mem	Party_Members_addr + 0x36	0x802d76	-	inside	Party_Members+0x36	records::PartyMember	1
 site	src/game/area/area_w3f_fuzz.cpp	546	global	B	Party_Members_addr + 0x8	0x802d48	-	inside	Party_Members+0x8	records::PartyMember	1
 site	src/game/area/area_w3f_fuzz.cpp	553	global	B	AreaW0c_TailState_addr	0x9039f4	-	exact	AreaW0c_TailState	signed char	1
@@ -3883,7 +3882,7 @@ site	src/game/area/area_w3g_fuzz.cpp	763	global	Mem	AreaW0c_TailState_addr	0x903
 site	src/game/area/area_w3g_fuzz.cpp	766	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	767	global	Mem	kFzCellX	0x905e66	-	inside	Field_Kind2X+0x2	long	1
 site	src/game/area/area_w3g_fuzz.cpp	768	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
-site	src/game/area/area_w3g_fuzz.cpp	769	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 0x3a)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/area/area_w3g_fuzz.cpp	769	global	Mem	v & 1 ? (Party_Members_addr + 0x36) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/area/area_w3g_fuzz.cpp	778	global	Mem	Area151_PlateAnims_addr + (kFzAnimCount - 1) * 4	0x636a80	-	inside	Area151_PlateAnims+0x18	unsigned char	1
 site	src/game/area/area_w3g_fuzz.cpp	778	global	Mem	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
 site	src/game/area/area_w3g_fuzz.cpp	784	global	Mem	Area151_PlateAnims_addr	0x636a68	-	exact	Area151_PlateAnims	unsigned char	1
@@ -4052,7 +4051,7 @@ site	src/game/area/area_w4b_fuzz.cpp	666	global	Mem	at::kTailTimer	0x9039f6	-	no
 site	src/game/area/area_w4b_fuzz.cpp	667	global	B	Field_Kind2Hold_addr	0x929f12	-	exact	Field_Kind2Hold	unsigned char	1
 site	src/game/area/area_w4b_fuzz.cpp	674	global	B	Party_Members_addr + 0x8	0x802d48	-	inside	Party_Members+0x8	records::PartyMember	1
 site	src/game/area/area_w4b_fuzz.cpp	708	global	B	Party_Members_addr + 0x89	0x802dc9	-	inside	Party_Members+0x89	records::PartyMember	1
-site	src/game/area/area_w4b_fuzz.cpp	709	global	B	AreaW4b_GateKey_addr	0x903db6	-	exact	AreaW4b_GateKey	unsigned char	1
+site	src/game/area/area_w4b_fuzz.cpp	709	global	B	CharacterRecords_addr + 5 * 0xA4 + 0x12	0x903db6	-	inside	CharacterRecords+0x346	records::CharRecord	1
 site	src/game/area/area_w4b_fuzz.cpp	721	global	B	Party_Members_addr + 0x137	0x802e77	-	inside	Party_Members+0x137	records::PartyMember	1
 site	src/game/area/area_w4b_fuzz.cpp	768	global	B	at::kCounter0	0x903848	-	none	-	-	1
 site	src/game/area/area_w4b_fuzz.cpp	774	global	B	at::kCounter3	0x90384b	-	none	-	-	1
@@ -4333,7 +4332,7 @@ site	src/game/area_harness.cpp	482	global	Mem	Field_MemberCount_addr	0x929ec0	-	
 site	src/game/area_harness.cpp	483	global	Mem	at::kMessage	0x7dee48	-	none	-	-	1
 site	src/game/area_harness.cpp	517	global	Mem	Sprite_Objects_addr + (k % at::kObjectCount) * at::kObjectSt	0x7dee80	-	exact	Sprite_Objects	records::SpriteObject	1
 site	src/game/area_harness.cpp	521	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>((static_cas	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
-site	src/game/area_harness.cpp	523	global	Mem	Party_Members_addr + (member % at::kPartyCount) * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/area_harness.cpp	523	global	Mem	Party_Members_addr + (member % at::kPartyCount) * at::kParty	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/area_harness.cpp	526	global	Mem	Area_Descriptors_addr + 4 * area	0x667590	-	exact	Area_Descriptors	unsigned char *	1
 site	src/game/area_harness.cpp	597	record	Mem	d.at + d.stride * i	-	-	-	-	-	1
 site	src/game/area_harness.cpp	613	global	-	at::kMapBytes	0x905d94	-	exact	AreaMap_Bytes	const unsigned char *	1
@@ -4364,9 +4363,9 @@ site	src/game/battle/battle_2.cpp	64	global	At	at::kMagicId	0x904b80	-	none	-	-	
 site	src/game/battle/battle_2.cpp	65	global	At	at::kAbilityFlags	0x65c4dd	-	none	-	-	0
 site	src/game/battle/battle_2.cpp	67	global	SetPtrAtBattleFlow	at::kTasks	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
 site	src/game/battle/battle_2.cpp	74	global	At	at::kAbilityRows	0x64c1d0	-	exact	AbilityMagic_Rows	-	0
-site	src/game/battle/battle_3.cpp	81	global	At	Party_Members_addr + 0x10 + (actor & 0xFF) * battle_damage::at::kP	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_3.cpp	81	global	At	Party_Members_addr + 0x10 + (actor & 0xFF) * battle_damage::	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_3.cpp	83	global	At	Battle_Enemies_addr + 0x80 + ((actor & 0xFF) - 3) * battle_d	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/battle/battle_3.cpp	134	global	At	Party_Members_addr + (member & 0xFF) * battle_e4::at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_3.cpp	134	global	At	Party_Members_addr + (member & 0xFF) * battle_e4::at::kParty	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_3.cpp	136	global	At	Battle_Enemies_addr + ((actor & 0xFF) - 3u) * battle_e4::at:	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/battle/battle_3.cpp	138	global	At	CharacterRecords_addr + (index & 0xFF) * battle_e4::at::kCha	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
 site	src/game/battle/battle_3.cpp	160	record	Long	r + x	-	param	-	-	-	0
@@ -4553,7 +4552,7 @@ site	src/game/battle/battle_5.cpp	148	global	At	WindowRecords_addr + 0x1B0 - sho
 site	src/game/battle/battle_5.cpp	174	global	At	Battle_Enemies_addr + rest_3g::at::kEnemyStride * i	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/battle/battle_5.cpp	186	global	At	Cond_Flags_addr + 0xd8 + (k >> 5) * 4	0x903f90	-	exact	Cond_Flags	unsigned char	0
 site	src/game/battle/battle_5.cpp	192	global	At	Cond_Flags_addr + 0xd8 + (k >> 5) * 4	0x903f90	-	exact	Cond_Flags	unsigned char	0
-site	src/game/battle/battle_action.cpp	90	global	At	Party_Members_addr + (actor & 0xFF) * battle_actions::at::kPartySt	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_action.cpp	90	global	At	Party_Members_addr + (actor & 0xFF) * battle_actions::at::kP	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_action.cpp	92	global	At	Battle_Enemies_addr + ((actor & 0xFF) - 3u) * battle_actions	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/battle/battle_action.cpp	100	record	L	table + (index & 0xFF) * 4	-	-	-	-	-	0
 site	src/game/battle/battle_action.cpp	114	global	At	battle_actions::at::kEventHook	0x904b6c	-	exact	BattleHook_Event	unsigned long	0
@@ -4575,7 +4574,7 @@ site	src/game/battle/battle_action.cpp	265	global	At	Battle_Enemies_addr + index
 site	src/game/battle/battle_action.cpp	267	global	At	WindowRecords_addr + index * battle_phases::at::kWindowSize	0x803160	-	exact	WindowRecords	records::WindowRecord	0
 site	src/game/battle/battle_action.cpp	273	global	PtrAtBattlePhases	battle_phases::at::kMenuRecord	0x939fa0	-	exact	BattleActorCopies_Command	unsigned long	0
 site	src/game/battle/battle_action.cpp	279	record	At	table + index * 4	-	-	-	-	-	0
-site	src/game/battle/battle_action.cpp	342	global	At	Party_Members_addr + (i & 0xFF) * battle_turn_steps::at::kPartyStr	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_action.cpp	342	global	At	Party_Members_addr + (i & 0xFF) * battle_turn_steps::at::kPa	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_action.cpp	354	record	At	table + index * 4	-	-	-	-	-	0
 site	src/game/battle/battle_action.cpp	501	global	BBattlePhases	battle_phases::at::kRoundFlags	0x904aa8	-	none	-	-	0
 site	src/game/battle/battle_action.cpp	505	global	BBattlePhases	battle_phases::at::kPhase	0x904aa0	-	none	-	-	0
@@ -5000,7 +4999,7 @@ site	src/game/battle/battle_actor_copies_fuzz.cpp	435	global	-	at::kConfirm	0x90
 site	src/game/battle/battle_actor_copies_fuzz.cpp	510	record	At	t.at + 4 * i	-	-	-	-	-	1
 site	src/game/battle/battle_actor_copies_fuzz.cpp	515	record	SetPtr	t.at + 4 * i	-	-	-	-	-	1
 site	src/game/battle/battle_actor_copies_fuzz.cpp	561	record	At	t.at + 4 * i	-	-	-	-	-	1
-site	src/game/battle/battle_banner.cpp	50	global	At	Party_Members_addr + (member & 0xFF) * battle_e4::at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_banner.cpp	50	global	At	Party_Members_addr + (member & 0xFF) * battle_e4::at::kParty	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_banner.cpp	52	global	At	CharacterRecords_addr + (index & 0xFF) * battle_e4::at::kCha	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
 site	src/game/battle/battle_banner.cpp	81	record	PutWord	entry + 8	-	-	-	-	-	0
 site	src/game/battle/battle_banner.cpp	82	record	PutLong	entry + 4	-	-	-	-	-	0
@@ -5616,7 +5615,7 @@ site	src/game/battle/battle_fx.cpp	257	record	At	window + 0x1E	-	param	-	-	-	0
 site	src/game/battle/battle_fx.cpp	262	record	At	window + 4	-	param	-	-	-	0
 site	src/game/battle/battle_fx.cpp	264	record	At	window + 6	-	param	-	-	-	0
 site	src/game/battle/battle_fx.cpp	318	record	Long	slot + 0x80	-	-	-	-	-	0
-site	src/game/battle/battle_fx.cpp	325	global	At	Party_Members_addr + 0x130 + actor * battle_fx_tasks::at::kMemberS	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_fx.cpp	325	global	At	Party_Members_addr + 0x130 + actor * battle_fx_tasks::at::kM	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_fx.cpp	326	global	At	Battle_Enemies_addr + 0x110 + (actor - 3u) * battle_fx_tasks	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/battle/battle_fx.cpp	344	global	PtrAtRest3a	rest_3a::at::kTaskOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/battle/battle_fx.cpp	361	global	At	Party_Members_addr + index * rest_3a::at::kMemberSize	0x802d40	-	exact	Party_Members	records::PartyMember	0
@@ -5657,7 +5656,7 @@ site	src/game/battle/battle_fx.cpp	857	global	At	battle_fx_tasks::at::kRoundFlag
 site	src/game/battle/battle_fx.cpp	858	global	PtrAtBattleFxTasks	battle_fx_tasks::at::kTaskOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/battle/battle_fx.cpp	859	global	At	battle_fx_tasks::at::kTurnGate	0x904b34	-	none	-	-	0
 site	src/game/battle/battle_fx.cpp	864	global	PtrAtBattleFxTasks	battle_fx_tasks::at::kTaskOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/battle/battle_fx.cpp	865	global	At	Party_Members_addr + 0x90 + now * battle_fx_tasks::at::kMemberSize	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_fx.cpp	865	global	At	Party_Members_addr + 0x90 + now * battle_fx_tasks::at::kMemb	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_fx.cpp	868	global	PtrAtBattleFxTasks	battle_fx_tasks::at::kTaskOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/battle/battle_fx.cpp	869	global	At	Battle_Enemies_addr + 0x92 + (now - 3u) * battle_fx_tasks::a	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/battle/battle_fx.cpp	886	global	-	rest_3a::at::kStatusIcons	0x64b048	-	none	-	-	0
@@ -5682,7 +5681,7 @@ site	src/game/battle/battle_fx.cpp	1016	global	PtrAtBattleFxTasks	battle_fx_task
 site	src/game/battle/battle_fx.cpp	1017	global	At	battle_fx_tasks::at::kPhase	0x904aa0	-	none	-	-	0
 site	src/game/battle/battle_fx.cpp	1075	global	At	Field_State_addr	0x905d98	-	exact	Field_State	unsigned char *	0
 site	src/game/battle/battle_fx.cpp	1080	global	At	Gfx_ClutStripSource_addr + 0x1e00 + (palette << 6)	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	0
-site	src/game/battle/battle_fx.cpp	1082	global	At	Party_Members_addr + 0x90 + member * rest_3a::at::kMemberSize	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_fx.cpp	1082	global	At	Party_Members_addr + 0x90 + member * rest_3a::at::kMemberSiz	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_fx.cpp	1141	global	LRest3a	rest_3a::at::kFlags	0x904aa8	-	none	-	-	0
 site	src/game/battle/battle_fx.cpp	1159	record	At	table + set * 2	-	via=LRest3a	-	-	-	0
 site	src/game/battle/battle_fx.cpp	1170	global	At	battle_e2::at::kBackup	0x939ae0	-	none	-	-	0
@@ -5800,7 +5799,7 @@ site	src/game/battle/battle_item_cmd.cpp	151	global	BBattleActorCopies	battle_ac
 site	src/game/battle/battle_item_cmd.cpp	152	global	BBattleActorCopies	battle_actor_copies::at::kItemCursor	0x8033ac	-	inside	WindowRecords+0x24c	records::WindowRecord	0
 site	src/game/battle/battle_item_cmd.cpp	153	global	BBattleActorCopies	battle_actor_copies::at::kActorPages	0x9045fc	-	none	-	-	0
 site	src/game/battle/battle_item_cmd.cpp	154	global	BBattleActorCopies	battle_actor_copies::at::kActorPages	0x9045fc	-	none	-	-	0
-site	src/game/battle/battle_item_cmd.cpp	179	global	At	Party_Members_addr + (member & 0xFF) * battle_e4::at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_item_cmd.cpp	179	global	At	Party_Members_addr + (member & 0xFF) * battle_e4::at::kParty	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_item_cmd.cpp	181	global	At	CharacterRecords_addr + (index & 0xFF) * battle_e4::at::kCha	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
 site	src/game/battle/battle_item_cmd.cpp	187	global	Ptr	battle_e4::at::kCommand	0x939fa0	-	exact	BattleActorCopies_Command	unsigned long	0
 site	src/game/battle/battle_item_cmd.cpp	206	global	At	BattleE4_Step4_addr	0x904aa4	-	exact	BattleE4_Step4	unsigned char	0
@@ -5898,7 +5897,7 @@ site	src/game/battle/battle_item_cmd.cpp	1050	global	B	battle_e4::at::kHand	0x80
 site	src/game/battle/battle_item_cmd.cpp	1069	global	At	battle_menu_states::at::kRepeatLatch	0x7e01b8	-	none	-	-	0
 site	src/game/battle/battle_item_cmd.cpp	1130	global	At	BattleE4_Step4_addr	0x904aa4	-	exact	BattleE4_Step4	unsigned char	0
 site	src/game/battle/battle_item_cmd.cpp	1188	record	Long	list + 4	-	via=List	-	-	-	0
-site	src/game/battle/battle_item_cmd.cpp	1190	global	At	Party_Members_addr + actor * battle_menu_states::at::kMemberSize	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_item_cmd.cpp	1190	global	At	Party_Members_addr + actor * battle_menu_states::at::kMember	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_item_cmd.cpp	1200	record	SetWord	list + 0x10	-	via=List	-	-	-	0
 site	src/game/battle/battle_item_cmd.cpp	1204	record	SetWord	list + 0x10	-	via=List	-	-	-	0
 site	src/game/battle/battle_item_cmd.cpp	1219	record	SetWord	list + 0x12	-	via=List	-	-	-	0
@@ -6288,7 +6287,7 @@ site	src/game/battle/battle_obj.cpp	347	global	At	battle_windows::at::kPoseSet	0
 site	src/game/battle/battle_obj.cpp	355	global	At	battle_windows::at::kPoseMode	0x904aa8	-	none	-	-	0
 site	src/game/battle/battle_obj.cpp	369	global	At	battle_windows::at::kSkillFlags	0x65c4dd	-	none	-	-	0
 site	src/game/battle/battle_obj.cpp	419	global	At	battle_obj_states::at::kPhase	0x904aa0	-	none	-	-	0
-site	src/game/battle/battle_obj.cpp	422	global	At	Party_Members_addr + member * battle_obj_states::at::kMemberSize +	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/battle_obj.cpp	422	global	At	Party_Members_addr + member * battle_obj_states::at::kMember	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/battle_obj.cpp	426	global	At	battle_obj_states::at::kPhase	0x904aa0	-	none	-	-	0
 site	src/game/battle/battle_obj.cpp	429	global	At	battle_obj_states::at::kPhase	0x904aa0	-	none	-	-	0
 site	src/game/battle/battle_obj.cpp	434	global	At	battle_obj_states::at::kRoundFlags	0x904aa8	-	none	-	-	0
@@ -6381,7 +6380,7 @@ site	src/game/battle/battle_obj_states_fuzz.cpp	399	global	At	at::kPhase	0x904aa
 site	src/game/battle/battle_obj_states_fuzz.cpp	401	global	At	BattleActions_Step_addr	0x904aa1	-	exact	BattleActions_Step	unsigned char	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	402	global	At	BattleE4_AutoMember_addr	0x904aae	-	exact	BattleE4_AutoMember	unsigned char	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	403	global	At	BattleE4_AutoMember_addr	0x904aae	-	exact	BattleE4_AutoMember	unsigned char	1
-site	src/game/battle/battle_obj_states_fuzz.cpp	403	global	At	Party_Members_addr + At(BattleE4_AutoMember_addr)[0] * at::kMember	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/battle/battle_obj_states_fuzz.cpp	403	global	At	Party_Members_addr + At(BattleE4_AutoMember_addr)[0] * at::k	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	412	global	At	BattleE4_Picking_addr	0x904aaf	-	exact	BattleE4_Picking	unsigned char	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	426	global	At	BattlePhases_B89_addr	0x904b89	-	exact	BattlePhases_B89	unsigned char	1
 site	src/game/battle/battle_obj_states_fuzz.cpp	454	global	At	at::kRoundFlags	0x904aa8	-	none	-	-	1
@@ -6669,7 +6668,7 @@ site	src/game/battle/battle_sprites_fuzz.cpp	90	global	At	Battle_Enemies_addr + 
 site	src/game/battle/battle_sprites_fuzz.cpp	105	global	At	at::kTarget	0x904b44	-	none	-	-	1
 site	src/game/battle/battle_sprites_fuzz.cpp	106	global	At	at::kActor	0x904b34	-	none	-	-	1
 site	src/game/battle/battle_sprites_fuzz.cpp	107	record	SetWord	g_mine.action + 2	-	-	-	-	-	1
-site	src/game/battle/battle_sprites_fuzz.cpp	110	global	At	Party_Members_addr + ((h >> 20) % 3) * at::kPartyStride + kOffsets	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/battle/battle_sprites_fuzz.cpp	110	global	At	Party_Members_addr + ((h >> 20) % 3) * at::kPartyStride + kO	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/battle/battle_sprites_fuzz.cpp	115	global	At	Battle_Enemies_addr + ((h >> 20) % 8) * at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
 site	src/game/battle/battle_sprites_fuzz.cpp	122	global	At	at::kPartyCount	0x904ab0	-	none	-	-	1
 site	src/game/battle/battle_sprites_fuzz.cpp	123	global	At	Battle_EnemyCount_addr	0x904ab2	-	exact	Battle_EnemyCount	unsigned char	1
@@ -7026,7 +7025,7 @@ site	src/game/battle/dragon_cmd.cpp	244	global	B	battle_e5::at::kWin21	0x803454	
 site	src/game/battle/dragon_cmd.cpp	245	global	B	battle_e5::at::kWin21	0x803454	-	exact	Window21	unsigned char	0
 site	src/game/battle/dragon_cmd.cpp	246	global	SetW	battle_e5::at::kWin21	0x803454	-	exact	Window21	unsigned char	0
 site	src/game/battle/dragon_cmd.cpp	247	global	SetW	battle_e5::at::kWin21	0x803454	-	exact	Window21	unsigned char	0
-site	src/game/battle/dragon_cmd.cpp	270	global	At	Party_Members_addr + (member & 0xFFu) * battle_e6::at::kPartyStrid	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/dragon_cmd.cpp	270	global	At	Party_Members_addr + (member & 0xFFu) * battle_e6::at::kPart	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/dragon_cmd.cpp	272	global	At	Battle_Enemies_addr + index * battle_e6::at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/battle/dragon_cmd.cpp	274	global	B	battle_e6::at::kActor	0x904b34	-	none	-	-	0
 site	src/game/battle/dragon_cmd.cpp	290	global	B	battle_e6::at::kPartyCount	0x904ab0	-	none	-	-	0
@@ -7222,7 +7221,7 @@ site	src/game/battle/dragon_cmd.cpp	2214	global	At	rest_4a::at::kTarget	0x904b44
 site	src/game/battle/dragon_cmd.cpp	2215	global	At	rest_4a::at::kTarget	0x904b44	-	none	-	-	0
 site	src/game/battle/dragon_cmd.cpp	2219	global	At	rest_4a::at::kTarget	0x904b44	-	none	-	-	0
 site	src/game/battle/dragon_cmd.cpp	2222	global	At	rest_4a::at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/battle/dragon_cmd.cpp	2379	global	At	Party_Members_addr + 0x80 + index * battle_e6::at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/dragon_cmd.cpp	2379	global	At	Party_Members_addr + 0x80 + index * battle_e6::at::kPartyStr	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/dragon_cmd.cpp	2385	record	SetWord	e + 0xB4 + 2 * i	-	via=EnemyBattleE6	-	-	-	0
 site	src/game/battle/dragon_cmd.cpp	2386	record	Word	e + 0xD4 + 2 * i	-	via=EnemyBattleE6	-	-	-	0
 site	src/game/battle/dragon_cmd.cpp	2415	record	SetWord	view + 0x24 + 2 * i	-	-	-	-	-	0
@@ -7252,7 +7251,7 @@ site	src/game/battle/dragon_cmd.cpp	2711	global	At	battle_sprites::at::kAutoMode
 site	src/game/battle/dragon_cmd.cpp	2715	global	At	battle_sprites::at::kAutoMode	0x904b35	-	none	-	-	0
 site	src/game/battle/dragon_cmd.cpp	2725	global	At	battle_sprites::at::kAutoMode	0x904b35	-	none	-	-	0
 site	src/game/battle/dragon_cmd.cpp	2733	global	At	battle_sprites::at::kBattleFlags	0x904aa8	-	none	-	-	0
-site	src/game/battle/dragon_cmd.cpp	2816	global	At	Party_Members_addr + 0x126 + rest_4a::at::kMemberStride * (member 	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/battle/dragon_cmd.cpp	2816	global	At	Party_Members_addr + 0x126 + rest_4a::at::kMemberStride * (m	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/dragon_cmd.cpp	2828	global	At	Party_Members_addr + 0x142 + rest_4a::at::kMemberStride * m	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/dragon_cmd.cpp	2839	global	At	Party_Members_addr + 0x125 + rest_4a::at::kMemberStride * m	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/battle/dragon_cmd.cpp	2840	global	At	rest_4a::at::kAutoMode	0x904b35	-	none	-	-	0
@@ -7587,7 +7586,7 @@ site	src/game/boss/boss_25.cpp	219	global	At	Cond_Flags_addr + 0xd5	0x904065	-	i
 site	src/game/boss/boss_25.cpp	219	global	At	at::kPartyCopyFrom	0x939a10	-	none	-	-	0
 site	src/game/boss/boss_25.cpp	248	global	B	at::kActor	0x904b34	-	none	-	-	0
 site	src/game/boss/boss_25.cpp	249	global	B	boss_se::at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/boss/boss_25.cpp	251	global	At	Party_Members_addr + 0x128 + boss_se::at::kPartyStride * target	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/boss/boss_25.cpp	251	global	At	Party_Members_addr + 0x128 + boss_se::at::kPartyStride * tar	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/boss/boss_25.cpp	258	global	B	at::kEnemy0Flags	0x93ba70	-	inside	Battle_Enemies+0x110	records::BattleEnemy	0
 site	src/game/boss/boss_25.cpp	277	global	At	boss_se::at::kTurn	0x904b90	-	none	-	-	0
 site	src/game/boss/boss_25.cpp	280	global	B	boss_se::at::kPhase	0x904aa0	-	none	-	-	0
@@ -7750,7 +7749,7 @@ site	src/game/boss/boss_mikba.cpp	109	record	At	table + 4 * index	-	-	-	-	-	0
 site	src/game/boss/boss_mikba.cpp	333	global	At	Party_Members_addr + 0x148 + m * boss_sh::at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/boss/boss_mikba.cpp	354	global	At	at::kFlags	0x904aa8	-	none	-	-	0
 site	src/game/boss/boss_mikba.cpp	356	global	At	BossSh_Picked_addr	0x675f08	-	exact	BossSh_Picked	unsigned char	0
-site	src/game/boss/boss_mikba.cpp	357	global	At	Party_Members_addr + 0x91 + (picked & 0xFF) * boss_sh::at::kPartyS	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/boss/boss_mikba.cpp	357	global	At	Party_Members_addr + 0x91 + (picked & 0xFF) * boss_sh::at::k	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/boss/boss_mikba.cpp	366	global	B	boss_sh::at::kActor	0x904b34	-	none	-	-	0
 site	src/game/boss/boss_mikba.cpp	367	global	PointerAt	at::kAction	0x904b40	-	exact	BattleSprites_Action	unsigned long	0
 site	src/game/boss/boss_mikba.cpp	368	global	B	at::kActKind	0x904b35	-	none	-	-	0
@@ -8019,10 +8018,10 @@ site	src/game/boss/boss_sf_fuzz.cpp	451	global	B	at::kRoundFlags	0x904aa8	-	none
 site	src/game/boss/boss_sf_fuzz.cpp	451	global	B	at::kRoundFlags	0x904aa8	-	none	-	-	1
 site	src/game/boss/boss_sf_fuzz.cpp	452	global	Pointer	BattleE3_CurrentEnemy_addr	0x939ad8	-	exact	BattleE3_CurrentEnemy	records::BattleEnemy *	1
 site	src/game/boss/boss_sf_fuzz.cpp	454	global	B	EventBattle_Id_addr	0x904aaa	-	exact	EventBattle_Id	unsigned char	1
-site	src/game/boss/boss_sg_fuzz.cpp	76	global	Mem	n & 2 ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/boss/boss_sg_fuzz.cpp	76	global	Mem	n & 2 ? (Party_Members_addr + 0x34) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/boss/boss_sg_fuzz.cpp	83	global	Mem	BossSe_Script_addr	0x904aad	-	exact	BossSe_Script	unsigned char	1
 site	src/game/boss/boss_sg_fuzz.cpp	170	global	B	BossSe_Script_addr	0x904aad	-	exact	BossSe_Script	unsigned char	1
-site	src/game/boss/boss_sg_fuzz.cpp	171	global	Mem	v & 1 ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/boss/boss_sg_fuzz.cpp	171	global	Mem	v & 1 ? (Party_Members_addr + 0x34) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/boss/boss_sg_fuzz.cpp	179	global	B	at::kFacing	0x904aac	-	none	-	-	1
 site	src/game/boss/boss_sg_fuzz.cpp	180	global	Mem	Field_Kind2Z_addr + v % 8	0x905e60	-	exact	Field_Kind2Z	long	1
 site	src/game/boss/boss_sg_fuzz.cpp	282	global	B	Battle_EndFlags_addr	0x904ae8	-	exact	Battle_EndFlags	unsigned char	1
@@ -8254,7 +8253,7 @@ site	src/game/boss_harness.cpp	1070	global	Mem	Cond_Flags_addr + 8 * (Next() % 4
 site	src/game/boss_harness.cpp	1071	global	SetPointer	Gfx_PacketNext_addr	0x7e0670	-	exact	Gfx_PacketNext	unsigned char *	1
 site	src/game/boss_harness.cpp	1131	global	Mem	Battle_Enemies_addr + (k % at::kEnemyCount) * at::kEnemyStri	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
 site	src/game/boss_harness.cpp	1133	global	Mem	Battle_Enemies_addr + static_cast<std::uint32_t>((static_cas	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
-site	src/game/boss_harness.cpp	1135	global	Mem	Party_Members_addr + (member % at::kPartyCount) * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/boss_harness.cpp	1135	global	Mem	Party_Members_addr + (member % at::kPartyCount) * at::kParty	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/boss_harness.cpp	1136	global	Mem	BattleTask_Slots_addr + (k % 4) * at::kTaskStride	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	1
 site	src/game/boss_harness.cpp	1137	global	Mem	Sprite_Objects_addr + (k % at::kObjectCount) * at::kObjectSt	0x7dee80	-	exact	Sprite_Objects	records::SpriteObject	1
 site	src/game/boss_harness.cpp	1145	global	Mem	WindowRecords_addr + (k % at::kWindowCount) * at::kWindowStr	0x803160	-	exact	WindowRecords	records::WindowRecord	1
@@ -8984,7 +8983,7 @@ site	src/game/community/rest_4e_fuzz.cpp	455	global	B	Window0_Cursor_addr	0x8031
 site	src/game/community/rest_4e_fuzz.cpp	456	global	Mem	WindowRecords_addr + 0x12	0x803172	-	inside	WindowRecords+0x12	records::WindowRecord	1
 site	src/game/community/rest_4e_fuzz.cpp	457	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	459	global	B	kEdit	0x675f98	-	none	-	-	1
-site	src/game/community/rest_4e_fuzz.cpp	460	global	B	b % 3 == 0 ? Commu_LostCount_addr : b % 3 == 1 ? Rest4b_	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
+site	src/game/community/rest_4e_fuzz.cpp	460	global	B	b % 3 == 0 ? Commu_LostCount_addr : b % 3 == 1 ? Commu_BornC	0x9039a0	-	exact	Commu_LostCount	unsigned char	1
 site	src/game/community/rest_4e_fuzz.cpp	462	global	B	kListAEntries	0x9039c0	-	none	-	-	1
 site	src/game/community/rest_4e_fuzz.cpp	464	global	B	Config_WindowColour_addr	0x903a5a	-	exact	Config_WindowColour	signed char	1
 site	src/game/community/rest_4e_fuzz.cpp	466	global	Mem	CommuMusic_Track_addr	0x675fd2	-	exact	CommuMusic_Track	short	1
@@ -9094,7 +9093,7 @@ site	src/game/core/mode_rest_fuzz.cpp	253	global	Mem	(v & 1) ? MenuLists_CampCho
 site	src/game/core/mode_rest_fuzz.cpp	254	global	Mem	ReturnPoint_Away_addr	0x904152	-	exact	ReturnPoint_Away	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	255	global	Mem	ModeRest_MusicWord_addr	0x7e0678	-	exact	ModeRest_MusicWord	unsigned short	1
 site	src/game/core/mode_rest_fuzz.cpp	256	global	Mem	AreaW0b_PartySet_addr	0x90412c	-	exact	AreaW0b_PartySet	unsigned char	1
-site	src/game/core/mode_rest_fuzz.cpp	257	global	Mem	(v & 1) ? (Party_Members_addr + 0x8) : AreaEntry_PendingFlags_addr	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/core/mode_rest_fuzz.cpp	257	global	Mem	(v & 1) ? (Party_Members_addr + 0x8) : AreaEntry_PendingFlag	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/core/mode_rest_fuzz.cpp	258	global	Mem	ReturnPoint_X_addr + 4 * ((v & 3) % 3)	0x904148	-	exact	ReturnPoint_X	unsigned long	1
 site	src/game/core/mode_rest_fuzz.cpp	260	global	Mem	MenuLists_PartyChanged_addr	0x929f11	-	exact	MenuLists_PartyChanged	unsigned char	1
 site	src/game/core/mode_rest_fuzz.cpp	261	global	Mem	Cond_Flags_addr + 0xd2 + (v & 3) % 3	0x903f90	-	exact	Cond_Flags	unsigned char	1
@@ -9495,7 +9494,7 @@ site	src/game/core/transition.cpp	2164	global	At	Gfx_UnpackScratch_addr + 0x1f00
 site	src/game/core/transition.cpp	2164	global	At	ModeFlow_ButtonDefaults_addr	0x656aec	-	exact	ModeFlow_ButtonDefaults	unsigned long	0
 site	src/game/core/transition.cpp	2172	global	At	ModeFlow_ConfigBytes_addr	0x903a58	-	exact	ModeFlow_ConfigBytes	signed char	0
 site	src/game/core/transition.cpp	2181	global	At	MoveScript_TintRecords_addr + 0x180	0x7e0880	-	inside	MoveScript_TintRecords+0x180	unsigned char	0
-site	src/game/effect/effect.cpp	60	global	At	Party_Members_addr + 0x10 + (actor & 0xFF) * battle_damage::at::kP	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/effect/effect.cpp	60	global	At	Party_Members_addr + 0x10 + (actor & 0xFF) * battle_damage::	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/effect/effect.cpp	62	global	At	Battle_Enemies_addr + 0x80 + ((actor & 0xFF) - 3) * battle_d	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/effect/effect.cpp	99	global	At	Party_Members_addr + member * battle_e5::at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/effect/effect.cpp	101	global	At	Battle_Enemies_addr + n * battle_e5::at::kEnemyStride	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
@@ -10323,8 +10322,8 @@ site	src/game/effect/effect_5e_fuzz.cpp	276	record	At	cells + 2 * Word(s + 0x36)
 site	src/game/effect/effect_5e_fuzz.cpp	276	record	Word	s + 0x36	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_5e_fuzz.cpp	277	record	At	cells + 2 * Word(s + 0x36) + 1	-	table=0x65e784	-	-	-	1
 site	src/game/effect/effect_5e_fuzz.cpp	277	record	Word	s + 0x36	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_5e_fuzz.cpp	282	global	Mem	along ? (Party_Members_addr + 0x38) : (Party_Members_addr + 0x34)	0x802d40	-	exact	Party_Members	records::PartyMember	1
-site	src/game/effect/effect_5e_fuzz.cpp	283	global	Mem	along ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/effect/effect_5e_fuzz.cpp	282	global	Mem	along ? (Party_Members_addr + 0x38) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/effect/effect_5e_fuzz.cpp	283	global	Mem	along ? (Party_Members_addr + 0x34) : (Party_Members_addr + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/effect/effect_5e_fuzz.cpp	285	global	Mem	at::kCounter	0x903848	-	none	-	-	1
 site	src/game/effect/effect_5e_fuzz.cpp	288	global	Mem	Gfx_ClutStripSource_addr + 0x800 + i	0x80b580	-	exact	Gfx_ClutStripSource	unsigned short	1
 site	src/game/effect/effect_5e_fuzz.cpp	331	record	SetWord	s + 0x30	-	base=Sprite_Current	-	-	-	1
@@ -10333,8 +10332,8 @@ site	src/game/effect/effect_5e_fuzz.cpp	333	global	Mem	at::kCounter	0x903848	-	n
 site	src/game/effect/effect_5e_fuzz.cpp	335	record	SetWord	s + 0x32	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_5e_fuzz.cpp	336	record	SetWord	s + 0x2E	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_5e_fuzz.cpp	336	record	Word	s + 0x2E	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_5e_fuzz.cpp	337	global	Mem	(v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)	0x802d40	-	exact	Party_Members	records::PartyMember	1
-site	src/game/effect/effect_5e_fuzz.cpp	337	global	Mem	(v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/effect/effect_5e_fuzz.cpp	337	global	Mem	(v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr 	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/effect/effect_5e_fuzz.cpp	337	global	Mem	(v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/effect/effect_5f_fuzz.cpp	294	record	SetWord	e + 0x36	-	via=Rec	-	-	-	1
 site	src/game/effect/effect_5f_fuzz.cpp	296	record	SetWord	e + 0x36	-	via=Rec	-	-	-	1
 site	src/game/effect/effect_5f_fuzz.cpp	297	record	SetWord	e + 0x3A	-	via=Rec	-	-	-	1
@@ -10376,7 +10375,7 @@ site	src/game/effect/effect_5f_fuzz.cpp	441	record	Long	o + 0x10	-	via=ObjectOf	
 site	src/game/effect/effect_5f_fuzz.cpp	441	record	Long	o + 0x38	-	via=ObjectOf	-	-	-	1
 site	src/game/effect/effect_5f_fuzz.cpp	459	record	SetWord	s + 0x30	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_5f_fuzz.cpp	460	record	SetWord	s + 0x3E	-	base=Sprite_Current	-	-	-	1
-site	src/game/effect/effect_5f_fuzz.cpp	462	global	Mem	(v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr + 0x38)	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/effect/effect_5f_fuzz.cpp	462	global	Mem	(v & 1) ? (Party_Members_addr + 0x34) : (Party_Members_addr 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/effect/effect_5g_fuzz.cpp	120	record	Long	s + 0x30	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_5g_fuzz.cpp	121	record	Long	s + 0x34	-	base=Sprite_Current	-	-	-	1
 site	src/game/effect/effect_5g_fuzz.cpp	122	record	Long	s + 0x38	-	base=Sprite_Current	-	-	-	1
@@ -14574,7 +14573,7 @@ site	src/game/effect/rest_3b_fuzz.cpp	442	global	Mem	at::kActor	0x904b34	-	none	
 site	src/game/effect/rest_3b_fuzz.cpp	443	global	Mem	at::kPartyCount	0x904ab0	-	none	-	-	1
 site	src/game/effect/rest_3b_fuzz.cpp	447	global	Pointer	BattleActorCopies_Command_addr	0x939fa0	-	exact	BattleActorCopies_Command	unsigned long	1
 site	src/game/effect/rest_3b_fuzz.cpp	448	global	Mem	Rest3b_PowerAdd2_addr	0x939fe8	-	exact	Rest3b_PowerAdd2	unsigned short	1
-site	src/game/effect/rest_3c_fuzz.cpp	196	global	Mem	Party_Members_addr + (bh::Noise() % 3) * at::kPartyStride + 0xC0	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/effect/rest_3c_fuzz.cpp	196	global	Mem	Party_Members_addr + (bh::Noise() % 3) * at::kPartyStride + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/effect/rest_3c_fuzz.cpp	212	global	Mem	Battle_Enemies_addr + (t - 3) * at::kEnemyStride + 0xA4	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	1
 site	src/game/effect/rest_3c_fuzz.cpp	212	global	Mem	Party_Members_addr + t * at::kPartyStride + 0x98	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/effect/rest_3c_fuzz.cpp	270	global	Mem	Party_Members_addr + (n % 3) * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	1
@@ -14729,8 +14728,8 @@ site	src/game/field/area_backdrop_fuzz.cpp	485	global	At	FieldEvent_Object905DA0
 site	src/game/field/area_backdrop_fuzz.cpp	486	global	At	FieldEvent_Object905DA0_addr	0x905da0	-	exact	FieldEvent_Object905DA0	unsigned char	1
 site	src/game/field/area_backdrop_fuzz.cpp	497	global	At	FieldEvent_Object905DA0_addr	0x905da0	-	exact	FieldEvent_Object905DA0	unsigned char	1
 site	src/game/field/area_cell_hook_fuzz.cpp	30	global	Mem	Area_CellHooks_addr + 8 * (ah::Next() % kPairCount)	0x662f28	-	exact	Area_CellHooks	unsigned long	1
-site	src/game/field/area_entry_fuzz.cpp	72	global	At	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	1
 site	src/game/field/area_entry_fuzz.cpp	72	global	At	AreaEntry_PendingArea_addr	0x937f82	-	exact	AreaEntry_PendingArea	unsigned short	1
+site	src/game/field/area_entry_fuzz.cpp	72	global	At	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	1
 site	src/game/field/area_entry_fuzz.cpp	72	global	At	kPendingX_addr	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	1
 site	src/game/field/area_entry_fuzz.cpp	74	global	At	kPendingX_addr	0x903860	-	inside	SharedScratch+0x10	records::SharedScratch	1
 site	src/game/field/area_entry_fuzz.cpp	75	global	At	AreaEntry_PendingZ_addr	0x90384c	-	exact	AreaEntry_PendingZ	unsigned long	1
@@ -15240,7 +15239,7 @@ site	src/game/field/field_6.cpp	1132	record	At	Address(&Field_ScriptFlags) + 1	-
 site	src/game/field/field_6.cpp	1133	record	At	Address(&Field_ScriptFlags2) + 1	-	via=Address	-	-	-	0
 site	src/game/field/field_6.cpp	1163	record	Ptr	Descriptor() + 0x18	-	via=Descriptor	-	-	-	0
 site	src/game/field/field_6.cpp	1163	record	Long	Ptr(Descriptor() + 0x18) + list[i] * 4u	-	via=Ptr	-	-	-	0
-site	src/game/field/field_6.cpp	1163	record	SetLong	record + kRecScript	-	via=Bytes;stride=0x14c	-	-	-	0
+site	src/game/field/field_6.cpp	1163	record	SetLong	record + kRecScript	-	base=Party_Members;stride=0x14c	-	-	-	0
 site	src/game/field/field_6.cpp	1165	global	At	kPalettes	0x80d380	-	inside	Gfx_ClutStripSource+0x1e00	unsigned short	0
 site	src/game/field/field_6.cpp	1173	record	SetWord	context + 0xA	-	param	-	-	-	0
 site	src/game/field/field_6.cpp	1205	global	At	CharacterRecords_addr + character * kCharacterBytes	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
@@ -16891,7 +16890,7 @@ site	src/game/field/rest_2d_fuzz.cpp	302	raw	Mem	0x90358E	0x90358e	-	exact	Field
 site	src/game/field/rest_2d_fuzz.cpp	303	raw	Mem	0x903590	0x903590	-	exact	Field_CancelButtons	unsigned short	1
 site	src/game/field/rest_2d_fuzz.cpp	305	raw	Mem	0x7E1BEC	0x7e1bec	-	exact	Input_Pressed	unsigned short	1
 site	src/game/field/rest_2d_fuzz.cpp	312	global	Mem	CharacterRecords_addr + r * at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
-site	src/game/field/rest_2d_fuzz.cpp	322	record	SetWord	obj + 0x80 + 0x1A	-	via=Bytes	-	-	-	1
+site	src/game/field/rest_2d_fuzz.cpp	322	record	SetWord	obj + 0x80 + 0x1A	-	base=Party_Members	-	-	-	1
 site	src/game/field/rest_2d_fuzz.cpp	328	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	330	global	B	Rest2d_Cursor_addr	0x9398ce	-	exact	Rest2d_Cursor	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	331	global	B	Rest2d_Answer_addr	0x9398d2	-	exact	Rest2d_Answer	unsigned char	1
@@ -16919,7 +16918,7 @@ site	src/game/field/rest_2d_fuzz.cpp	378	global	B	AreaW3f_AnswerMarkD1_addr	0x93
 site	src/game/field/rest_2d_fuzz.cpp	379	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	380	global	B	FieldS_State_addr	0x929f01	-	exact	FieldS_State	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	381	global	B	FieldS_Step_addr	0x929f02	-	exact	FieldS_Step	unsigned char	1
-site	src/game/field/rest_2d_fuzz.cpp	384	global	Mem	CharacterRecords_addr + Party_Members[B(Rest2d_Cursor_addr)].char_	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
+site	src/game/field/rest_2d_fuzz.cpp	384	global	Mem	CharacterRecords_addr + Party_Members[B(Rest2d_Cursor_addr)]	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/field/rest_2d_fuzz.cpp	384	global	B	Rest2d_Cursor_addr	0x9398ce	-	exact	Rest2d_Cursor	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	385	global	B	AreaW0c_TailSub_addr	0x9039f5	-	exact	AreaW0c_TailSub	unsigned char	1
 site	src/game/field/rest_2d_fuzz.cpp	392	raw	Mem	0x803346	0x803346	-	inside	WindowRecords+0x1e6	records::WindowRecord	1
@@ -20091,7 +20090,7 @@ site	src/game/magic/magic_fx_reached_fuzz.cpp	533	global	At	at::kTarget	0x904b44
 site	src/game/magic/magic_fx_reached_fuzz.cpp	537	global	At	Pilfer_RateTable_addr	0x65ac20	-	exact	Pilfer_RateTable	signed char	1
 site	src/game/magic/magic_fx_reached_fuzz.cpp	538	record	SetWord	e + at::kStealItem	-	via=TargetEnemy	-	-	-	1
 site	src/game/magic/magic_fx_reached_fuzz.cpp	550	record	SetWord	e + at::kEnemySpeed	-	via=TargetEnemy	-	-	-	1
-site	src/game/magic/magic_fx_reached_fuzz.cpp	551	global	At	Party_Members_addr + At(at::kActor)[0] * at::kPartyStride + at::kT	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/magic/magic_fx_reached_fuzz.cpp	551	global	At	Party_Members_addr + At(at::kActor)[0] * at::kPartyStride + 	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/magic/magic_fx_reached_fuzz.cpp	551	global	At	at::kActor	0x904b34	-	none	-	-	1
 site	src/game/magic/magic_fx_reached_fuzz.cpp	555	global	At	Pilfer_RateTable_addr	0x65ac20	-	exact	Pilfer_RateTable	signed char	1
 site	src/game/magic/magic_fx_reached_fuzz.cpp	566	global	At	BattleE1_MessageUp_addr	0x939f60	-	exact	BattleE1_MessageUp	unsigned char	1
@@ -21078,6 +21077,27 @@ site	src/game/magic/pentagram.cpp	585	record	SB	4	0x903854	base=kS	-	-	-	0
 site	src/game/magic/pentagram.cpp	586	record	SB	4	0x903854	base=kS	-	-	-	0
 site	src/game/magic/pentagram.cpp	602	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
 site	src/game/magic/pentagram.cpp	604	global	Mem	BattleE2_AnimSet_addr	0x9039d8	-	exact	BattleE2_AnimSet	unsigned long	0
+site	src/game/magic/pilfer.cpp	60	global	At	BattleTask_Slots_addr + index * magic_fx_reached::at::kTaskS	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
+site	src/game/magic/pilfer.cpp	67	global	At	Battle_Enemies_addr + static_cast<std::uint32_t>((static_cas	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
+site	src/game/magic/pilfer.cpp	70	global	At	Party_Members_addr + index * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/pilfer.cpp	74	record	At	table + 4 * index	-	param	-	-	-	0
+site	src/game/magic/pilfer.cpp	146	global	Ptr	magic_fx_reached::at::kOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/pilfer.cpp	154	global	Byte	magic_fx_reached::at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/pilfer.cpp	155	record	SetLong	t + 0x80	-	via=Task	-	-	-	0
+site	src/game/magic/pilfer.cpp	158	record	Long	from + k	-	via=Party	-	-	-	0
+site	src/game/magic/pilfer.cpp	158	record	SetLong	t + k	-	via=Task	-	-	-	0
+site	src/game/magic/pilfer.cpp	165	global	Ptr	magic_fx_reached::at::kOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/pilfer.cpp	168	global	Byte	magic_fx_reached::at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/pilfer.cpp	169	global	Byte	magic_fx_reached::at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/pilfer.cpp	169	record	Word	Party(Byte(magic_fx_reached::at::kActor)) + magic_fx_reached	-	via=Party	-	-	-	0
+site	src/game/magic/pilfer.cpp	170	record	Word	enemy + magic_fx_reached::at::kEnemySpeed	-	table=0x904b44	-	-	-	0
+site	src/game/magic/pilfer.cpp	174	global	Byte	magic_fx_reached::at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/pilfer.cpp	183	record	Word	e + magic_fx_reached::at::kStealItem	-	table=0x904b44	-	-	-	0
+site	src/game/magic/pilfer.cpp	194	global	Byte	magic_fx_reached::at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/pilfer.cpp	196	record	SetWord	e2 + magic_fx_reached::at::kStealItem	-	table=0x904b44	-	-	-	0
+site	src/game/magic/pilfer.cpp	207	global	Ptr	magic_fx_reached::at::kOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/pilfer.cpp	265	global	Byte	magic_fx_reached::at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/pilfer.cpp	266	global	Ptr	magic_fx_reached::at::kOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/pollen_mote.cpp	48	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/pollen_mote.cpp	50	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
 site	src/game/magic/pollen_mote.cpp	52	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -21483,18 +21503,6 @@ site	src/game/magic/simoon_dust.cpp	525	global	-	at::kR	0x903850	-	exact	SharedS
 site	src/game/magic/simoon_dust.cpp	526	global	Byte	at::kW8	0x903858	-	inside	SharedScratch+0x8	records::SharedScratch	0
 site	src/game/magic/simoon_dust.cpp	527	global	Byte	at::kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
 site	src/game/magic/simoon_dust.cpp	528	global	Byte	at::kW6	0x903856	-	inside	SharedScratch+0x6	records::SharedScratch	0
-site	src/game/magic/steal.cpp	93	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/steal.cpp	94	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/steal.cpp	95	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/steal.cpp	96	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/steal.cpp	119	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/steal.cpp	120	global	Mem	at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/steal.cpp	120	record	Word	PartyOf(Mem(at::kActor)[0]) + kThiefSpeed	-	via=PartyOf	-	-	-	0
-site	src/game/magic/steal.cpp	121	record	Word	enemy + kEnemySpeed	-	table=0x904b44	-	-	-	0
-site	src/game/magic/steal.cpp	126	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/steal.cpp	131	record	Word	target + kEnemyItem	-	table=0x904b44	-	-	-	0
-site	src/game/magic/steal.cpp	144	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/steal.cpp	146	record	SetWord	after + kEnemyItem	-	table=0x904b44	-	-	-	0
 site	src/game/magic/snap_wave.cpp	50	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/snap_wave.cpp	52	global	Pointer	BattleOdds_ActorObject_addr	0x904b4c	-	exact	BattleOdds_ActorObject	unsigned long	0
 site	src/game/magic/snap_wave.cpp	54	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
@@ -21648,7 +21656,7 @@ site	src/game/magic/sparkle.cpp	1170	global	At	battle_items::at::kSparklePool	0x
 site	src/game/magic/sparkle.cpp	1225	global	Mem	magic_harness::at::kFlags	0x904aa8	-	none	-	-	0
 site	src/game/magic/sparkle.cpp	1225	global	Mem	magic_harness::at::kFlags	0x904aa8	-	none	-	-	0
 site	src/game/magic/sparkle.cpp	1258	global	Mem	Battle_Enemies_addr + 0x379 + i * magic_harness::at::kEnemyS	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/sparkle.cpp	1261	global	Mem	Party_Members_addr + 0x1 + i * magic_harness::at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/magic/sparkle.cpp	1261	global	Mem	Party_Members_addr + 0x1 + i * magic_harness::at::kPartyStri	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/magic/sparkle.cpp	1306	global	Mem	MoveScript_TintRecords_addr + sc[0xA] * 12u + k	0x7e0700	-	exact	MoveScript_TintRecords	unsigned char	0
 site	src/game/magic/spell_confuse.cpp	50	global	Mem	Prim_VertexScratch_addr + k	0x9037a0	-	exact	Prim_VertexScratch	records::SVector	0
 site	src/game/magic/spell_confuse.cpp	54	global	Mem	kScratch	0x903850	-	exact	SharedScratch	records::SharedScratch	0
@@ -21731,27 +21739,18 @@ site	src/game/magic/spell_sleep.cpp	140	record	Mem	table + 4 * phase	-	param	-	-
 site	src/game/magic/spell_sleep.cpp	186	global	Pointer	MagicS23_ActorSprite_addr	0x904b3c	-	exact	MagicS23_ActorSprite	void *	0
 site	src/game/magic/spell_sleep.cpp	190	record	SetPointer	child + 0x80	-	via=Task	-	-	-	0
 site	src/game/magic/spell_sleep.cpp	248	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/pilfer.cpp	60	global	At	BattleTask_Slots_addr + index * magic_fx_reached::at::kTaskS	0x93a000	-	exact	BattleTask_Slots	records::BattleTask	0
-site	src/game/magic/pilfer.cpp	67	global	At	Battle_Enemies_addr + static_cast<std::uint32_t>((static_cas	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/magic/pilfer.cpp	70	global	At	Party_Members_addr + index * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
-site	src/game/magic/pilfer.cpp	74	record	At	table + 4 * index	-	param	-	-	-	0
-site	src/game/magic/pilfer.cpp	146	global	Ptr	magic_fx_reached::at::kOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/pilfer.cpp	154	global	Byte	magic_fx_reached::at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/pilfer.cpp	155	record	SetLong	t + 0x80	-	via=Task	-	-	-	0
-site	src/game/magic/pilfer.cpp	158	record	Long	from + k	-	via=Party	-	-	-	0
-site	src/game/magic/pilfer.cpp	158	record	SetLong	t + k	-	via=Task	-	-	-	0
-site	src/game/magic/pilfer.cpp	165	global	Ptr	magic_fx_reached::at::kOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/pilfer.cpp	168	global	Byte	magic_fx_reached::at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/pilfer.cpp	169	global	Byte	magic_fx_reached::at::kActor	0x904b34	-	none	-	-	0
-site	src/game/magic/pilfer.cpp	169	record	Word	Party(Byte(magic_fx_reached::at::kActor)) + magic_fx_reached	-	via=Party	-	-	-	0
-site	src/game/magic/pilfer.cpp	170	record	Word	enemy + magic_fx_reached::at::kEnemySpeed	-	table=0x904b44	-	-	-	0
-site	src/game/magic/pilfer.cpp	174	global	Byte	magic_fx_reached::at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/pilfer.cpp	183	record	Word	e + magic_fx_reached::at::kStealItem	-	table=0x904b44	-	-	-	0
-site	src/game/magic/pilfer.cpp	194	global	Byte	magic_fx_reached::at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/pilfer.cpp	196	record	SetWord	e2 + magic_fx_reached::at::kStealItem	-	table=0x904b44	-	-	-	0
-site	src/game/magic/pilfer.cpp	207	global	Ptr	magic_fx_reached::at::kOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
-site	src/game/magic/pilfer.cpp	265	global	Byte	magic_fx_reached::at::kTarget	0x904b44	-	none	-	-	0
-site	src/game/magic/pilfer.cpp	266	global	Ptr	magic_fx_reached::at::kOwner	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/steal.cpp	93	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/steal.cpp	94	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/steal.cpp	95	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/steal.cpp	96	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
+site	src/game/magic/steal.cpp	119	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/steal.cpp	120	global	Mem	at::kActor	0x904b34	-	none	-	-	0
+site	src/game/magic/steal.cpp	120	record	Word	PartyOf(Mem(at::kActor)[0]) + kThiefSpeed	-	via=PartyOf	-	-	-	0
+site	src/game/magic/steal.cpp	121	record	Word	enemy + kEnemySpeed	-	table=0x904b44	-	-	-	0
+site	src/game/magic/steal.cpp	126	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/steal.cpp	131	record	Word	target + kEnemyItem	-	table=0x904b44	-	-	-	0
+site	src/game/magic/steal.cpp	144	global	Mem	at::kTarget	0x904b44	-	none	-	-	0
+site	src/game/magic/steal.cpp	146	record	SetWord	after + kEnemyItem	-	table=0x904b44	-	-	-	0
 site	src/game/magic/sudden_death_child.cpp	48	global	Pointer	BattleE2_Owner_addr	0x93b940	-	exact	BattleE2_Owner	unsigned long	0
 site	src/game/magic/sudden_death_child.cpp	54	global	Mem	kS	0x903850	-	exact	SharedScratch	records::SharedScratch	0
 site	src/game/magic/sudden_death_child.cpp	56	record	SW	k	-	base=kS	-	-	-	0
@@ -22393,7 +22392,7 @@ site	src/game/menu/battle_e7_fuzz.cpp	208	global	-	at::kPrintBuf	0x904ba0	-	none
 site	src/game/menu/battle_e7_fuzz.cpp	209	global	-	at::kLevelBufs	0x904d20	-	none	-	-	1
 site	src/game/menu/battle_e7_fuzz.cpp	232	record	SetWord	Rec() + at	-	via=Rec	-	-	-	1
 site	src/game/menu/battle_e7_fuzz.cpp	237	global	Pointer	BattleE4_MenuActor_addr	0x939ec4	-	exact	BattleE4_MenuActor	records::PartyMember *	1
-site	src/game/menu/battle_e7_fuzz.cpp	239	global	Mem	Party_Members_addr + 0x9a + (actor[5] % 3) * at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/menu/battle_e7_fuzz.cpp	239	global	Mem	Party_Members_addr + 0x9a + (actor[5] % 3) * at::kPartyStrid	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/menu/battle_e7_fuzz.cpp	248	record	Mem	list + 4 * r	-	param	-	-	-	1
 site	src/game/menu/battle_e7_fuzz.cpp	255	record	SetWord	rec + 0x12	-	via=Rec	-	-	-	1
 site	src/game/menu/battle_e7_fuzz.cpp	256	record	SetWord	rec + 0x10	-	via=Rec	-	-	-	1
@@ -22650,8 +22649,8 @@ site	src/game/menu/item_trade.cpp	1213	record	Long	window_task::At(Area_StateRec
 site	src/game/menu/item_use.cpp	31	global	At	CharacterRecords_addr + i * at::kCharStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
 site	src/game/menu/item_use.cpp	31	global	At	at::kWorkRecords	0x802dc0	-	exact	Text_CurrentName	-	0
 site	src/game/menu/item_use.cpp	229	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/menu/item_use.cpp	235	global	At	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/menu/item_use.cpp	235	global	At	Party_Members_addr + 0x34	0x802d74	-	inside	Party_Members+0x34	records::PartyMember	0
+site	src/game/menu/item_use.cpp	235	global	At	ReturnPoint_X_addr	0x904148	-	exact	ReturnPoint_X	unsigned long	0
 site	src/game/menu/item_use.cpp	236	global	At	ReturnPoint_X_addr + 8	0x904150	-	exact	ReturnPoint_Area	unsigned short	0
 site	src/game/menu/item_use.cpp	253	global	At	at::kItemFlags	0x656b38	-	none	-	-	0
 site	src/game/menu/item_use_fuzz.cpp	68	global	At	CharacterRecords_addr + i * at::kCharStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
@@ -22904,10 +22903,10 @@ site	src/game/menu/menu_list.cpp	146	record	SetWord	Win() + 0x14	-	via=Win	-	-	-
 site	src/game/menu/menu_list.cpp	152	global	BBattleE7	battle_e7::at::kCostTable	0x64ec9c	-	exact	DragonGene_Costs	-	0
 site	src/game/menu/menu_list.cpp	153	global	BBattleE7	battle_e7::at::kCostTable	0x64ec9c	-	exact	DragonGene_Costs	-	0
 site	src/game/menu/menu_list.cpp	154	global	BBattleE7	battle_e7::at::kCostTable	0x64ec9c	-	exact	DragonGene_Costs	-	0
-site	src/game/menu/menu_list.cpp	162	global	At	Party_Members_addr + 0x9a + member->actor * battle_e7::at::kPartyS	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/menu/menu_list.cpp	162	global	At	Party_Members_addr + 0x9a + member->actor * battle_e7::at::k	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/menu/menu_list.cpp	178	global	At	battle_result::at::kMembers	0x802dc0	-	exact	Text_CurrentName	-	0
 site	src/game/menu/menu_list.cpp	236	global	At	Battle_Enemies_addr + 0x80 + battle_win_states::at::kEnemySt	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
-site	src/game/menu/menu_list.cpp	239	global	At	Party_Members_addr + battle_win_states::at::kMemberStride * m	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/menu/menu_list.cpp	239	global	At	Party_Members_addr + battle_win_states::at::kMemberStride * 	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/menu/menu_list.cpp	274	global	S8	battle_win_states::at::kSideDx	0x64e2bc	-	none	-	-	0
 site	src/game/menu/menu_list.cpp	302	global	PtrBattleWindows	battle_windows::at::kCurrent	0x905b84	-	exact	BattleWinStates_Current	unsigned long	0
 site	src/game/menu/menu_list.cpp	338	record	At	table + index * 4	-	param	-	-	-	0
@@ -25509,7 +25508,7 @@ site	src/game/scenario/scena_sc13_fuzz.cpp	667	global	SetW	Game_AreaNumber_addr	
 site	src/game/scenario/scena_sc13_fuzz.cpp	668	global	B	Cond_ByteFD_addr	0x8034f1	-	exact	Cond_ByteFD	unsigned char	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	669	global	B	(h >> 16) & 1 ? Scena13_Slot_addr : Scena14_Slot_addr	0x6bc738	-	exact	Scena13_Slot	unsigned char	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	670	global	B	Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	1
-site	src/game/scenario/scena_sc13_fuzz.cpp	671	global	B	Party_Members_addr + 0x89 + ((h >> 12) % 3) * at::kTrioStride	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/scenario/scena_sc13_fuzz.cpp	671	global	B	Party_Members_addr + 0x89 + ((h >> 12) % 3) * at::kTrioStrid	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	672	global	B	Party_Members_addr + 0x8	0x802d48	-	inside	Party_Members+0x8	records::PartyMember	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	673	global	B	Field_ScriptFlags_addr	0x9039a2	-	exact	Field_ScriptFlags	unsigned short	1
 site	src/game/scenario/scena_sc13_fuzz.cpp	673	global	B	Field_ScriptFlags_addr	0x9039a2	-	exact	Field_ScriptFlags	unsigned short	1
@@ -25939,7 +25938,7 @@ site	src/game/scenario/scena_sc9a_fuzz.cpp	413	global	B	Cond_ByteFD_addr	0x8034f
 site	src/game/scenario/scena_sc9a_fuzz.cpp	418	global	B	Field_ScriptFlags_addr	0x9039a2	-	exact	Field_ScriptFlags	unsigned short	1
 site	src/game/scenario/scena_sc9a_fuzz.cpp	418	global	B	Field_ScriptFlags_addr	0x9039a2	-	exact	Field_ScriptFlags	unsigned short	1
 site	src/game/scenario/scena_sc9a_fuzz.cpp	421	global	B	Scena09_Slot11_addr	0x6bc730	-	exact	Scena09_Slot11	unsigned char	1
-site	src/game/scenario/scena_sc9a_fuzz.cpp	422	global	B	(h >> 24) & 1 ? (Party_Members_addr + 0x283) : (Party_Members_addr + 0x3	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/scenario/scena_sc9a_fuzz.cpp	422	global	B	(h >> 24) & 1 ? (Party_Members_addr + 0x283) : (Party_Member	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/scenario/scena_sc9a_fuzz.cpp	425	global	B	Cond_Flags_addr + 0xd2 + (h >> 12) % 3	0x903f90	-	exact	Cond_Flags	unsigned char	1
 site	src/game/scenario/scena_sc9a_fuzz.cpp	428	global	B	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	1
 site	src/game/scenario/scena_sc9a_fuzz.cpp	428	global	B	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	1
@@ -26005,7 +26004,7 @@ site	src/game/scenario/scena_sc9b_fuzz.cpp	728	global	B	Scena10_Shaking_addr	0x6
 site	src/game/scenario/scena_sc9b_fuzz.cpp	729	global	B	Scena10_Slot_addr	0x6bc735	-	exact	Scena10_Slot	unsigned char	1
 site	src/game/scenario/scena_sc9b_fuzz.cpp	730	global	B	Effect_Objects_addr + ((h >> 12) % 20) * at::kEffectStride	0x7e11e0	-	exact	Effect_Objects	records::EffectObject	1
 site	src/game/scenario/scena_sc9b_fuzz.cpp	731	global	B	Field_MemberCount_addr	0x929ec0	-	exact	Field_MemberCount	unsigned char	1
-site	src/game/scenario/scena_sc9b_fuzz.cpp	732	global	B	Party_Members_addr + ((h >> 12) % 3) * at::kObjStride + at::kMembe	0x802d40	-	exact	Party_Members	records::PartyMember	1
+site	src/game/scenario/scena_sc9b_fuzz.cpp	732	global	B	Party_Members_addr + ((h >> 12) % 3) * at::kObjStride + at::	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/scenario/scena_sc9b_fuzz.cpp	733	global	SetD	(h >> 24) & 1 ? Field_Kind2X_addr : Field_Kind2Z_addr	0x905e64	-	exact	Field_Kind2X	long	1
 site	src/game/scenario/scena_sc9b_fuzz.cpp	734	global	Pointer	Sprite_Current_addr	0x937f88	-	exact	Sprite_Current	unsigned char *	1
 site	src/game/scenario/scena_sc9b_fuzz.cpp	735	global	B	Field_Request_addr	0x66c7d8	-	exact	Field_Request	unsigned char	1
@@ -26166,7 +26165,7 @@ site	src/game/shop/field_s_fuzz.cpp	517	global	B	Cond_ByteFA_addr	0x8034e0	-	exa
 site	src/game/shop/field_s_fuzz.cpp	518	global	SetPointer	Chapter_FlagRow_addr	0x929ed0	-	exact	Chapter_FlagRow	unsigned long	1
 site	src/game/shop/field_s_fuzz.cpp	518	global	Mem	Cond_Flags_addr + 8 * 0xE	0x904000	-	inside	Cond_Flags+0x70	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	521	global	B	BattleActorCopies_ItemActor_addr	0x929f06	-	exact	BattleActorCopies_ItemActor	signed char	1
-site	src/game/shop/field_s_fuzz.cpp	521	global	Mem	CharacterRecords_addr + Party_Members[B(BattleActorCopies_ItemActo	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
+site	src/game/shop/field_s_fuzz.cpp	521	global	Mem	CharacterRecords_addr + Party_Members[B(BattleActorCopies_It	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/shop/field_s_fuzz.cpp	522	global	SetL	Party_Zenny_addr	0x904058	-	exact	Party_Zenny	unsigned long	1
 site	src/game/shop/field_s_fuzz.cpp	524	global	B	FieldS_Step_addr	0x929f02	-	exact	FieldS_Step	unsigned char	1
 site	src/game/shop/field_s_fuzz.cpp	525	global	B	FieldS_Step_addr	0x929f02	-	exact	FieldS_Step	unsigned char	1
@@ -26273,6 +26272,24 @@ site	src/game/shop/field_save.cpp	1032	global	AtRest2c	rest_2c::at::kPathFormat	
 site	src/game/shop/field_save.cpp	1036	global	AtRest2c	rest_2c::at::kPath	0x904ba0	-	none	-	-	0
 site	src/game/shop/field_save.cpp	1036	global	AtRest2c	rest_2c::at::kPathFormat	0x664068	-	none	-	-	0
 site	src/game/shop/field_save.cpp	1037	global	AtRest2c	rest_2c::at::kPath	0x904ba0	-	none	-	-	0
+site	src/game/shop/master_list.cpp	97	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	105	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	106	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	192	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	219	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	235	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	238	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	249	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	256	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	257	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
+site	src/game/shop/master_list.cpp	292	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
+site	src/game/shop/master_list.cpp	299	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
+site	src/game/shop/master_list.cpp	300	raw	B	0x80318E	0x80318e	-	exact	Window1_ParamA	unsigned char	0
+site	src/game/shop/master_list.cpp	301	raw	B	0x803190	0x803190	-	inside	WindowRecords+0x30	records::WindowRecord	0
+site	src/game/shop/master_list.cpp	302	raw	B	0x803191	0x803191	-	exact	Window1_Master	unsigned char	0
+site	src/game/shop/master_list.cpp	303	raw	B	0x80318C	0x80318c	-	inside	WindowRecords+0x2c	records::WindowRecord	0
+site	src/game/shop/master_list.cpp	316	raw	B	0x803191	0x803191	-	exact	Window1_Master	unsigned char	0
+site	src/game/shop/master_list.cpp	316	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
 site	src/game/shop/menu_draw_helpers_fuzz.cpp	74	global	At	BattleWinStates_Current_addr	0x905b84	-	exact	BattleWinStates_Current	unsigned long	1
 site	src/game/shop/menu_draw_helpers_fuzz.cpp	78	global	At	BattleWinStates_Current_addr	0x905b84	-	exact	BattleWinStates_Current	unsigned long	1
 site	src/game/shop/menu_draw_helpers_fuzz.cpp	81	global	At	Config_WindowColour_addr	0x903a5a	-	exact	Config_WindowColour	signed char	1
@@ -26322,7 +26339,7 @@ site	src/game/shop/rest_2c_fuzz.cpp	380	global	B	AreaW0c_TailSub_addr	0x9039f5	-
 site	src/game/shop/rest_2c_fuzz.cpp	384	global	B	Party_Members_addr + 0x148 + i * at::kObjStride	0x802d40	-	exact	Party_Members	records::PartyMember	1
 site	src/game/shop/rest_2c_fuzz.cpp	385	global	B	CharacterRecords_addr + 0x1F + record * at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	1
 site	src/game/shop/rest_2c_fuzz.cpp	389	global	B	at::kIntroFlags	0x904657	-	none	-	-	1
-site	src/game/shop/rest_2c_fuzz.cpp	394	global	B	Rest2c_FigureFade_addr	0x9399e7	-	exact	Rest2c_FigureFade	unsigned char	1
+site	src/game/shop/rest_2c_fuzz.cpp	394	global	B	Rest2b_Given_addr + 3	0x9399e7	-	inside	Rest2b_Given+0x3	unsigned char	1
 site	src/game/shop/rest_2c_fuzz.cpp	397	global	B	Shisu_ModelARgb_addr + i	0x93993d	-	exact	Shisu_ModelARgb	unsigned char	1
 site	src/game/shop/rest_2c_fuzz.cpp	398	global	B	Shisu_ModelAScaleIndex_addr	0x9399eb	-	exact	Shisu_ModelAScaleIndex	unsigned char	1
 site	src/game/shop/rest_2c_fuzz.cpp	399	global	SetL	Shisu_ModelAAngle_addr	0x93994c	-	exact	Shisu_ModelAAngle	unsigned long	1
@@ -26517,31 +26534,13 @@ site	src/game/shop/shared_list.cpp	942	global	Text	field_s::at::kItemLabel	0x66a
 site	src/game/shop/shared_list.cpp	946	global	Text	field_s::at::kPiecesF	0x66422c	-	none	-	-	0
 site	src/game/shop/shared_list.cpp	947	global	Text	field_s::at::kPiecesG	0x664238	-	none	-	-	0
 site	src/game/shop/shared_list.cpp	948	global	Text	field_s::at::kPiecesH	0x664244	-	none	-	-	0
-site	src/game/shop/master_list.cpp	97	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	105	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	106	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	192	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	219	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	235	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	238	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	249	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	256	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	257	global	BRest2c	rest_2c::at::kTimer	0x929f04	-	none	-	-	0
-site	src/game/shop/master_list.cpp	292	raw	SetW	0x803170	0x803170	-	exact	Window0_Arrows	unsigned short	0
-site	src/game/shop/master_list.cpp	299	raw	B	0x80318F	0x80318f	-	inside	WindowRecords+0x2f	records::WindowRecord	0
-site	src/game/shop/master_list.cpp	300	raw	B	0x80318E	0x80318e	-	exact	Window1_ParamA	unsigned char	0
-site	src/game/shop/master_list.cpp	301	raw	B	0x803190	0x803190	-	inside	WindowRecords+0x30	records::WindowRecord	0
-site	src/game/shop/master_list.cpp	302	raw	B	0x803191	0x803191	-	exact	Window1_Master	unsigned char	0
-site	src/game/shop/master_list.cpp	303	raw	B	0x80318C	0x80318c	-	inside	WindowRecords+0x2c	records::WindowRecord	0
-site	src/game/shop/master_list.cpp	316	raw	B	0x803191	0x803191	-	exact	Window1_Master	unsigned char	0
-site	src/game/shop/master_list.cpp	316	raw	B	0x8031B2	0x8031b2	-	inside	WindowRecords+0x52	records::WindowRecord	0
 site	src/game/shop/shop_mode.cpp	128	global	BShopStates	shop_states::at::kShopKind	0x929ec2	-	none	-	-	0
 site	src/game/shop/shop_mode.cpp	131	global	PutLong	shop_states::at::kSpriteCurrent	0x937f88	-	exact	Sprite_Current	unsigned char *	0
 site	src/game/shop/shop_mode.cpp	145	global	BShopStates	shop_states::at::kCount	0x929f04	-	none	-	-	0
 site	src/game/shop/shop_mode.cpp	147	global	-	shop_states::at::kShopRecords	0x658930	-	exact	Shop_Records	-	0
 site	src/game/shop/shop_mode.cpp	161	global	PutLong	shop_states::at::kSpriteCurrent	0x937f88	-	exact	Sprite_Current	unsigned char *	0
 site	src/game/shop/shop_resist.cpp	41	global	At	CharacterRecords_addr + n * field_s::at::kRecordStride	0x903a70	-	exact	CharacterRecords	records::CharRecord	0
-site	src/game/shop/shop_resist.cpp	44	global	B	static_cast<U>(Party_Members_addr + 0x148 + static_cast<std::int32	0x802d40	-	exact	Party_Members	records::PartyMember	0
+site	src/game/shop/shop_resist.cpp	44	global	B	static_cast<U>(Party_Members_addr + 0x148 + static_cast<std:	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/shop/shop_resist.cpp	58	global	At	field_s::at::kPrintBuf	0x904ba0	-	none	-	-	0
 site	src/game/shop/shop_resist.cpp	104	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
 site	src/game/shop/shop_resist.cpp	106	global	B	field_s::at::kTimer	0x929f04	-	none	-	-	0
@@ -30654,26 +30653,26 @@ const	kEPresent	0xffffff80	value	1	src/game/battle_damage_callees.h:49(battle_da
 const	kECureId	0xffffff85	value	1	src/game/battle_damage_callees.h:50(battle_damage::at)	-	-	-	-	at
 const	kPPresent	0xfffffff0	value	1	src/game/battle_damage_callees.h:23(battle_damage::at)	-	-	-	-	at
 const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_damage::at)	-	-	-	-	at
-#count sites	27161
-#count sites_global	17628
-#count sites_global_at	7847
-#count sites_global_module	9781
+#count sites	27160
+#count sites_global	17627
+#count sites_global_at	7845
+#count sites_global_module	9782
 #count sites_record	8962
 #count sites_raw	571
 #count sites_in_fuzz	8976
 #count files_with_sites	875
 #count files_with_record_sites	709
 #count record_sites_with_stride	634
-#count record_sites_with_table_or_base	3705
+#count record_sites_with_table_or_base	3707
 #count record_sites_on_named_pointer	171
 #count record_sites_on_helper_call	674
 #count record_sites_offset_into_constant	1612
-#count record_sites_via_helper	2375
+#count record_sites_via_helper	2373
 #count record_sites_param	710
 #count record_sites_family_unknown	1738
 #count record_strides	0x28:186 0x4:73 0x14:51 0x8:45 0xa4:40 0x84:32 0x20:31 0x18:29 0xc:23 0x14c:19 0x3:15 0x10:13
-#count global_sites_covered_exact	9153
-#count global_sites_covered_inside	2371
+#count global_sites_covered_exact	9150
+#count global_sites_covered_inside	2373
 #count global_sites_uncovered	6102
 #count global_sites_ambiguous	2
 #count at_refs_struct_or_array	502
@@ -30707,6 +30706,6 @@ const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_dam
 #count stride_names	100
 #count stride_values	37
 #count static_assert_offsetof_sizeof	771
-#count symbols_data	3266
-#count symbols_data_ctype	3171
+#count symbols_data	3264
+#count symbols_data_ctype	3169
 #count symbols_data_count	2419
