@@ -675,7 +675,7 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
   `macos/m0-work`; `D:\bof3x-runs\lxcat` on `docs/linux-laptop-catalog`. The scratch roots under `D:\bof3x-runs\`
   and `C:\Users\kerok\bof3x-runs\` are game-derived and the owner's to delete; `D:\bof3x-runs\discs` (the seven
   discs extracted), `i130`, `orig6` and `frost` are kept.
-- **The run folders were cleaned up on 2026-12-28.** What was worth keeping of `C:\b3g`, `C:\b3p`, `C:\Users\kerok\bof3x-runs`
+- **The run folders were cleaned up on 2026-12-28.** `C:\b3g` and `C:\b3p` are gone, with no file kept. What was worth keeping of `C:\Users\kerok\bof3x-runs`
   and `D:\bof3x-runs` (6,089 files: scripts and notes not in git, saves, memory cards, the sound references, crash and
   device evidence, comparison sheets) is on the desktop only, in the main checkout's `archive\run-folders-2026-12-28\`,
   gitignored because it holds game data. Old paths keep their shape there: `D:\bof3x-runs\x87\a.py` is
