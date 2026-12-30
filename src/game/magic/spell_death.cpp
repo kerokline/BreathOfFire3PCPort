@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s24.cpp (docs/source-layout-round.md).
-#include "game/magic/fx_106.h"
+#include "game/magic/spell_death.h"
 
 #include <cstdint>
 #include <cstring>
@@ -64,9 +64,9 @@ inline void Drop(unsigned char& b) { b = static_cast<unsigned char>(b - 1); }
 
 inline unsigned char* Owner() { return Pointer(::bof3::Img(BattleE2_Owner_addr)); }
 
-inline unsigned char* SparkRec(unsigned index) { return Mem(::bof3::Img(Fx106_SparkPool_addr) + (index & 0xFFu) * cell::kSparkStride); }
+inline unsigned char* SparkRec(unsigned index) { return Mem(::bof3::Img(SpellDeath_SparkPool_addr) + (index & 0xFFu) * cell::kSparkStride); }
 
-inline unsigned char* Spark() { return Pointer(::bof3::Img(Fx106_SparkCurrent_addr)); }
+inline unsigned char* Spark() { return Pointer(::bof3::Img(SpellDeath_SparkCurrent_addr)); }
 
 // A .data table of handlers, read in place as the original reads it (during
 // the fuzz its entries are the harness's recorders).
@@ -158,30 +158,30 @@ void SparkTurn() {
 // Start, BattleFx_Finish - unchecked; then every live spark of the pool
 // (0x697D38, 96 of 0x20) run with 0x698938 the spark and the owner its +0x1C
 // (the owner put back after each, 0x698938 left at the last).
-S24_EXPORT void __cdecl Fx106_Task(void) {
-    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Fx106_Start, bof3::addr::BattleFx_Finish};
+S24_EXPORT void __cdecl SpellDeath_Task(void) {
+    static constexpr std::uint32_t kPhases[2] = {bof3::addr::SpellDeath_Start, bof3::addr::BattleFx_Finish};
     const unsigned phase = Sprite_Current[1];
-    if (phase >= 2) bof3::Fatal("Fx106_Task: phase %u, past the two-entry table", phase);
+    if (phase >= 2) bof3::Fatal("SpellDeath_Task: phase %u, past the two-entry table", phase);
     magic_harness::Phase(kPhases[phase])();
     const std::int32_t owner = Long(Mem(::bof3::Img(BattleE2_Owner_addr)));
     for (unsigned i = 0; i < cell::kSparks; ++i) {
         unsigned char* const k = SparkRec(i);
         if ((k[0] & 1) == 0) continue;
         const std::int32_t its = Long(k + 0x1C);
-        SetPtr(Mem(::bof3::Img(Fx106_SparkCurrent_addr)), k);
+        SetPtr(Mem(::bof3::Img(SpellDeath_SparkCurrent_addr)), k);
         SetLong(Mem(::bof3::Img(BattleE2_Owner_addr)), its);
-        magic_harness::Phase(bof3::addr::Fx106_Spark)();
+        magic_harness::Phase(bof3::addr::SpellDeath_Spark)();
         SetLong(Mem(::bof3::Img(BattleE2_Owner_addr)), owner);
     }
 }
 
 // original 0x4D24C0: the pool emptied (bytes 0..2 of each), the point the
 // source sprite's (0x904B4C; its +0x3C plus 0x1000000), +0xB +9 0, on; 96
-// sparks (Fx106_SparkAlloc, the index unchecked): owner the task, +1 0, +4
+// sparks (SpellDeath_SparkAlloc, the index unchecked): owner the task, +1 0, +4
 // the number, the delay +0xA (Rand & 15) + 16 * (number >> 5) + 1 and +8 its
 // complement to 0x40; the task's +0xB counts them. Sound_PlayById(0x100) and
 // (0x101).
-S24_EXPORT void __cdecl Fx106_Start(void) {
+S24_EXPORT void __cdecl SpellDeath_Start(void) {
     for (unsigned i = 0; i < cell::kSparks; ++i) {
         unsigned char* const k = SparkRec(i);
         k[0] = 0;
@@ -195,7 +195,7 @@ S24_EXPORT void __cdecl Fx106_Start(void) {
     Sprite_Current[9] = 0;
     Bump(Sprite_Current[1]);
     for (unsigned i = 0; i < cell::kSparks; ++i) {
-        const unsigned char n = MH_AT(AllocFn, bof3::addr::Fx106_SparkAlloc)();
+        const unsigned char n = MH_AT(AllocFn, bof3::addr::SpellDeath_SparkAlloc)();
         unsigned char* const s = Sprite_Current;
         unsigned char* const k = SparkRec(n);
         SetPtr(k + 0x1C, s);
@@ -211,25 +211,25 @@ S24_EXPORT void __cdecl Fx106_Start(void) {
     MH_CALL(Sound_PlayById)(0x101);
 }
 
-// original 0x4D25C0: a spark. Its +1 through Fx106_SparkPhases (0x65B8E0, one
+// original 0x4D25C0: a spark. Its +1 through SpellDeath_SparkPhases (0x65B8E0, one
 // entry: SparkRun), unchecked.
-S24_EXPORT void __cdecl Fx106_Spark(void) {
+S24_EXPORT void __cdecl SpellDeath_Spark(void) {
     const unsigned phase = Spark()[1];
-    if (phase >= 1) bof3::Fatal("Fx106_Spark: +1 %u, past Fx106_SparkPhases' one", phase);
-    DataPhase(::bof3::Img(Fx106_SparkPhases_addr), phase)();
+    if (phase >= 1) bof3::Fatal("SpellDeath_Spark: +1 %u, past SpellDeath_SparkPhases' one", phase);
+    DataPhase(::bof3::Img(SpellDeath_SparkPhases_addr), phase)();
 }
 
-// original 0x4D25E0: +2 through Fx106_SparkRunPhases (0x65B8E4, four,
+// original 0x4D25E0: +2 through SpellDeath_SparkRunPhases (0x65B8E4, four,
 // unchecked); then while live and +2 is not 0, its matrix and shards drawn,
 // the matrix popped.
-S24_EXPORT void __cdecl Fx106_SparkRun(void) {
+S24_EXPORT void __cdecl SpellDeath_SparkRun(void) {
     const unsigned phase = Spark()[2];
-    if (phase >= 4) bof3::Fatal("Fx106_SparkRun: +2 %u, past Fx106_SparkRunPhases' four", phase);
-    DataPhase(::bof3::Img(Fx106_SparkRunPhases_addr), phase)();
+    if (phase >= 4) bof3::Fatal("SpellDeath_SparkRun: +2 %u, past SpellDeath_SparkRunPhases' four", phase);
+    DataPhase(::bof3::Img(SpellDeath_SparkRunPhases_addr), phase)();
     const unsigned char* const k = Spark();
     if (k[0] == 0 || k[2] == 0) return;
-    magic_harness::Phase(bof3::addr::Fx106_PushMatrix)();
-    magic_harness::Phase(bof3::addr::Fx106_DrawSpark)();
+    magic_harness::Phase(bof3::addr::SpellDeath_PushMatrix)();
+    magic_harness::Phase(bof3::addr::SpellDeath_DrawSpark)();
     MH_CALL(Gte_PopMatrix)();
 }
 
@@ -238,7 +238,7 @@ S24_EXPORT void __cdecl Fx106_SparkRun(void) {
 // shift), its height the owner's +0x3C; colours +5..+7 each Rand & 7 + 5; +3
 // +9 0; +0xA (Rand & 3) << 3; +0xB a Rand; +0xC the radius, +0xE the angle;
 // +2 on.
-S24_EXPORT void __cdecl Fx106_SparkDelay(void) {
+S24_EXPORT void __cdecl SpellDeath_SparkDelay(void) {
     unsigned char* k = Spark();
     Drop(k[0xA]);
     k = Spark();
@@ -269,7 +269,7 @@ S24_EXPORT void __cdecl Fx106_SparkDelay(void) {
 // original 0x4D2770: closing in - the radius down 2, placed, +0xB up, +9 up 2
 // to 16; at the radius (+4 >> 5) * 8 + 0x20 or less +2 on, and spark 0 sets
 // the target's 0x10 flag (Battle_SetTargetFlags(target, 0x10)).
-S24_EXPORT void __cdecl Fx106_SparkConverge(void) {
+S24_EXPORT void __cdecl SpellDeath_SparkConverge(void) {
     unsigned char* k = Spark();
     SetWord(k + 0xC, Word(k + 0xC) - 2u);
     SparkPlace();
@@ -288,7 +288,7 @@ S24_EXPORT void __cdecl Fx106_SparkConverge(void) {
 
 // original 0x4D2840: spinning - the angle on 0x40, placed, +0xB up; +5 up to
 // 12, +6 and +7 down to 4, +3 up to 7; +8 down, at 0 +2 on.
-S24_EXPORT void __cdecl Fx106_SparkSpin(void) {
+S24_EXPORT void __cdecl SpellDeath_SparkSpin(void) {
     SparkTurn();
     SparkPlace();
     Bump(Spark()[0xB]);
@@ -316,8 +316,8 @@ S24_EXPORT void __cdecl Fx106_SparkSpin(void) {
 
 // original 0x4D2930: rising - the angle on 0x40, placed, the height +0x1A up
 // by +0xA, +0xB up; on odd frames +9 down, at 0 the owner's +0xB down and
-// the spark freed (Fx106_SparkFree).
-S24_EXPORT void __cdecl Fx106_SparkRise(void) {
+// the spark freed (SpellDeath_SparkFree).
+S24_EXPORT void __cdecl SpellDeath_SparkRise(void) {
     SparkTurn();
     SparkPlace();
     unsigned char* k = Spark();
@@ -327,12 +327,12 @@ S24_EXPORT void __cdecl Fx106_SparkRise(void) {
     Drop(Spark()[9]);
     if (Spark()[9] != 0) return;
     Drop(Owner()[0xB]);
-    magic_harness::Phase(bof3::addr::Fx106_SparkFree)();
+    magic_harness::Phase(bof3::addr::SpellDeath_SparkFree)();
 }
 
 // original 0x4D29F0: Gte_PushMatrix, then the spark's matrix: angles (0, 0,
 // (0x800 - +0xE + +3 * 0x80) & 0xFFF), the point from +0x10 / +0x14 / +0x1A.
-S24_EXPORT void __cdecl Fx106_PushMatrix(void) {
+S24_EXPORT void __cdecl SpellDeath_PushMatrix(void) {
     MH_CALL(Gte_PushMatrix)();
     const unsigned char* const k = Spark();
     const short angles[3] = {0, 0, static_cast<short>((0x800u - Word(k + 0xE) + (k[3] << 7)) & 0xFFFu)};
@@ -344,10 +344,10 @@ S24_EXPORT void __cdecl Fx106_PushMatrix(void) {
 // original 0x4D2AB0: the spark's four shards. A draw mode 0x35 at its point
 // (LinkPrimAt(.., 2, 0xC)); colours +5 / +6 / +7 times +9; for each shard j a
 // POLY_G3 from the origin to two points at the radii and angles of
-// Fx106_ShardTables / _ShardAngles (0x65B8F4.. four words each), the third
-// corner's height and the second's by sin of ((+0xB + Fx106_ShardTilt[j]) &
+// SpellDeath_ShardTables / _ShardAngles (0x65B8F4.. four words each), the third
+// corner's height and the second's by sin of ((+0xB + SpellDeath_ShardTilt[j]) &
 // 15) << 8, on the spark's ordering row.
-S24_EXPORT void __cdecl Fx106_DrawSpark(void) {
+S24_EXPORT void __cdecl SpellDeath_DrawSpark(void) {
     DrawMode(0x35);
     const unsigned char* k = Spark();
     MH_CALL(MapView_LinkPrimAt)(static_cast<std::uint32_t>(Long(k + 0x10)), static_cast<std::uint32_t>(Long(k + 0x14)), 2,
@@ -361,12 +361,12 @@ S24_EXPORT void __cdecl Fx106_DrawSpark(void) {
     Put16(::bof3::Img(Prim_VertexScratch_addr), 0);
     for (unsigned j = 0; j < 4; ++j) {
         k = Spark();
-        Put16(::bof3::Img(kR.v), G16(::bof3::Img(Fx106_ShardTables_addr) + 2 * j));
-        Put16(::bof3::Img(kR2.v), G16(::bof3::Img(Fx106_ShardTables_addr) + 8 + 2 * j));
-        Put16(::bof3::Img(kW4.v), G16(::bof3::Img(Fx106_ShardTables_addr) + 0x10 + 2 * j));
+        Put16(::bof3::Img(kR.v), G16(::bof3::Img(SpellDeath_ShardTables_addr) + 2 * j));
+        Put16(::bof3::Img(kR2.v), G16(::bof3::Img(SpellDeath_ShardTables_addr) + 8 + 2 * j));
+        Put16(::bof3::Img(kW4.v), G16(::bof3::Img(SpellDeath_ShardTables_addr) + 0x10 + 2 * j));
         unsigned char* const p = Gfx_PacketNext;
-        Put16(::bof3::Img(kW6.v), G16(::bof3::Img(Fx106_ShardTables_addr) + 0x18 + 2 * j));
-        const unsigned char tilt = Mem(::bof3::Img(Fx106_ShardTables_addr) + 0x20 + j)[0];
+        Put16(::bof3::Img(kW6.v), G16(::bof3::Img(SpellDeath_ShardTables_addr) + 0x18 + 2 * j));
+        const unsigned char tilt = Mem(::bof3::Img(SpellDeath_ShardTables_addr) + 0x20 + j)[0];
         Put16(::bof3::Img(kW8.v), ((k[0xB] + tilt) & 0xF) << 8);
         MH_CALL(Gpu_SetPolyG3)(p);
         MH_CALL(Gpu_SetSemiTrans)(p, 1);
@@ -400,7 +400,7 @@ S24_EXPORT void __cdecl Fx106_DrawSpark(void) {
 
 // original 0x4D2D00: the first spark not in use (bit 0 of +0), marked; 0xFF
 // when all 96 are.
-S24_EXPORT unsigned char __cdecl Fx106_SparkAlloc(void) {
+S24_EXPORT unsigned char __cdecl SpellDeath_SparkAlloc(void) {
     for (unsigned n = 0; n < cell::kSparks; ++n) {
         unsigned char* const k = SparkRec(n);
         if (k[0] & 1) continue;
@@ -412,7 +412,7 @@ S24_EXPORT unsigned char __cdecl Fx106_SparkAlloc(void) {
 
 // original 0x4D2D50: the current spark's bytes 0..4 cleared (0x698938 read
 // again for each).
-S24_EXPORT void __cdecl Fx106_SparkFree(void) {
+S24_EXPORT void __cdecl SpellDeath_SparkFree(void) {
     Spark()[0] = 0;
     Spark()[1] = 0;
     Spark()[2] = 0;
@@ -420,17 +420,17 @@ S24_EXPORT void __cdecl Fx106_SparkFree(void) {
     Spark()[4] = 0;
 }
 
-void Fx106_Inject() {
-    BOF3_INJECT(Fx106_Task);
-    BOF3_INJECT(Fx106_Start);
-    BOF3_INJECT(Fx106_Spark);
-    BOF3_INJECT(Fx106_SparkRun);
-    BOF3_INJECT(Fx106_SparkDelay);
-    BOF3_INJECT(Fx106_SparkConverge);
-    BOF3_INJECT(Fx106_SparkSpin);
-    BOF3_INJECT(Fx106_SparkRise);
-    BOF3_INJECT(Fx106_PushMatrix);
-    BOF3_INJECT(Fx106_DrawSpark);
-    BOF3_INJECT(Fx106_SparkAlloc);
-    BOF3_INJECT(Fx106_SparkFree);
+void SpellDeath_Inject() {
+    BOF3_INJECT(SpellDeath_Task);
+    BOF3_INJECT(SpellDeath_Start);
+    BOF3_INJECT(SpellDeath_Spark);
+    BOF3_INJECT(SpellDeath_SparkRun);
+    BOF3_INJECT(SpellDeath_SparkDelay);
+    BOF3_INJECT(SpellDeath_SparkConverge);
+    BOF3_INJECT(SpellDeath_SparkSpin);
+    BOF3_INJECT(SpellDeath_SparkRise);
+    BOF3_INJECT(SpellDeath_PushMatrix);
+    BOF3_INJECT(SpellDeath_DrawSpark);
+    BOF3_INJECT(SpellDeath_SparkAlloc);
+    BOF3_INJECT(SpellDeath_SparkFree);
 }

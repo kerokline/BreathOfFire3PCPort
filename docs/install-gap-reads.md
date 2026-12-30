@@ -303,12 +303,12 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x655208..0x655210` | `EffectKindA0_States+0x24` | disc-unplaced | all 7 | 77 | 7 | 2054 / 381780 | - |
 | `0x656A80..0x656A84` | `GameMode3_Steps+0xC` | game-value | all 7 | 77 | 77 | 7404 / 381780 | - |
 | `0x65A678..0x65A67C` | `SnapWave_FacingPhase` | game-value | all 7 | 77 | 12 | 298 / 381780 | - |
-| `0x65A6DC..0x65A6E8` | `Magic020Slash_Animations` | game-value | all 7 | 77 | 12 | 595 / 381780 | - |
+| `0x65A6DC..0x65A6E8` | `DisembowelSlash_Animations` | game-value | all 7 | 77 | 12 | 595 / 381780 | - |
 | `0x65A919..0x65A924` | `WardMote_Tilts+0x1` | game-value | psp-jp, psp-eu | 22 | 2 | 104 / 100980 | - |
 | `0x65AA64..0x65AA67` | `BoneDanceShake_Counts` | game-value | all 7 | 77 | 12 | 297 / 381780 | - |
 | `0x65AAAD..0x65AAC4` | `TornadoMote_Phases+0x15` | game-value | psp-jp, psp-eu | 22 | 2 | 156 / 100980 | - |
 | `0x65B1D4..0x65B1D7` | `ReviveHalo_MoteCounts` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
-| `0x65B528..0x65B52C` | `Magic087_RisePhases+0x8` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
+| `0x65B528..0x65B52C` | `Silence_RisePhases+0x8` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
 | `0x65BB24..0x65BB28` | `WhelpBreath_GlowAngles` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
 | `0x65BE21..0x65BE34` | `InkPuff_Offsets+0x11` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
 | `0x65BE50..0x65BE74` | `InkInkPuff_Offsets` | game-value | all 7 | 77 | 0 | 0 / 381780 | - |
@@ -368,7 +368,7 @@ last column says whether an `AreaNNN_` row's area is one the routes reach.
 | `0x65A698..0x65A69C` | `AirRaidImage_ShadeSteps` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 10 | 246 / 280800 | - |
 | `0x65A918..0x65A924` | `WardMote_Tilts` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 10 | 490 / 280800 | - |
 | `0x65AAA8..0x65AAC4` | `TornadoMote_Phases+0x10` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 10 | 976 / 280800 | - |
-| `0x65B8F4..0x65B918` | `Fx106_ShardTables` | disc-unplaced | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 0 | 0 / 280800 | - |
+| `0x65B8F4..0x65B918` | `SpellDeath_ShardTables` | disc-unplaced | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 0 | 0 / 280800 | - |
 | `0x65BB78..0x65BB80` | `BreathMote_Angles` | game-value | psx-us, psx-eu-en, psx-de | 33 | 0 | 0 / 168480 | - |
 | `0x65DE5E..0x65DE78` | `EffectKind18Sub08_States+0x8A` | disc-unplaced | psx-us, psx-fr, psx-de | 33 | 33 | 11078 / 168480 | - |
 | `0x65EED8..0x65EEDC` | `EffectKind18Sub45_States+0xC` | game-value | psx-jp, psx-us, psx-eu-en, psx-fr, psx-de | 55 | 15 | 395 / 280800 | - |

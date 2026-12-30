@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s06.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_020_lead.h"
+#include "game/magic/disembowel.h"
 
 #include <bit>
 #include <cstdint>
@@ -37,9 +37,9 @@ constexpr ::bof3::image::Va kFrameSetBattle{0x8B3580};
 
 constexpr ::bof3::image::Va kFrameSetSlash{0x8C5D80};
 
-constexpr ::bof3::image::Va kShade{0x903852};          // u16: SharedScratch +2, Magic020_DrawFade's shade
+constexpr ::bof3::image::Va kShade{0x903852};          // u16: SharedScratch +2, Disembowel_DrawFade's shade
 
-// kSlashAnimations: now Magic020Slash_Animations (symbols.toml). Magic020Slash_Animations: 12 bytes to the next table
+// kSlashAnimations: now DisembowelSlash_Animations (symbols.toml). DisembowelSlash_Animations: 12 bytes to the next table
 constexpr unsigned kSlashAnimationCount = 12;
 
 unsigned char* Sc() { return Sprite_Current; }
@@ -141,14 +141,14 @@ void PutU32(unsigned char* at, std::uint32_t v) { SetLong(at, static_cast<std::i
 #define S06_EXPORT extern "C" __attribute__((disable_tail_calls))
 
 // original 0x4A3150: the kind-2 task. A six-entry stack table by +1:
-// Magic020_Start, _Darken, _Hold, _End, MagicFx_DoneAndFree,
+// Disembowel_Start, _Darken, _Hold, _End, MagicFx_DoneAndFree,
 // MagicFx_FlagTargetEnd.
-S06_EXPORT void __cdecl Magic020_Task(void) {
-    static constexpr std::uint32_t kPhases[6] = {bof3::addr::Magic020_Start, bof3::addr::Magic020_Darken,
-                                                 bof3::addr::Magic020_Hold,  bof3::addr::Magic020_End,
+S06_EXPORT void __cdecl Disembowel_Task(void) {
+    static constexpr std::uint32_t kPhases[6] = {bof3::addr::Disembowel_Start, bof3::addr::Disembowel_Darken,
+                                                 bof3::addr::Disembowel_Hold,  bof3::addr::Disembowel_End,
                                                  bof3::addr::MagicFx_DoneAndFree, bof3::addr::MagicFx_FlagTargetEnd};
     const unsigned phase = Sc()[1];
-    if (phase >= 6) PastTable("Magic020_Task", phase, 6);
+    if (phase >= 6) PastTable("Disembowel_Task", phase, 6);
     magic_harness::Phase(kPhases[phase])();
 }
 
@@ -158,7 +158,7 @@ S06_EXPORT void __cdecl Magic020_Task(void) {
 // owner's sprite CLUT to the effect row (its answer to +0x27), +0x28 and +0x24
 // the owner's, SpriteClut_SetStp on this task; a member's sound (2, 0); the
 // owner's +0 bit 0x40.
-S06_EXPORT void __cdecl Magic020_Start(void) {
+S06_EXPORT void __cdecl Disembowel_Start(void) {
     Sc()[8] = Owner()[8];
     CopyOwnerPosition();
     Sc()[0xB] = 0;
@@ -182,12 +182,12 @@ S06_EXPORT void __cdecl Magic020_Start(void) {
 }
 
 // original 0x4A33E0: once +0xB is 0xFF (the lead has arrived): the fade drawn
-// (Magic020_DrawFade), +9 up by 4; at 0x10 sound 0x100, +0xB 0, +1 on, and
+// (Disembowel_DrawFade), +9 up by 4; at 0x10 sound 0x100, +0xB 0, +1 on, and
 // eight slashes (kind 1, 0x2E, +1 2) with +0xB 0..7 and +9 1, 9, .., 57,
 // counted in +0xB.
-S06_EXPORT void __cdecl Magic020_Darken(void) {
+S06_EXPORT void __cdecl Disembowel_Darken(void) {
     if (Sc()[0xB] != 0xFF) return;
-    Call0(bof3::addr::Magic020_DrawFade);
+    Call0(bof3::addr::Disembowel_DrawFade);
     AddB(Sc()[9], 4);
     if (Sc()[9] != 0x10) return;
     MH_CALL(Sound_PlayById)(0x100);
@@ -211,8 +211,8 @@ S06_EXPORT void __cdecl Magic020_Darken(void) {
 
 // original 0x4A34B0: the fade drawn; once +0xB is 0 (the slashes are done), +9
 // down, at 0 +1 on.
-S06_EXPORT void __cdecl Magic020_Hold(void) {
-    Call0(bof3::addr::Magic020_DrawFade);
+S06_EXPORT void __cdecl Disembowel_Hold(void) {
+    Call0(bof3::addr::Disembowel_DrawFade);
     if (Sc()[0xB] != 0) return;
     if (!CountDown()) return;
     Inc(Sc()[1]);
@@ -220,7 +220,7 @@ S06_EXPORT void __cdecl Magic020_Hold(void) {
 
 // original 0x4A34E0: once +0xB is 0xFF (the lead has faded): the effect CLUT
 // row restored, the owner's bit 0x40 cleared, the actor's animation 4, +1 on.
-S06_EXPORT void __cdecl Magic020_End(void) {
+S06_EXPORT void __cdecl Disembowel_End(void) {
     if (Sc()[0xB] != 0xFF) return;
     MH_CALL(SpriteClut_RestoreFxRow)();
     Owner()[0] &= 0xBF;
@@ -228,26 +228,26 @@ S06_EXPORT void __cdecl Magic020_End(void) {
     Inc(Sc()[1]);
 }
 
-// original 0x4A3510: the children's task, jmp through Magic020Child_Bodies
+// original 0x4A3510: the children's task, jmp through DisembowelChild_Bodies
 // (three entries, 0x65A6D0) by +1, unchecked; ours aborts past it.
-S06_EXPORT void __cdecl Magic020Child_Task(void) {
-    static constexpr std::uint32_t kBodies[3] = {bof3::addr::Magic020Lead_Run, bof3::addr::Magic020Shadow_Run,
-                                                 bof3::addr::Magic020Slash_Run};
+S06_EXPORT void __cdecl DisembowelChild_Task(void) {
+    static constexpr std::uint32_t kBodies[3] = {bof3::addr::DisembowelLead_Run, bof3::addr::DisembowelShadow_Run,
+                                                 bof3::addr::DisembowelSlash_Run};
     const unsigned body = Sc()[1];
-    if (body >= 3) PastTable("Magic020Child_Task", body, 3);
+    if (body >= 3) PastTable("DisembowelChild_Task", body, 3);
     magic_harness::Phase(kBodies[body])();
 }
 
 // original 0x4A3530: an eight-entry stack table by +2 (_Start, _Approach,
 // _Tick, _WaitSlashes, _Flash, _Return, _Brighten, BattleFx_FreeTask); then
 // while +0 and +2 are set the screen update.
-S06_EXPORT void __cdecl Magic020Lead_Run(void) {
-    static constexpr std::uint32_t kSteps[8] = {bof3::addr::Magic020Lead_Start,       bof3::addr::Magic020Lead_Approach,
-                                                bof3::addr::Magic020Lead_Tick,        bof3::addr::Magic020Lead_WaitSlashes,
-                                                bof3::addr::Magic020Lead_Flash,       bof3::addr::Magic020Lead_Return,
-                                                bof3::addr::Magic020Lead_Brighten,    bof3::addr::BattleFx_FreeTask};
+S06_EXPORT void __cdecl DisembowelLead_Run(void) {
+    static constexpr std::uint32_t kSteps[8] = {bof3::addr::DisembowelLead_Start,       bof3::addr::DisembowelLead_Approach,
+                                                bof3::addr::DisembowelLead_Tick,        bof3::addr::DisembowelLead_WaitSlashes,
+                                                bof3::addr::DisembowelLead_Flash,       bof3::addr::DisembowelLead_Return,
+                                                bof3::addr::DisembowelLead_Brighten,    bof3::addr::BattleFx_FreeTask};
     const unsigned phase = Sc()[2];
-    if (phase >= 8) PastTable("Magic020Lead_Run", phase, 8);
+    if (phase >= 8) PastTable("DisembowelLead_Run", phase, 8);
     magic_harness::Phase(kSteps[phase])();
     const unsigned char* const sc = Sc();
     if (sc[0] != 0 && sc[2] != 0) MH_CALL(Sprite_UpdateScreen)();
@@ -255,7 +255,7 @@ S06_EXPORT void __cdecl Magic020Lead_Run(void) {
 
 // original 0x4A35A0: +0x27 the owner's, +0x2B 1, the owner's position, +9
 // 0x10, +2 on.
-S06_EXPORT void __cdecl Magic020Lead_Start(void) {
+S06_EXPORT void __cdecl DisembowelLead_Start(void) {
     Sc()[0x27] = Owner()[0x27];
     Sc()[0x2B] = 1;
     CopyOwnerPosition();
@@ -265,7 +265,7 @@ S06_EXPORT void __cdecl Magic020Lead_Start(void) {
 
 // original 0x4A3600: a step of 0x60 toward the source sprite; once within
 // 0x20000 of it, +9 the effect size, the owner's +0xB 0xFF (arrived), +2 on.
-S06_EXPORT void __cdecl Magic020Lead_Approach(void) {
+S06_EXPORT void __cdecl DisembowelLead_Approach(void) {
     MH_CALL(MagicFx_StepToward)(Source(), 0x60);
     if (MH_CALL(MagicFx_NearSprite)(Source(), 0x20000) == 0) return;
     const unsigned char size = MH_CALL(BattleActor_FxSize)();
@@ -275,7 +275,7 @@ S06_EXPORT void __cdecl Magic020Lead_Approach(void) {
 }
 
 // original 0x4A3650: the script ticked once; +9 down; at 0 +2 on.
-S06_EXPORT void __cdecl Magic020Lead_Tick(void) {
+S06_EXPORT void __cdecl DisembowelLead_Tick(void) {
     MH_CALL(Sprite_ScriptTickOnce)();
     if (!CountDown()) return;
     Inc(Sc()[2]);
@@ -283,7 +283,7 @@ S06_EXPORT void __cdecl Magic020Lead_Tick(void) {
 
 // original 0x4A3680: once the owner's +0xB is 0 (the slashes are done) the
 // script ticked once until its end; then +9 0x10, +2 on.
-S06_EXPORT void __cdecl Magic020Lead_WaitSlashes(void) {
+S06_EXPORT void __cdecl DisembowelLead_WaitSlashes(void) {
     if (Owner()[0xB] != 0) return;
     if (MH_CALL(Sprite_ScriptTickOnce)() == 0) return;
     Sc()[9] = 0x10;
@@ -292,7 +292,7 @@ S06_EXPORT void __cdecl Magic020Lead_WaitSlashes(void) {
 
 // original 0x4A36B0: +9 down; at 0 +0 bit 0x20, +0x5C 1, the colour 0xC0, +2
 // on.
-S06_EXPORT void __cdecl Magic020Lead_Flash(void) {
+S06_EXPORT void __cdecl DisembowelLead_Flash(void) {
     if (!CountDown()) return;
     Sc()[0] |= 0x20;
     Sc()[0x5C] = 1;
@@ -304,7 +304,7 @@ S06_EXPORT void __cdecl Magic020Lead_Flash(void) {
 
 // original 0x4A3700: the colour down by 8; at 0x80 back at the owner's
 // position and +2 on.
-S06_EXPORT void __cdecl Magic020Lead_Return(void) {
+S06_EXPORT void __cdecl DisembowelLead_Return(void) {
     AddColour(0xF8);
     if (Sc()[0x5D] != 0x80) return;
     CopyOwnerPosition();
@@ -313,7 +313,7 @@ S06_EXPORT void __cdecl Magic020Lead_Return(void) {
 
 // original 0x4A3770: the colour up by 0x10; when it wraps to 0 the owner's
 // +0xB 0xFF (the lead is done) and +2 on.
-S06_EXPORT void __cdecl Magic020Lead_Brighten(void) {
+S06_EXPORT void __cdecl DisembowelLead_Brighten(void) {
     AddColour(0x10);
     if (Sc()[0x5D] != 0) return;
     Owner()[0xB] = 0xFF;
@@ -322,11 +322,11 @@ S06_EXPORT void __cdecl Magic020Lead_Brighten(void) {
 
 // original 0x4A37C0: a three-entry stack table by +2 (_Start, _Approach,
 // BattleFx_FreeTask); then while +0 and +2 are set the screen update.
-S06_EXPORT void __cdecl Magic020Shadow_Run(void) {
-    static constexpr std::uint32_t kSteps[3] = {bof3::addr::Magic020Shadow_Start, bof3::addr::Magic020Shadow_Approach,
+S06_EXPORT void __cdecl DisembowelShadow_Run(void) {
+    static constexpr std::uint32_t kSteps[3] = {bof3::addr::DisembowelShadow_Start, bof3::addr::DisembowelShadow_Approach,
                                                 bof3::addr::BattleFx_FreeTask};
     const unsigned phase = Sc()[2];
-    if (phase >= 3) PastTable("Magic020Shadow_Run", phase, 3);
+    if (phase >= 3) PastTable("DisembowelShadow_Run", phase, 3);
     magic_harness::Phase(kSteps[phase])();
     const unsigned char* const sc = Sc();
     if (sc[0] != 0 && sc[2] != 0) MH_CALL(Sprite_UpdateScreen)();
@@ -335,7 +335,7 @@ S06_EXPORT void __cdecl Magic020Shadow_Run(void) {
 // original 0x4A3810: +9 (its delay) down; at 0: +0 bit 0x20, +0x5C 1, the
 // colour (0xFF - +0xB) x 0x14 (a byte: the later shadows darker), +0x2B 0,
 // +0x27 and the position the owner's, +2 on.
-S06_EXPORT void __cdecl Magic020Shadow_Start(void) {
+S06_EXPORT void __cdecl DisembowelShadow_Start(void) {
     if (!CountDown()) return;
     Sc()[0] |= 0x20;
     Sc()[0x5C] = 1;
@@ -351,7 +351,7 @@ S06_EXPORT void __cdecl Magic020Shadow_Start(void) {
 
 // original 0x4A38D0: a step of 0x60 toward the source sprite; within 0x20000
 // of it, +2 on.
-S06_EXPORT void __cdecl Magic020Shadow_Approach(void) {
+S06_EXPORT void __cdecl DisembowelShadow_Approach(void) {
     MH_CALL(MagicFx_StepToward)(Source(), 0x60);
     if (MH_CALL(MagicFx_NearSprite)(Source(), 0x20000) == 0) return;
     Inc(Sc()[2]);
@@ -360,11 +360,11 @@ S06_EXPORT void __cdecl Magic020Shadow_Approach(void) {
 // original 0x4A3900: the frame-offset table 0x9039D8 the effects' (0x8C5D80);
 // a two-entry stack table by +2 (_Start, _Play); while +0 and +2 are set the
 // sprite queued (Sprite_QueueOverlay); the table the battle's (0x8B3580) again.
-S06_EXPORT void __cdecl Magic020Slash_Run(void) {
-    static constexpr std::uint32_t kSteps[2] = {bof3::addr::Magic020Slash_Start, bof3::addr::Magic020Slash_Play};
+S06_EXPORT void __cdecl DisembowelSlash_Run(void) {
+    static constexpr std::uint32_t kSteps[2] = {bof3::addr::DisembowelSlash_Start, bof3::addr::DisembowelSlash_Play};
     SetLong(Mem(::bof3::Img(BattleE2_AnimSet_addr)), static_cast<std::int32_t>(::bof3::Img(kFrameSetSlash.v)));
     const unsigned phase = Sc()[2];
-    if (phase >= 2) PastTable("Magic020Slash_Run", phase, 2);
+    if (phase >= 2) PastTable("DisembowelSlash_Run", phase, 2);
     magic_harness::Phase(kSteps[phase])();
     const unsigned char* const sc = Sc();
     if (sc[0] != 0 && sc[2] != 0) MH_CALL(Sprite_QueueOverlay)();
@@ -374,9 +374,9 @@ S06_EXPORT void __cdecl Magic020Slash_Run(void) {
 // original 0x4A3950: +9 (its delay) down; at 0: the direction and position the
 // source sprite's; the screen point (BattleActor_UpdateScreenXY); +0x29 0,
 // bank +0x25 0x1D, +0x26 0, +0x24 0x84, the word +0x2C 0, +0x2B 0, +0x28 0,
-// +0x27 Magic020Slash_Animations[+0xB] - 0x50 (twelve bytes, unchecked; ours
+// +0x27 DisembowelSlash_Animations[+0xB] - 0x50 (twelve bytes, unchecked; ours
 // aborts past them); +0x2A 1 facing 1 or 2, else 0; the animation +0xB; +2 on.
-S06_EXPORT void __cdecl Magic020Slash_Start(void) {
+S06_EXPORT void __cdecl DisembowelSlash_Start(void) {
     if (!CountDown()) return;
     const unsigned char* const src = Source();
     Sc()[8] = src[8];
@@ -393,8 +393,8 @@ S06_EXPORT void __cdecl Magic020Slash_Start(void) {
         unsigned char* const sc = Sc();
         const unsigned index = sc[0xB];
         if (index >= kSlashAnimationCount)
-            bof3::Fatal("Magic020Slash_Start: +0xB %u, past the %u animations", index, kSlashAnimationCount);
-        sc[0x27] = static_cast<unsigned char>(Mem(::bof3::Img(Magic020Slash_Animations_addr))[index] - 0x50);
+            bof3::Fatal("DisembowelSlash_Start: +0xB %u, past the %u animations", index, kSlashAnimationCount);
+        sc[0x27] = static_cast<unsigned char>(Mem(::bof3::Img(DisembowelSlash_Animations_addr))[index] - 0x50);
     }
     {
         unsigned char* const sc = Sc();
@@ -406,7 +406,7 @@ S06_EXPORT void __cdecl Magic020Slash_Start(void) {
 
 // original 0x4A3A30: the script ticked until its end; then the last slash (+0xB
 // 7) flags the target 0x40; the owner's +0xB down; the task freed (a tail jmp).
-S06_EXPORT void __cdecl Magic020Slash_Play(void) {
+S06_EXPORT void __cdecl DisembowelSlash_Play(void) {
     if (MH_CALL(Sprite_ScriptTick)() == 0) return;
     if (Sc()[0xB] == 7) MH_CALL(Battle_SetTargetFlag40)(TargetByte());
     Dec(Owner()[0xB]);
@@ -416,7 +416,7 @@ S06_EXPORT void __cdecl Magic020Slash_Play(void) {
 // original 0x4A3A70: the darkening, one semi-transparent tile over the screen
 // (0, 0, 320 x 240) of grey +9 x 15 (the word kept at 0x903852 and read back),
 // between draw modes tpage 0x35 and 0x15 on layer 2.
-S06_EXPORT void __cdecl Magic020_DrawFade(void) {
+S06_EXPORT void __cdecl Disembowel_DrawFade(void) {
     DrawMode(0x35, 2);
     unsigned char* const p = Gfx_PacketNext;
     MH_CALL(Gpu_SetTile)(p);
@@ -434,26 +434,26 @@ S06_EXPORT void __cdecl Magic020_DrawFade(void) {
     DrawMode(0x15, 2);
 }
 
-void Magic020Lead_Inject() {
-    BOF3_INJECT(Magic020_Task);
-    BOF3_INJECT(Magic020_Start);
-    BOF3_INJECT(Magic020_Darken);
-    BOF3_INJECT(Magic020_Hold);
-    BOF3_INJECT(Magic020_End);
-    BOF3_INJECT(Magic020Child_Task);
-    BOF3_INJECT(Magic020Lead_Run);
-    BOF3_INJECT(Magic020Lead_Start);
-    BOF3_INJECT(Magic020Lead_Approach);
-    BOF3_INJECT(Magic020Lead_Tick);
-    BOF3_INJECT(Magic020Lead_WaitSlashes);
-    BOF3_INJECT(Magic020Lead_Flash);
-    BOF3_INJECT(Magic020Lead_Return);
-    BOF3_INJECT(Magic020Lead_Brighten);
-    BOF3_INJECT(Magic020Shadow_Run);
-    BOF3_INJECT(Magic020Shadow_Start);
-    BOF3_INJECT(Magic020Shadow_Approach);
-    BOF3_INJECT(Magic020Slash_Run);
-    BOF3_INJECT(Magic020Slash_Start);
-    BOF3_INJECT(Magic020Slash_Play);
-    BOF3_INJECT(Magic020_DrawFade);
+void DisembowelLead_Inject() {
+    BOF3_INJECT(Disembowel_Task);
+    BOF3_INJECT(Disembowel_Start);
+    BOF3_INJECT(Disembowel_Darken);
+    BOF3_INJECT(Disembowel_Hold);
+    BOF3_INJECT(Disembowel_End);
+    BOF3_INJECT(DisembowelChild_Task);
+    BOF3_INJECT(DisembowelLead_Run);
+    BOF3_INJECT(DisembowelLead_Start);
+    BOF3_INJECT(DisembowelLead_Approach);
+    BOF3_INJECT(DisembowelLead_Tick);
+    BOF3_INJECT(DisembowelLead_WaitSlashes);
+    BOF3_INJECT(DisembowelLead_Flash);
+    BOF3_INJECT(DisembowelLead_Return);
+    BOF3_INJECT(DisembowelLead_Brighten);
+    BOF3_INJECT(DisembowelShadow_Run);
+    BOF3_INJECT(DisembowelShadow_Start);
+    BOF3_INJECT(DisembowelShadow_Approach);
+    BOF3_INJECT(DisembowelSlash_Run);
+    BOF3_INJECT(DisembowelSlash_Start);
+    BOF3_INJECT(DisembowelSlash_Play);
+    BOF3_INJECT(Disembowel_DrawFade);
 }

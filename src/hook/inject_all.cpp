@@ -148,9 +148,9 @@
 #include "game/magic/buff_spike.h"
 #include "game/magic/iceblast.h"
 #include "game/magic/frost_ring.h"
-#include "game/magic/fx_106.h"
-#include "game/magic/fx_105.h"
-#include "game/magic/fx_104.h"
+#include "game/magic/spell_death.h"
+#include "game/magic/kyrie.h"
+#include "game/magic/sirocco.h"
 #include "game/magic/revive.h"
 #include "game/magic/purify.h"
 #include "game/magic/leech_shell.h"
@@ -170,9 +170,9 @@
 #include "game/magic/spell_depress.h"
 #include "game/magic/spell_confuse.h"
 #include "game/magic_s20.h"
-#include "game/magic/magic_092.h"
+#include "game/magic/fireblast.h"
 #include "game/magic/magic_088.h"
-#include "game/magic/magic_087.h"
+#include "game/magic/silence.h"
 #include "game/magic/paralyzer.h"
 #include "game/magic/magic_hold.h"
 #include "game/boss/head_cracker_rock.h"
@@ -190,8 +190,8 @@
 #include "game/magic/burn.h"
 #include "game/battle/dragon_breath_beam.h"
 #include "game/magic/magic_117.h"
-#include "game/magic/magic_115.h"
-#include "game/magic/magic_114.h"
+#include "game/magic/remedy.h"
+#include "game/magic/fire_whip.h"
 #include "game/magic/venom_ring.h"
 #include "game/magic/magic_fx_2.h"
 #include "game/magic/magic_fx.h"
@@ -207,14 +207,14 @@
 #include "game/magic/white_flag.h"
 #include "game/magic/nue_stomp_child.h"
 #include "game/field/jump_child.h"
-#include "game/magic/magic_020_lead.h"
+#include "game/magic/disembowel.h"
 #include "game/magic/magic_008_grow.h"
 #include "game/magic/magic_008_dash.h"
 #include "game/magic/magic_008.h"
-#include "game/magic/magic_019.h"
-#include "game/magic/magic_018_row_54.h"
-#include "game/magic/magic_018_row_53.h"
-#include "game/magic/magic_018_row_5.h"
+#include "game/magic/aura.h"
+#include "game/magic/double_blow.h"
+#include "game/magic/spirit_blast.h"
+#include "game/magic/giant_growth.h"
 #include "game/magic/magic_017_image.h"
 #include "game/magic_s02.h"
 #include "game/magic/super_combo.h"
@@ -266,7 +266,7 @@
 #include "game/magic/transfer_mote.h"
 #include "game/magic/timed_blow.h"
 #include "game/magic/monopolize_mote.h"
-#include "game/magic/magic_159_child.h"
+#include "game/magic/gloom.h"
 #include "game/magic/charm_mote.h"
 #include "game/magic/magic_ball.h"
 #include "game/magic/intimidate_trail.h"
@@ -1292,9 +1292,9 @@ void InjectAll() {
     FrostRing_Inject();
     if (bof3::WantsShadow("magic_s24")) magic_s24::SelfTest();          // round 9 group S24 (MAGIC104..106): no patch in its band; its calls into group L
                                 // and the engine go through raw addresses re-aimed at the harness's recorders
-    Fx106_Inject();
-    Fx105_Inject();
-    Fx104_Inject();
+    SpellDeath_Inject();
+    Kyrie_Inject();
+    Sirocco_Inject();
     if (bof3::WantsShadow("magic_s17")) magic_s17::SelfTest();          // round 9 group S17 (MAGIC075 / 077 / 078): its clones' calls, stack-table
                                 // immediates and .data handler tables re-aimed at the shared harness's recorders;
                                 // no module patches bytes inside its 48: order does not matter
@@ -1333,9 +1333,9 @@ void InjectAll() {
     MagicS20_Inject();          // round 9 group S20 (MAGIC087, 088, 092): its clones' calls, stack-table immediates
                                 // and jump table re-aimed or moved, its thirteen .data tables swapped for the
                                 // fuzz only; no module patches bytes inside its 51: order does not matter
-    Magic092_Inject();
+    Fireblast_Inject();
     Magic088_Inject();
-    Magic087_Inject();
+    Silence_Inject();
     if (bof3::WantsShadow("magic_engine")) magic_engine::SelfTest();       // round 9 group E (the engine-side rows 0, 108, 123, 126, 128 and Head Cracker's
                                 // rock): its clones' calls and stack-table immediates re-aimed at the shared
                                 // harness's recorders; no module patches bytes inside its 22: order does not matter
@@ -1380,8 +1380,8 @@ void InjectAll() {
                                 // jump tables and seven .data tables re-aimed or moved for the fuzz only; no module
                                 // patches bytes inside its 48 (DIVERGENCE.md, cheats.cpp): order does not matter
     Magic117_Inject();
-    Magic115_Inject();
-    Magic114_Inject();
+    Remedy_Inject();
+    FireWhip_Inject();
     if (bof3::WantsShadow("magic_s30")) magic_s30::SelfTest();          // round 9 group S30 (MAGIC130, MAGIC131): its clones' calls, stack-table immediates and
                                 // eleven .data tables re-aimed at the shared harness's recorders; no module patches
                                 // bytes inside its 60 (DIVERGENCE.md, cheats.cpp): order does not matter
@@ -1415,7 +1415,7 @@ void InjectAll() {
     if (bof3::WantsShadow("magic_s06")) magic_s06::SelfTest();          // round 9 group S06 (MAGIC008, MAGIC020): its clones' calls, stack-table immediates
                                 // and two .data tables re-aimed at the shared harness's recorders; no module patches
                                 // bytes inside its 56 (DIVERGENCE.md, cheats.cpp): order does not matter
-    Magic020Lead_Inject();
+    DisembowelLead_Inject();
     Magic008Grow_Inject();
     Magic008Dash_Inject();
     Magic008_Inject();
@@ -1423,10 +1423,10 @@ void InjectAll() {
                                 // immediates and one .data table re-aimed at the shared harness's recorders; no
                                 // module patches bytes inside its 29 (DIVERGENCE.md, cheats.cpp): order does not
                                 // matter
-    Magic019_Inject();
-    Magic018Row54_Inject();
-    Magic018Row53_Inject();
-    Magic018Row5_Inject();
+    Aura_Inject();
+    DoubleBlow_Inject();
+    SpiritBlast_Inject();
+    GiantGrowth_Inject();
     Magic017Image_Inject();
     MagicS02_Inject();          // round 9 group S02 (MAGIC003: Super Combo; MAGIC004, the code of ten Strike and Claw
                                 // files): its clones' calls, stack-table immediates and jump table re-aimed or moved,
@@ -1534,7 +1534,7 @@ void InjectAll() {
     TransferMote_Inject();
     TimedBlow_Inject();
     MonopolizeMote_Inject();
-    Magic159Child_Inject();
+    GloomChild_Inject();
     CharmMote_Inject();
     if (bof3::WantsShadow("magic_s36")) magic_s36::SelfTest();          // round 9 group S36 (MAGIC172, 173, 218: Magic Ball, Intimidate, Aura Breath): its
                                 // clones' calls and stack-table immediates re-aimed, its eight .data tables swapped

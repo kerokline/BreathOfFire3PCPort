@@ -235,7 +235,7 @@ const mh::Callee kCallees[] = {
     {S32_OURS(BattleTask_FreeCurrent), 0, {}, kG, 0, 0, {}, &NoteCurrent},
     {S32_OURS(Sprite_SetTint), 5, {kAll, kU8, kU8, kU8, kU8}, kG, 0, 0},
     // group S20's flame (a tail jmp of WallOfFireFlame_Run)
-    {S32_OURS(Magic092_DrawFlame), 0, {}, kG, 0, 0, {}, &NoteCurrent},
+    {S32_OURS(Fireblast_DrawFlame), 0, {}, kG, 0, 0, {}, &NoteCurrent},
     // the draw library (all ours)
     {S32_OURS(Math_Sin), 1, {kAll}, kG, 0, 0},
     {S32_OURS(Math_Cos), 1, {kAll}, kG, 0, 0},

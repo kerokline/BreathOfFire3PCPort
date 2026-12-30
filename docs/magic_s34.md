@@ -6,7 +6,7 @@ the shared harness ([`magic_harness.md`](magic_harness.md)) without edits to
 it: 0 mismatches over 94,000 rounds. 267 negative controls: 265 refused, every one by a count (exit 3); two equivalent mutants not refused, each with a near variant refused. Nothing recorded casts
 these spells, so this is fuzz only until the owner sees them cast.
 
-**Source layout (2026-11-09):** the 47 functions this group took live in the files of their translation units now: `src/game/magic/transfer_mote.cpp`, `src/game/magic/charm_mote.cpp`, `src/game/magic/magic_159_child.cpp` and 2 more ([`source-layout.md`](source-layout.md)). `src/game/magic_s34.cpp` itself is retired. A `src/game/magic_s34.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s34.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 47 functions this group took live in the files of their translation units now: `src/game/magic/transfer_mote.cpp`, `src/game/magic/charm_mote.cpp`, `src/game/magic/gloom.cpp` and 2 more ([`source-layout.md`](source-layout.md)). `src/game/magic_s34.cpp` itself is retired. A `src/game/magic_s34.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s34.cpp:LINE` answers it.
 
 Round nine, fifth spell wave, group S34
 ([`takeover-queue-round9-spells.md`](takeover-queue-round9-spells.md) §4, §6b).
@@ -65,10 +65,10 @@ What each spell looks like in play has not been measured.
     the fall into the speed) and frees it when +0xA runs out. Monopolize
     launches at the owner's height and `_Fall` grows +9 to 0x10 before
     counting +0xA down.
-- **MAGIC159** (no label one id down): `Magic159_Start` puts the task at the
+- **MAGIC159** (no label one id down): `Gloom_Start` puts the task at the
   source sprite, makes one child (kind 1, 0x58, +9 8), restores CLUT row 26
   with its STP bits, flags the target 0x10 and plays 0x100. The child
-  (`Magic159Child_*`) waits +9 frames, moves to the owner, then grows (+0xA
+  (`GloomChild_*`) waits +9 frames, moves to the owner, then grows (+0xA
   up by 2 to 0x10), holds (+9 past 0x20) and fades (+0xA down by 2, then the
   owner's count down and freed), drawing each frame one semi-transparent
   textured gouraud quad at the owner's screen point + (8, -0x10), radius
@@ -144,8 +144,8 @@ both in this group.
 | `Charm_Colours` | `0x65BF00` | 8 x 3 |
 | `CharmMote_TaskTable` | `0x65BF18` | 1 |
 | `CharmMote_Steps` | `0x65BF1C` | 3 |
-| `Magic159Child_TaskTable` | `0x65BF28` | 1 |
-| `Magic159Child_Steps` | `0x65BF2C` | 4 |
+| `GloomChild_TaskTable` | `0x65BF28` | 1 |
+| `GloomChild_Steps` | `0x65BF2C` | 4 |
 | `TimedBlowCopy_TaskTable` | `0x65BF3C` | 1 |
 | `TransferMote_Offsets` | `0x65BF40` | 32 x 2 |
 | `TransferMote_Colours` | `0x65BFE0` | 5 x 4 x 3 |
@@ -259,9 +259,9 @@ The thinnest (fewer than 60 rounds of 2,000):
 | | Planted | Refused in (rounds of 2,000) |
 |---|---|---|
 | H1 | Rtp4: third point at 3 steps | CharmMote_Draw 2000 |
-| H2 | LinkAtSprite: z from +0x3C | CharmMote_Draw 2000, Magic159Child_Draw 2000 |
+| H2 | LinkAtSprite: z from +0x3C | CharmMote_Draw 2000, GloomChild_Draw 2000 |
 | H3 | LinkAtCur: x from +0x1C | TransferMote_DrawRays 2000, TransferMote_DrawForks 2000, TransferMote_DrawStar 2000 |
-| H4 | DrawMode: dtd 0 | CharmMote_Draw 2000, Magic159Child_Draw 2000, TimedBlow_DrawFlash 2000, TransferMote_DrawRays 2000, TransferMote_DrawForks 2000, TransferMote_DrawStar 2000 |
+| H4 | DrawMode: dtd 0 | CharmMote_Draw 2000, GloomChild_Draw 2000, TimedBlow_DrawFlash 2000, TransferMote_DrawRays 2000, TransferMote_DrawForks 2000, TransferMote_DrawStar 2000 |
 | W1 | walk: live bit 2 | Charm_Task 2000, Monopolize_Task 2000 |
 | W2 | walk: owner not put back | Charm_Task 1743, Monopolize_Task 1767 |
 | W3 | walk: the next record owner | Charm_Task 2000, Monopolize_Task 2000 |
@@ -352,45 +352,45 @@ The thinnest (fewer than 60 rounds of 2,000):
 | MO1 | Monopolize_Task: entries swapped | Monopolize_Task 2000 |
 | MO2 | Monopolize_Task: Charm pool | Monopolize_Task 2000 |
 | MO3 | Monopolize_Task: Charm mote task | Monopolize_Task 2000 |
-| G1 | Magic159_Task: entries swapped | Magic159_Task 2000 |
-| G2 | Magic159_Start: z from +0x3C | Magic159_Start 2000 |
-| G3 | Magic159_Start: parameter 0x59 | Magic159_Start 2000 |
-| G4 | Magic159_Start: child +9 9 | Magic159_Start 1998 |
-| G5 | Magic159_Start: child +2 0 | Magic159_Start 1985 |
-| G6 | Magic159_Start: STP 0x4000 | Magic159_Start 2000 |
-| G7 | Magic159_Start: 0xFF words | Magic159_Start 2000 |
-| G8 | Magic159_Start: dirty 2 | Magic159_Start 2000 |
-| G9 | Magic159_Start: flags 0x11 | Magic159_Start 2000 |
-| G10 | Magic159_Start: child owned by the owner | Magic159_Start 1763 |
-| G11 | Magic159_Start: sound 0x102 | Magic159_Start 2000 |
-| G12 | Magic159_Start: count not kept | Magic159_Start 1980 |
-| G13 | Magic159_Start: self read before the call | Magic159_Start 60 |
-| C1 | Magic159Child_Run: Grow / Hold swapped | Magic159Child_Run 1011 |
-| C2 | Magic159Child_Run: x + 9 | Magic159Child_Run 755 |
-| C3 | Magic159Child_Run: y - 0xF | Magic159Child_Run 745 |
-| C4 | Magic159Child_Run: +2 alone | Magic159Child_Run 755 |
-| C5 | Wait: +9 0x11 | Magic159Child_Wait 531 |
-| C6 | Wait: +0xA 1 | Magic159Child_Wait 531 |
-| C7 | Wait: height from +0x38 | Magic159Child_Wait 531 |
-| C8 | Grow: at 0x12 | Magic159Child_Grow 503 |
-| C9 | Grow: +9 not up | Magic159Child_Grow 2000 |
-| C10 | Hold: at 0x20 | Magic159Child_Hold 501 |
-| C11 | Fade: by 1 | Magic159Child_Fade 2000 |
-| C12 | Fade: owner count kept | Magic159Child_Fade 530 |
-| C13 | Draw: shade x 7 | Magic159Child_Draw 1988 |
-| C14 | Draw: dim shade +9 | Magic159Child_Draw 1984 |
-| C15 | Draw: corners 3/4 swapped | Magic159Child_Draw 2000 |
-| C16 | Draw: x from +0x30 | Magic159Child_Draw 2000 |
-| C17 | Draw: y radius word 52 | Magic159Child_Draw 1999 |
-| C18 | Draw: tpage abr 2 | Magic159Child_Draw 2000 |
-| C19 | Draw: clut 0x1FB | Magic159Child_Draw 2000 |
-| C20 | Draw: u 0x58 | Magic159Child_Draw 2000 |
-| C21 | Draw: v 9 | Magic159Child_Draw 2000 |
-| C22 | Draw: v 0x49 | Magic159Child_Draw 2000 |
-| C23 | Draw: bright corners dim | Magic159Child_Draw 1991 |
-| C24 | Draw: linked 0x50 | Magic159Child_Draw 2000 |
-| C25 | Draw: GT4 as FT4 | Magic159Child_Draw 2000 |
-| C26 | Draw: packet read before the link | Magic159Child_Draw 2000 |
+| G1 | Gloom_Task: entries swapped | Gloom_Task 2000 |
+| G2 | Gloom_Start: z from +0x3C | Gloom_Start 2000 |
+| G3 | Gloom_Start: parameter 0x59 | Gloom_Start 2000 |
+| G4 | Gloom_Start: child +9 9 | Gloom_Start 1998 |
+| G5 | Gloom_Start: child +2 0 | Gloom_Start 1985 |
+| G6 | Gloom_Start: STP 0x4000 | Gloom_Start 2000 |
+| G7 | Gloom_Start: 0xFF words | Gloom_Start 2000 |
+| G8 | Gloom_Start: dirty 2 | Gloom_Start 2000 |
+| G9 | Gloom_Start: flags 0x11 | Gloom_Start 2000 |
+| G10 | Gloom_Start: child owned by the owner | Gloom_Start 1763 |
+| G11 | Gloom_Start: sound 0x102 | Gloom_Start 2000 |
+| G12 | Gloom_Start: count not kept | Gloom_Start 1980 |
+| G13 | Gloom_Start: self read before the call | Gloom_Start 60 |
+| C1 | GloomChild_Run: Grow / Hold swapped | GloomChild_Run 1011 |
+| C2 | GloomChild_Run: x + 9 | GloomChild_Run 755 |
+| C3 | GloomChild_Run: y - 0xF | GloomChild_Run 745 |
+| C4 | GloomChild_Run: +2 alone | GloomChild_Run 755 |
+| C5 | Wait: +9 0x11 | GloomChild_Wait 531 |
+| C6 | Wait: +0xA 1 | GloomChild_Wait 531 |
+| C7 | Wait: height from +0x38 | GloomChild_Wait 531 |
+| C8 | Grow: at 0x12 | GloomChild_Grow 503 |
+| C9 | Grow: +9 not up | GloomChild_Grow 2000 |
+| C10 | Hold: at 0x20 | GloomChild_Hold 501 |
+| C11 | Fade: by 1 | GloomChild_Fade 2000 |
+| C12 | Fade: owner count kept | GloomChild_Fade 530 |
+| C13 | Draw: shade x 7 | GloomChild_Draw 1988 |
+| C14 | Draw: dim shade +9 | GloomChild_Draw 1984 |
+| C15 | Draw: corners 3/4 swapped | GloomChild_Draw 2000 |
+| C16 | Draw: x from +0x30 | GloomChild_Draw 2000 |
+| C17 | Draw: y radius word 52 | GloomChild_Draw 1999 |
+| C18 | Draw: tpage abr 2 | GloomChild_Draw 2000 |
+| C19 | Draw: clut 0x1FB | GloomChild_Draw 2000 |
+| C20 | Draw: u 0x58 | GloomChild_Draw 2000 |
+| C21 | Draw: v 9 | GloomChild_Draw 2000 |
+| C22 | Draw: v 0x49 | GloomChild_Draw 2000 |
+| C23 | Draw: bright corners dim | GloomChild_Draw 1991 |
+| C24 | Draw: linked 0x50 | GloomChild_Draw 2000 |
+| C25 | Draw: GT4 as FT4 | GloomChild_Draw 2000 |
+| C26 | Draw: packet read before the link | GloomChild_Draw 2000 |
 | B1 | TimedBlow_Task: last two swapped | TimedBlow_Task 1342 |
 | B2 | Start: facing from the owner +9 | TimedBlow_Start 1916 |
 | B3 | Start: height from +0x38 | TimedBlow_Start 1956 |
@@ -552,7 +552,7 @@ Described here, not numbered:
   eight `.data` tables (an index past a one-entry task table reads the next
   table). Ours aborts.
 - **`BattleTask_Create`'s "none free" (0xFF) is unchecked** in
-  `Magic159_Start` and `TimedBlow_Start`: slot 255 lies past the image's end
+  `Gloom_Start` and `TimedBlow_Start`: slot 255 lies past the image's end
   - an access violation, in ours as in the original (the same address is
   written).
 - **`TimedBlow_Start` indexes the enemy records by the actor byte - 3**,

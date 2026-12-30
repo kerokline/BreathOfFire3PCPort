@@ -115,44 +115,44 @@ constexpr mh::CallSite kCalls4A2FB0[] = {{0x0, 0x589410}, {0x22, 0x4FC030}, {0x2
 constexpr mh::CallSite kCalls4A2FF0[] = {{0x0, 0x589410}};
 // 0x4A3020: 0x121 bytes  Magic008Blow_ReactThree
 constexpr mh::CallSite kCalls4A3020[] = {{0x6, 0x4456C0}, {0x5B, 0x5891F0}, {0xA2, 0x435A70}, {0xAA, 0x4FC1F0}, {0x104, 0x5B93D2}};
-// 0x4A3150: 0x46 bytes  Magic020_Task
+// 0x4A3150: 0x46 bytes  Disembowel_Task
 constexpr mh::Imm kImms4A3150[] = {{0xF, 0x4A31A0}, {0x17, 0x4A33E0}, {0x22, 0x4A34B0}, {0x2A, 0x4A34E0}, {0x32, 0x43FE80}, {0x3A, 0x43F460}};
-// 0x4A31A0: 0x23E bytes  Magic020_Start
+// 0x4A31A0: 0x23E bytes  Disembowel_Start
 constexpr mh::CallSite kCalls4A31A0[] = {{0x67, 0x4FB830}, {0x75, 0x435180}, {0x137, 0x435180}, {0x1DB, 0x4FBF50}, {0x214, 0x4FBE30}, {0x22C, 0x4FC030}};
-// 0x4A33E0: 0xC7 bytes  Magic020_Darken
+// 0x4A33E0: 0xC7 bytes  Disembowel_Darken
 constexpr mh::CallSite kCalls4A33E0[] = {{0x12, 0x4A3A70}, {0x3C, 0x587900}, {0x61, 0x435180}};
-// 0x4A34B0: 0x29 bytes  Magic020_Hold
+// 0x4A34B0: 0x29 bytes  Disembowel_Hold
 constexpr mh::CallSite kCalls4A34B0[] = {{0x0, 0x4A3A70}};
-// 0x4A34E0: 0x2D bytes  Magic020_End
+// 0x4A34E0: 0x2D bytes  Disembowel_End
 constexpr mh::CallSite kCalls4A34E0[] = {{0xB, 0x4FC000}, {0x1C, 0x4FB830}};
-// 0x4A3510: 0x12 bytes; jmp through .data 0x65A6D0 (Magic020Child_Bodies)  Magic020Child_Task
-// 0x4A3530: 0x6C bytes  Magic020Lead_Run
+// 0x4A3510: 0x12 bytes; jmp through .data 0x65A6D0 (DisembowelChild_Bodies)  DisembowelChild_Task
+// 0x4A3530: 0x6C bytes  DisembowelLead_Run
 constexpr mh::CallSite kCalls4A3530[] = {{0x63, 0x588F20}};
 constexpr mh::Imm kImms4A3530[] = {{0xF, 0x4A35A0}, {0x17, 0x4A3600}, {0x22, 0x4A3650}, {0x2A, 0x4A3680}, {0x32, 0x4A36B0}, {0x3A, 0x4A3700}, {0x42, 0x4A3770}, {0x4A, 0x4AEE90}};
-// 0x4A35A0: 0x60 bytes  Magic020Lead_Start
-// 0x4A3600: 0x45 bytes  Magic020Lead_Approach
+// 0x4A35A0: 0x60 bytes  DisembowelLead_Start
+// 0x4A3600: 0x45 bytes  DisembowelLead_Approach
 constexpr mh::CallSite kCalls4A3600[] = {{0x8, 0x4FB9F0}, {0x19, 0x4FBC30}, {0x25, 0x4FC1F0}};
-// 0x4A3650: 0x22 bytes  Magic020Lead_Tick
+// 0x4A3650: 0x22 bytes  DisembowelLead_Tick
 constexpr mh::CallSite kCalls4A3650[] = {{0x0, 0x589410}};
-// 0x4A3680: 0x28 bytes  Magic020Lead_WaitSlashes
+// 0x4A3680: 0x28 bytes  DisembowelLead_WaitSlashes
 constexpr mh::CallSite kCalls4A3680[] = {{0xC, 0x589410}};
-// 0x4A36B0: 0x4F bytes  Magic020Lead_Flash
-// 0x4A3700: 0x6B bytes  Magic020Lead_Return
-// 0x4A3770: 0x48 bytes  Magic020Lead_Brighten
-// 0x4A37C0: 0x44 bytes  Magic020Shadow_Run
+// 0x4A36B0: 0x4F bytes  DisembowelLead_Flash
+// 0x4A3700: 0x6B bytes  DisembowelLead_Return
+// 0x4A3770: 0x48 bytes  DisembowelLead_Brighten
+// 0x4A37C0: 0x44 bytes  DisembowelShadow_Run
 constexpr mh::CallSite kCalls4A37C0[] = {{0x3B, 0x588F20}};
 constexpr mh::Imm kImms4A37C0[] = {{0xF, 0x4A3810}, {0x17, 0x4A38D0}, {0x22, 0x4AEE90}};
-// 0x4A3810: 0xBF bytes  Magic020Shadow_Start
-// 0x4A38D0: 0x2E bytes  Magic020Shadow_Approach
+// 0x4A3810: 0xBF bytes  DisembowelShadow_Start
+// 0x4A38D0: 0x2E bytes  DisembowelShadow_Approach
 constexpr mh::CallSite kCalls4A38D0[] = {{0x8, 0x4FB9F0}, {0x19, 0x4FBC30}};
-// 0x4A3900: 0x50 bytes  Magic020Slash_Run
+// 0x4A3900: 0x50 bytes  DisembowelSlash_Run
 constexpr mh::CallSite kCalls4A3900[] = {{0x3D, 0x5890E0}};
 constexpr mh::Imm kImms4A3900[] = {{0x19, 0x4A3950}, {0x24, 0x4A3A30}};
-// 0x4A3950: 0xE0 bytes  Magic020Slash_Start
+// 0x4A3950: 0xE0 bytes  DisembowelSlash_Start
 constexpr mh::CallSite kCalls4A3950[] = {{0x4E, 0x4FBD10}, {0xCD, 0x5891F0}};
-// 0x4A3A30: 0x31 bytes  Magic020Slash_Play
+// 0x4A3A30: 0x31 bytes  DisembowelSlash_Play
 constexpr mh::CallSite kCalls4A3A30[] = {{0x0, 0x5893A0}, {0x1B, 0x4530D0}, {0x2B, 0x4351F0}};
-// 0x4A3A70: 0xA9 bytes  Magic020_DrawFade
+// 0x4A3A70: 0xA9 bytes  Disembowel_DrawFade
 constexpr mh::CallSite kCalls4A3A70[] = {{0xF, 0x5A77C0}, {0x18, 0x461E50}, {0x24, 0x5A7740}, {0x2C, 0x5A7780}, {0x80, 0x461E50}, {0x93, 0x5A77C0}, {0x9F, 0x461E50}};
 #define MH_N(a) static_cast<int>(sizeof a / sizeof a[0])
 const mh::Clone kClones[] = {
@@ -191,27 +191,27 @@ const mh::Clone kClones[] = {
     {"Magic008Blow_Strike", 0x4A2FB0, 0x3F, kCalls4A2FB0, MH_N(kCalls4A2FB0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic008Blow_Strike)},
     {"Magic008Blow_WaitThree", 0x4A2FF0, 0x26, kCalls4A2FF0, MH_N(kCalls4A2FF0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic008Blow_WaitThree)},
     {"Magic008Blow_ReactThree", 0x4A3020, 0x121, kCalls4A3020, MH_N(kCalls4A3020), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic008Blow_ReactThree)},
-    {"Magic020_Task", 0x4A3150, 0x46, nullptr, 0, kImms4A3150, MH_N(kImms4A3150), nullptr, 0, reinterpret_cast<const void*>(&::Magic020_Task)},
-    {"Magic020_Start", 0x4A31A0, 0x23E, kCalls4A31A0, MH_N(kCalls4A31A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020_Start)},
-    {"Magic020_Darken", 0x4A33E0, 0xC7, kCalls4A33E0, MH_N(kCalls4A33E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020_Darken)},
-    {"Magic020_Hold", 0x4A34B0, 0x29, kCalls4A34B0, MH_N(kCalls4A34B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020_Hold)},
-    {"Magic020_End", 0x4A34E0, 0x2D, kCalls4A34E0, MH_N(kCalls4A34E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020_End)},
-    {"Magic020Child_Task", 0x4A3510, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Child_Task)},
-    {"Magic020Lead_Run", 0x4A3530, 0x6C, kCalls4A3530, MH_N(kCalls4A3530), kImms4A3530, MH_N(kImms4A3530), nullptr, 0, reinterpret_cast<const void*>(&::Magic020Lead_Run)},
-    {"Magic020Lead_Start", 0x4A35A0, 0x60, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Lead_Start)},
-    {"Magic020Lead_Approach", 0x4A3600, 0x45, kCalls4A3600, MH_N(kCalls4A3600), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Lead_Approach)},
-    {"Magic020Lead_Tick", 0x4A3650, 0x22, kCalls4A3650, MH_N(kCalls4A3650), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Lead_Tick)},
-    {"Magic020Lead_WaitSlashes", 0x4A3680, 0x28, kCalls4A3680, MH_N(kCalls4A3680), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Lead_WaitSlashes)},
-    {"Magic020Lead_Flash", 0x4A36B0, 0x4F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Lead_Flash)},
-    {"Magic020Lead_Return", 0x4A3700, 0x6B, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Lead_Return)},
-    {"Magic020Lead_Brighten", 0x4A3770, 0x48, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Lead_Brighten)},
-    {"Magic020Shadow_Run", 0x4A37C0, 0x44, kCalls4A37C0, MH_N(kCalls4A37C0), kImms4A37C0, MH_N(kImms4A37C0), nullptr, 0, reinterpret_cast<const void*>(&::Magic020Shadow_Run)},
-    {"Magic020Shadow_Start", 0x4A3810, 0xBF, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Shadow_Start)},
-    {"Magic020Shadow_Approach", 0x4A38D0, 0x2E, kCalls4A38D0, MH_N(kCalls4A38D0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Shadow_Approach)},
-    {"Magic020Slash_Run", 0x4A3900, 0x50, kCalls4A3900, MH_N(kCalls4A3900), kImms4A3900, MH_N(kImms4A3900), nullptr, 0, reinterpret_cast<const void*>(&::Magic020Slash_Run)},
-    {"Magic020Slash_Start", 0x4A3950, 0xE0, kCalls4A3950, MH_N(kCalls4A3950), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Slash_Start)},
-    {"Magic020Slash_Play", 0x4A3A30, 0x31, kCalls4A3A30, MH_N(kCalls4A3A30), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020Slash_Play)},
-    {"Magic020_DrawFade", 0x4A3A70, 0xA9, kCalls4A3A70, MH_N(kCalls4A3A70), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic020_DrawFade)},
+    {"Disembowel_Task", 0x4A3150, 0x46, nullptr, 0, kImms4A3150, MH_N(kImms4A3150), nullptr, 0, reinterpret_cast<const void*>(&::Disembowel_Task)},
+    {"Disembowel_Start", 0x4A31A0, 0x23E, kCalls4A31A0, MH_N(kCalls4A31A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Disembowel_Start)},
+    {"Disembowel_Darken", 0x4A33E0, 0xC7, kCalls4A33E0, MH_N(kCalls4A33E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Disembowel_Darken)},
+    {"Disembowel_Hold", 0x4A34B0, 0x29, kCalls4A34B0, MH_N(kCalls4A34B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Disembowel_Hold)},
+    {"Disembowel_End", 0x4A34E0, 0x2D, kCalls4A34E0, MH_N(kCalls4A34E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Disembowel_End)},
+    {"DisembowelChild_Task", 0x4A3510, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelChild_Task)},
+    {"DisembowelLead_Run", 0x4A3530, 0x6C, kCalls4A3530, MH_N(kCalls4A3530), kImms4A3530, MH_N(kImms4A3530), nullptr, 0, reinterpret_cast<const void*>(&::DisembowelLead_Run)},
+    {"DisembowelLead_Start", 0x4A35A0, 0x60, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelLead_Start)},
+    {"DisembowelLead_Approach", 0x4A3600, 0x45, kCalls4A3600, MH_N(kCalls4A3600), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelLead_Approach)},
+    {"DisembowelLead_Tick", 0x4A3650, 0x22, kCalls4A3650, MH_N(kCalls4A3650), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelLead_Tick)},
+    {"DisembowelLead_WaitSlashes", 0x4A3680, 0x28, kCalls4A3680, MH_N(kCalls4A3680), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelLead_WaitSlashes)},
+    {"DisembowelLead_Flash", 0x4A36B0, 0x4F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelLead_Flash)},
+    {"DisembowelLead_Return", 0x4A3700, 0x6B, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelLead_Return)},
+    {"DisembowelLead_Brighten", 0x4A3770, 0x48, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelLead_Brighten)},
+    {"DisembowelShadow_Run", 0x4A37C0, 0x44, kCalls4A37C0, MH_N(kCalls4A37C0), kImms4A37C0, MH_N(kImms4A37C0), nullptr, 0, reinterpret_cast<const void*>(&::DisembowelShadow_Run)},
+    {"DisembowelShadow_Start", 0x4A3810, 0xBF, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelShadow_Start)},
+    {"DisembowelShadow_Approach", 0x4A38D0, 0x2E, kCalls4A38D0, MH_N(kCalls4A38D0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelShadow_Approach)},
+    {"DisembowelSlash_Run", 0x4A3900, 0x50, kCalls4A3900, MH_N(kCalls4A3900), kImms4A3900, MH_N(kImms4A3900), nullptr, 0, reinterpret_cast<const void*>(&::DisembowelSlash_Run)},
+    {"DisembowelSlash_Start", 0x4A3950, 0xE0, kCalls4A3950, MH_N(kCalls4A3950), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelSlash_Start)},
+    {"DisembowelSlash_Play", 0x4A3A30, 0x31, kCalls4A3A30, MH_N(kCalls4A3A30), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::DisembowelSlash_Play)},
+    {"Disembowel_DrawFade", 0x4A3A70, 0xA9, kCalls4A3A70, MH_N(kCalls4A3A70), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Disembowel_DrawFade)},
 };
 #undef MH_N
 
@@ -223,10 +223,10 @@ enum : unsigned {
     kMagic008Mirror_Flash, kMagic008_DrawFlash, kMagic008Dash_Run, kMagic008Dash_Start, kMagic008Dash_Follow,
     kMagic008Dash_Strike, kMagic008Dash_Fade, kMagic008TwoBlows_Run, kMagic008Blow_WaitTwo, kMagic008Blow_ReactTwo,
     kMagic008ThreeBlows_Run, kMagic008Blow_Strike, kMagic008Blow_WaitThree, kMagic008Blow_ReactThree,
-    kMagic020_Task, kMagic020_Start, kMagic020_Darken, kMagic020_Hold, kMagic020_End, kMagic020Child_Task,
-    kMagic020Lead_Run, kMagic020Lead_Start, kMagic020Lead_Approach, kMagic020Lead_Tick, kMagic020Lead_WaitSlashes,
-    kMagic020Lead_Flash, kMagic020Lead_Return, kMagic020Lead_Brighten, kMagic020Shadow_Run, kMagic020Shadow_Start,
-    kMagic020Shadow_Approach, kMagic020Slash_Run, kMagic020Slash_Start, kMagic020Slash_Play, kMagic020_DrawFade,
+    kDisembowel_Task, kDisembowel_Start, kDisembowel_Darken, kDisembowel_Hold, kDisembowel_End, kDisembowelChild_Task,
+    kDisembowelLead_Run, kDisembowelLead_Start, kDisembowelLead_Approach, kDisembowelLead_Tick, kDisembowelLead_WaitSlashes,
+    kDisembowelLead_Flash, kDisembowelLead_Return, kDisembowelLead_Brighten, kDisembowelShadow_Run, kDisembowelShadow_Start,
+    kDisembowelShadow_Approach, kDisembowelSlash_Run, kDisembowelSlash_Start, kDisembowelSlash_Play, kDisembowel_DrawFade,
     kCount
 };
 static_assert(kCount == sizeof kClones / sizeof kClones[0], "one enum entry a clone, in order");
@@ -323,7 +323,7 @@ const mh::Callee kCallees[] = {
 #undef S06_RAW
 
 // The two .data handler tables the dispatchers jump through
-// (Magic008Double_Bodies, Magic020Child_Bodies).
+// (Magic008Double_Bodies, DisembowelChild_Bodies).
 const mh::DataTable kTables[] = {{0x65A6A0, 6}, {0x65A6D0, 3}};
 
 mh::Region g_regions[] = {
@@ -365,7 +365,7 @@ void Disturb(std::uint32_t h) {
 // Slash_Start reads +0xB after a call as an index into its twelve animations:
 // a disturbed +0xB is put back inside them (past them ours aborts).
 void Settle() {
-    if (g_k == kMagic020Slash_Start) Sc()[0xB] %= 12;
+    if (g_k == kDisembowelSlash_Start) Sc()[0xB] %= 12;
 }
 
 // Half the time the byte one step before a threshold, or at it; else as the
@@ -392,11 +392,11 @@ void Seed(unsigned k) {
     case kMagic008Mirror_Run: sc[2] = Byte(mh::Next() % 4); break;
     case kMagic008TwoBlows_Run: sc[2] = Byte(mh::Next() % 7); break;
     case kMagic008ThreeBlows_Run: sc[2] = Byte(mh::Next() % 10); break;
-    case kMagic020_Task: sc[1] = Byte(mh::Next() % 6); break;
-    case kMagic020Child_Task: sc[1] = Byte(mh::Next() % 3); break;
-    case kMagic020Lead_Run: sc[2] = Byte(mh::Next() % 8); break;
-    case kMagic020Shadow_Run: sc[2] = Byte(mh::Next() % 3); break;
-    case kMagic020Slash_Run: sc[2] = Byte(mh::Next() % 2); break;
+    case kDisembowel_Task: sc[1] = Byte(mh::Next() % 6); break;
+    case kDisembowelChild_Task: sc[1] = Byte(mh::Next() % 3); break;
+    case kDisembowelLead_Run: sc[2] = Byte(mh::Next() % 8); break;
+    case kDisembowelShadow_Run: sc[2] = Byte(mh::Next() % 3); break;
+    case kDisembowelSlash_Run: sc[2] = Byte(mh::Next() % 2); break;
     // the ability tests
     case kMagic008_Start: case kMagic008_BuffStat: Ability(7); break;
     case kMagic008Mirror_Flash:
@@ -410,7 +410,7 @@ void Seed(unsigned k) {
     // the counters: at their thresholds
     case kMagic008Grow_Grow: case kMagic008Grow_Strike: case kMagic008Grow_Shrink: case kMagic008Glow_Brighten:
     case kMagic008Glow_Strike: case kMagic008Glow_Fade: case kMagic008Mirror_Strike: case kMagic008Blow_Strike:
-    case kMagic020Lead_Tick: case kMagic020Lead_Flash: case kMagic020Shadow_Start:
+    case kDisembowelLead_Tick: case kDisembowelLead_Flash: case kDisembowelShadow_Start:
         Near(sc[9], 1);
         break;
     case kMagic008Dash_Follow: Near(sc[9], 1); break;
@@ -420,8 +420,8 @@ void Seed(unsigned k) {
         break;
     case kMagic008Dash_Start: sc[0xB] = Byte(mh::Next() % 3); break;
     case kMagic008Dash_Fade: if (mh::Half()) sc[0x5D] = Byte(0x82 + mh::Next() % 3); break;
-    case kMagic020Lead_Return: if (mh::Half()) sc[0x5D] = Byte(0x87 + mh::Next() % 3); break;
-    case kMagic020Lead_Brighten: if (mh::Half()) sc[0x5D] = Byte(0xEF + mh::Next() % 3); break;
+    case kDisembowelLead_Return: if (mh::Half()) sc[0x5D] = Byte(0x87 + mh::Next() % 3); break;
+    case kDisembowelLead_Brighten: if (mh::Half()) sc[0x5D] = Byte(0xEF + mh::Next() % 3); break;
     case kMagic008Blow_WaitTwo: if (mh::Half()) sc[2] = Byte(4 + mh::Next() % 3); break;
     case kMagic008Blow_WaitThree: if (mh::Half()) sc[2] = Byte(7 + mh::Next() % 3); break;
     // the reactions: each actor's state 6 half the time
@@ -441,22 +441,22 @@ void Seed(unsigned k) {
         }
         break;
     // MAGIC020's waits on +0xB
-    case kMagic020_Darken:
+    case kDisembowel_Darken:
         if (mh::Often()) sc[0xB] = 0xFF;
         if (mh::Often()) sc[9] = Byte(0xC + (mh::Half() ? 0u : 4u * (mh::Next() % 3) - 4u));
         break;
-    case kMagic020_Hold:
+    case kDisembowel_Hold:
         if (mh::Often()) sc[0xB] = 0;
         Near(sc[9], 1);
         break;
-    case kMagic020_End: if (mh::Often()) sc[0xB] = 0xFF; break;
-    case kMagic020Lead_WaitSlashes: if (mh::Often()) Owner()[0xB] = 0; break;
-    case kMagic020Slash_Start:
+    case kDisembowel_End: if (mh::Often()) sc[0xB] = 0xFF; break;
+    case kDisembowelLead_WaitSlashes: if (mh::Often()) Owner()[0xB] = 0; break;
+    case kDisembowelSlash_Start:
         sc[0xB] = Byte(mh::Next() % 12);
         Near(sc[9], 1);
         if (mh::Half()) sc[8] = Byte(mh::Next() % 4);
         break;
-    case kMagic020Slash_Play: if (mh::Half()) sc[0xB] = Byte(6 + mh::Next() % 3); break;
+    case kDisembowelSlash_Play: if (mh::Half()) sc[0xB] = Byte(6 + mh::Next() % 3); break;
     default: break;
     }
 }

@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s05.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_018_row_5.h"
+#include "game/magic/aura.h"
 
 #include <cstdint>
 
@@ -51,12 +51,6 @@ unsigned char* ActorRecord(unsigned char actor) {
     bof3::Fatal("%s: phase %u, past the %u-entry table", who, phase, entries);
 }
 
-// The step handlers of other groups the tables hold, by their addresses (a
-// phase is always called through the address its table holds): group E's
-// done flag and free (0x43FE80) and target flag 0x40 with the done flag and
-// free (0x43F460), round eight's task free (0x4AEE90).
-constexpr ::bof3::image::CodeVa kDoneAndFree{bof3::addr::MagicFx_DoneAndFree};
-
 constexpr ::bof3::image::CodeVa kFlagTargetEnd{bof3::addr::MagicFx_FlagTargetEnd};
 
 constexpr unsigned kImage008 = 0x1F;   // MAGIC008's (group S06's)
@@ -101,41 +95,53 @@ void SetImage008(unsigned char* t, unsigned char type) {
     t[5] = static_cast<unsigned char>(kImage008);
 }
 
+// The owner's sprite into the fx CLUT row: +0x27 the row CopyToFxRow
+// answers, +0x28 / +0x24 the owner's, then the row's STP bits.
+void OwnerClutToFxRow() {
+    const unsigned row = MH_CALL(SpriteClut_CopyToFxRow)(Owner());
+    Sc()[0x27] = static_cast<unsigned char>(row);
+    Sc()[0x28] = Owner()[0x28];
+    Sc()[0x24] = Owner()[0x24];
+    MH_CALL(SpriteClut_SetStp)(Sc());
+}
+
 }  // namespace
 
 #define S05_EXPORT extern "C" __attribute__((disable_tail_calls))
 
-// original 0x4A1980 (row 5): a four-entry stack table by +1:
-// Magic018Row5_Start, Magic018Row5_Wait, MagicFx_DoneAndFree,
-// MagicFx_FlagTargetEnd (never reached: the third frees the task).
-S05_EXPORT void __cdecl Magic018Row5_Task(void) {
-    static constexpr std::uint32_t kPhases[4] = {bof3::addr::Magic018Row5_Start, bof3::addr::Magic018Row5_Wait,
-                                                 kDoneAndFree.v, kFlagTargetEnd.v};
+// original 0x4A1B20 (row 6, MAGIC019): a three-entry stack table by +1:
+// Aura_Start, Aura_End, MagicFx_FlagTargetEnd (never reached:
+// Aura_End frees the task).
+S05_EXPORT void __cdecl Aura_Task(void) {
+    static constexpr std::uint32_t kPhases[3] = {bof3::addr::Aura_Start, bof3::addr::Aura_End, kFlagTargetEnd.v};
     const unsigned phase = Sc()[1];
-    if (phase >= 4) PastTable("Magic018Row5_Task", phase, 4);
+    if (phase >= 3) PastTable("Aura_Task", phase, 3);
     magic_harness::Phase(kPhases[phase])();
 }
 
-// original 0x4A19C0: the shared start with animation (0xC, 2); one image
-// (kind 1, 0x1F) of type 0; the owner's +0 bit 0x40, sound 0x100.
-S05_EXPORT void __cdecl Magic018Row5_Start(void) {
+// original 0x4A1B50: the shared start with animation (0xC, 2); one image of
+// type 1; the owner's CLUT to the fx row with its STP bits, and entry 31 of
+// the task's cell cleared (SpriteClut_ClearEntry31). No sound, no bit 0x40.
+S05_EXPORT void __cdecl Aura_Start(void) {
     TakeOwnerAndAnimate(2);
-    SetImage008(SpawnImage(kImage008), 0);
-    Owner()[0] |= 0x40;
-    MH_CALL(Sound_PlayById)(0x100);
+    SetImage008(SpawnImage(kImage008), 1);
+    OwnerClutToFxRow();
+    MH_CALL(SpriteClut_ClearEntry31)(Sc());
 }
 
-// original 0x4A1AF0: once the image has counted +0xB down to 0xFF: the
-// actor's animation (4, 0), the owner's bit 0x40 off, +1 on.
-S05_EXPORT void __cdecl Magic018Row5_Wait(void) {
+// original 0x4A1CC0: once the image has counted +0xB down to 0xFF: the fx
+// CLUT row restored, the actor's animation (4, 0), the done flag, the task
+// freed (a tail jmp).
+S05_EXPORT void __cdecl Aura_End(void) {
     if (Sc()[0xB] != 0xFF) return;
+    MH_CALL(SpriteClut_RestoreFxRow)();
     MH_CALL(BattleActor_SetAnimation)(4, 0);
-    Owner()[0] &= 0xBF;
-    Inc(Sc()[1]);
+    Mem(::bof3::Img(at::kFlags))[0] |= 4;
+    MH_CALL(BattleTask_FreeCurrent)();
 }
 
-void Magic018Row5_Inject() {
-    BOF3_INJECT(Magic018Row5_Task);
-    BOF3_INJECT(Magic018Row5_Start);
-    BOF3_INJECT(Magic018Row5_Wait);
+void Aura_Inject() {
+    BOF3_INJECT(Aura_Task);
+    BOF3_INJECT(Aura_Start);
+    BOF3_INJECT(Aura_End);
 }

@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s05.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_018_row_53.h"
+#include "game/magic/giant_growth.h"
 
 #include <cstdint>
 
@@ -91,64 +91,51 @@ unsigned char* SpawnImage(unsigned parameter) {
     return t;
 }
 
-// The owner's sprite into the fx CLUT row: +0x27 the row CopyToFxRow
-// answers, +0x28 / +0x24 the owner's, then the row's STP bits.
-void OwnerClutToFxRow() {
-    const unsigned row = MH_CALL(SpriteClut_CopyToFxRow)(Owner());
-    Sc()[0x27] = static_cast<unsigned char>(row);
-    Sc()[0x28] = Owner()[0x28];
-    Sc()[0x24] = Owner()[0x24];
-    MH_CALL(SpriteClut_SetStp)(Sc());
+// The fields each image of MAGIC018/019 gets: +0x80 this task, +1 its type,
+// +2 0, +6 1, +5 the parameter.
+void SetImage008(unsigned char* t, unsigned char type) {
+    rv::Store<std::int32_t>(rv::As<records::BattleTask>(t)->owner, static_cast<std::int32_t>(Key(Sc())));
+    t[1] = type;
+    t[2] = 0;
+    t[6] = 1;
+    t[5] = static_cast<unsigned char>(kImage008);
 }
 
 }  // namespace
 
 #define S05_EXPORT extern "C" __attribute__((disable_tail_calls))
 
-// original 0x4A1CF0 (row 53): a four-entry stack table by +1:
-// Magic018Row53_Start, Magic018Row53_Wait, MagicFx_DoneAndFree,
-// MagicFx_FlagTargetEnd (never reached).
-S05_EXPORT void __cdecl Magic018Row53_Task(void) {
-    static constexpr std::uint32_t kPhases[4] = {bof3::addr::Magic018Row53_Start, bof3::addr::Magic018Row53_Wait,
+// original 0x4A1980 (row 5): a four-entry stack table by +1:
+// GiantGrowth_Start, GiantGrowth_Wait, MagicFx_DoneAndFree,
+// MagicFx_FlagTargetEnd (never reached: the third frees the task).
+S05_EXPORT void __cdecl GiantGrowth_Task(void) {
+    static constexpr std::uint32_t kPhases[4] = {bof3::addr::GiantGrowth_Start, bof3::addr::GiantGrowth_Wait,
                                                  kDoneAndFree.v, kFlagTargetEnd.v};
     const unsigned phase = Sc()[1];
-    if (phase >= 4) PastTable("Magic018Row53_Task", phase, 4);
+    if (phase >= 4) PastTable("GiantGrowth_Task", phase, 4);
     magic_harness::Phase(kPhases[phase])();
 }
 
-// original 0x4A1D30: the shared start with animation (0xC, 2); three images
-// of type 3 with +0xB their number, the task's +0xB up for each; the owner's
-// CLUT to the fx row with its STP bits; the owner's +0 bit 0x40.
-S05_EXPORT void __cdecl Magic018Row53_Start(void) {
+// original 0x4A19C0: the shared start with animation (0xC, 2); one image
+// (kind 1, 0x1F) of type 0; the owner's +0 bit 0x40, sound 0x100.
+S05_EXPORT void __cdecl GiantGrowth_Start(void) {
     TakeOwnerAndAnimate(2);
-    for (unsigned i = 0; i < 3; ++i) {
-        unsigned char* const t = SpawnImage(kImage008);
-        unsigned char* const s = Sc();
-        SetLong(t + 0x80, static_cast<std::int32_t>(Key(s)));
-        t[1] = 3;
-        t[2] = 0;
-        t[6] = 1;
-        t[5] = static_cast<unsigned char>(kImage008);
-        t[0xB] = static_cast<unsigned char>(i);
-        Inc(s[0xB]);
-    }
-    OwnerClutToFxRow();
+    SetImage008(SpawnImage(kImage008), 0);
     Owner()[0] |= 0x40;
+    MH_CALL(Sound_PlayById)(0x100);
 }
 
-// original 0x4A1EC0 (also reached from MAGIC015 / 016, group S04's): once
-// the images have counted +0xB down to 0: the fx CLUT row restored, the
+// original 0x4A1AF0: once the image has counted +0xB down to 0xFF: the
 // actor's animation (4, 0), the owner's bit 0x40 off, +1 on.
-S05_EXPORT void __cdecl Magic018Row53_Wait(void) {
-    if (Sc()[0xB] != 0) return;
-    MH_CALL(SpriteClut_RestoreFxRow)();
+S05_EXPORT void __cdecl GiantGrowth_Wait(void) {
+    if (Sc()[0xB] != 0xFF) return;
     MH_CALL(BattleActor_SetAnimation)(4, 0);
     Owner()[0] &= 0xBF;
     Inc(Sc()[1]);
 }
 
-void Magic018Row53_Inject() {
-    BOF3_INJECT(Magic018Row53_Task);
-    BOF3_INJECT(Magic018Row53_Start);
-    BOF3_INJECT(Magic018Row53_Wait);
+void GiantGrowth_Inject() {
+    BOF3_INJECT(GiantGrowth_Task);
+    BOF3_INJECT(GiantGrowth_Start);
+    BOF3_INJECT(GiantGrowth_Wait);
 }

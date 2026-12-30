@@ -411,7 +411,7 @@ run the dynamic check over their scenes, before trusting them clean.
 | `0x65ACB0..0x65ACE0` | 48 | `BMAGIC/MAGIC068.EMI#3` | spell | `Foretell_DrawTiles` |
 | `0x65B200..0x65B228` | 40 | `BMAGIC/MAGIC078.EMI#3` | spell | `LeechShell_Draw` |
 | `0x65B52C..0x65B5A8` | 124 | `BMAGIC/MAGIC088.EMI#3` | spell | `Magic088_DrawWave`, `Magic088_WaveStep` |
-| `0x65B828..0x65B868` | 64 | `BMAGIC/MAGIC104.EMI#3` | spell | `Fx104_SecondRing`, `Fx104_Start` |
+| `0x65B828..0x65B868` | 64 | `BMAGIC/MAGIC104.EMI#3` | spell | `Sirocco_SecondRing`, `Sirocco_Start` |
 | `0x65BB00..0x65BB24` | 36 | `BMAGIC/MAGIC120.EMI#3` | spell | `WhelpBreathFlames_Draw` |
 | `0x65C22C..0x65C309` | 221 | `BMAGIC/MAGIC219.EMI#3` | spell | `MagmaBreath_Spawn` |
 | `0x65C37F..0x65C4C8` | 329 | `BATTLE/BATTLE.EMI#15` | battle | `Magic225_Apply` |

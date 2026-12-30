@@ -284,7 +284,7 @@ TWINS = [
     (0x654D88, 0x654D99, "SCENARIO/SCENA13.EMI", "EffectKind86_States+0x14, EffectKind86_Spawn's 17-byte EventOp operand"),
     (0x6550E0, 0x655100, "WORLD03/AREA134.EMI", "EffectKind99_States+0x10 (kind 0x99's handler is AREA134's)"),
     (0x655208, 0x655210, "SCENARIO/SCE15EF1.EMI", "EffectKindA0_States+0x24"),
-    (0x65B8F4, 0x65B918, "BMAGIC/MAGIC106.EMI", "Fx106_ShardTables", PSX),
+    (0x65B8F4, 0x65B918, "BMAGIC/MAGIC106.EMI", "SpellDeath_ShardTables", PSX),
     (0x65C1A8, 0x65C1B8, "BMAGIC/MAGIC172.EMI", "MagicBallOrb_Shades' first eight pairs (the section ends there)"),
     (0x65C21C, 0x65C224, "BMAGIC/MAGIC218.EMI", "AuraBreathDome_V"),
     (0x65DE5E, 0x65DE76, "WORLD02/AREA109.EMI", "EffectKind18Sub08_States+0x8A", ("psx-jp", "psx-us", "psx-fr", "psx-de")),

@@ -3,7 +3,7 @@
 // at start-up. docs/magic_s26.md section 5.
 //
 // The clone table is tools/magic_rows.py --unit MAGIC114 / 115 / 117 --clones
-// (2026-09-26; capstone, every jump internal but Magic114_DrawTriangle's two
+// (2026-09-26; capstone, every jump internal but FireWhip_DrawTriangle's two
 // jump tables, which the harness moves into the copy), names given. What the
 // standard set does not cover, built here and not in the harness:
 //
@@ -16,7 +16,7 @@
 //   - 0x446770 (the dx / dz turn by direction, Capcom's, in no group) is a
 //     stand-in that logs the task and turns it for real, so a value read
 //     before the turn where the original reads it after shows;
-//   - Magic114_DrawTriangle, called by Magic114_DrawRing with a pointer into
+//   - FireWhip_DrawTriangle, called by FireWhip_DrawRing with a pointer into
 //     its frame, is a stand-in that fills the eight depth keys, which
 //     MagicFx_LinkByDepth then logs by their bytes;
 //   - the sprite children's phases and Sprite_UpdateScreen log the
@@ -84,47 +84,47 @@ constexpr mh::Imm kImms4DA0E0[] = {{0xF, 0x49DF30}, {0x17, 0x4DA120}, {0x22, 0x4
 constexpr mh::CallSite kCalls4DA190[] = {{0x68, 0x454DC0}, {0x74, 0x4FBDB0}};
 #define MH_N(a) static_cast<int>(sizeof a / sizeof a[0])
 const mh::Clone kClones[] = {
-    {"Magic114_Task", 0x4D7960, 0x9F, kCalls4D7960, MH_N(kCalls4D7960), kImms4D7960, MH_N(kImms4D7960), nullptr, 0, reinterpret_cast<const void*>(&::Magic114_Task)},
-    {"Magic114_Start", 0x4D7A00, 0x95, kCalls4D7A00, MH_N(kCalls4D7A00), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_Start)},
-    {"Magic114_Grow", 0x4D7AA0, 0x2A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_Grow)},
-    {"Magic114_Hold", 0x4D7AD0, 0x2A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_Hold)},
-    {"Magic114_Launch", 0x4D7B00, 0x6D, kCalls4D7B00, MH_N(kCalls4D7B00), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_Launch)},
-    {"Magic114_Rays", 0x4D7B70, 0x22, kCalls4D7B70, MH_N(kCalls4D7B70), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_Rays)},
-    {"Magic114_Shrink", 0x4D7BA0, 0x2B, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_Shrink)},
-    {"Magic114_End", 0x4D7BD0, 0x35, kCalls4D7BD0, MH_N(kCalls4D7BD0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_End)},
-    {"Magic114_DrawRing", 0x4D7C10, 0xEC, kCalls4D7C10, MH_N(kCalls4D7C10), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_DrawRing)},
-    {"Magic114_DrawTriangle", 0x4D7D00, 0x2FC, kCalls4D7D00, MH_N(kCalls4D7D00), nullptr, 0, kTables4D7D00, MH_N(kTables4D7D00), reinterpret_cast<const void*>(&::Magic114_DrawTriangle)},
-    {"Magic114_PushMatrix", 0x4D8000, 0xBA, kCalls4D8000, MH_N(kCalls4D8000), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_PushMatrix)},
-    {"Magic114_ChildTask", 0x4D80C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_ChildTask)},
-    {"Magic114_TrailRun", 0x4D80E0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_TrailRun)},
-    {"Magic114_TrailAim", 0x4D8100, 0xA0, kCalls4D8100, MH_N(kCalls4D8100), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_TrailAim)},
-    {"Magic114_TrailSpawn", 0x4D81A0, 0x10D, kCalls4D81A0, MH_N(kCalls4D81A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_TrailSpawn)},
-    {"Magic114_DrawTrail", 0x4D82B0, 0x271, kCalls4D82B0, MH_N(kCalls4D82B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_DrawTrail)},
-    {"Magic114_BeamRun", 0x4D8530, 0x40, kCalls4D8530, MH_N(kCalls4D8530), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_BeamRun)},
-    {"Magic114_BeamWait", 0x4D8570, 0x81, kCalls4D8570, MH_N(kCalls4D8570), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_BeamWait)},
-    {"Magic114_BeamGrow", 0x4D8600, 0x52, kCalls4D8600, MH_N(kCalls4D8600), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_BeamGrow)},
-    {"Magic114_BeamFade", 0x4D8660, 0x3B, kCalls4D8660, MH_N(kCalls4D8660), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_BeamFade)},
-    {"Magic114_DrawBeamCore", 0x4D86A0, 0x3B7, kCalls4D86A0, MH_N(kCalls4D86A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_DrawBeamCore)},
-    {"Magic114_DrawBeamStrip", 0x4D8A60, 0x372, kCalls4D8A60, MH_N(kCalls4D8A60), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_DrawBeamStrip)},
-    {"Magic114_DrawBeamGlow", 0x4D8DE0, 0x2E3, kCalls4D8DE0, MH_N(kCalls4D8DE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_DrawBeamGlow)},
-    {"Magic114_SpriteRun", 0x4D90D0, 0x27, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_SpriteRun)},
-    {"Magic114_SpriteStart", 0x4D9100, 0x7F, kCalls4D9100, MH_N(kCalls4D9100), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_SpriteStart)},
-    {"Magic114_SpriteTick", 0x4D9180, 0x13, kCalls4D9180, MH_N(kCalls4D9180), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_SpriteTick)},
-    {"Magic114_DrawRays", 0x4D91A0, 0x178, kCalls4D91A0, MH_N(kCalls4D91A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_DrawRays)},
-    {"Magic114_PushRayMatrix", 0x4D9320, 0x118, kCalls4D9320, MH_N(kCalls4D9320), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic114_PushRayMatrix)},
-    {"Magic115_Task", 0x4D9440, 0x36, nullptr, 0, kImms4D9440, MH_N(kImms4D9440), nullptr, 0, reinterpret_cast<const void*>(&::Magic115_Task)},
-    {"Magic115_Start", 0x4D9480, 0xDB, kCalls4D9480, MH_N(kCalls4D9480), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_Start)},
-    {"Magic115_TintUp", 0x4D9560, 0x4D, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_TintUp)},
-    {"Magic115_TintDown", 0x4D95B0, 0x78, kCalls4D95B0, MH_N(kCalls4D95B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_TintDown)},
-    {"Magic115_ChildTask", 0x4D9630, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_ChildTask)},
-    {"Magic115_OrbitRun", 0x4D9650, 0x3D, kCalls4D9650, MH_N(kCalls4D9650), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_OrbitRun)},
-    {"Magic115_OrbitStart", 0x4D9690, 0xF1, kCalls4D9690, MH_N(kCalls4D9690), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_OrbitStart)},
-    {"Magic115_Orbit", 0x4D9790, 0x148, kCalls4D9790, MH_N(kCalls4D9790), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_Orbit)},
-    {"Magic115_OrbitFade", 0x4D98E0, 0xA9, kCalls4D98E0, MH_N(kCalls4D98E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_OrbitFade)},
-    {"Magic115_MoteRun", 0x4D9990, 0x3D, kCalls4D9990, MH_N(kCalls4D9990), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_MoteRun)},
-    {"Magic115_MoteStart", 0x4D99D0, 0xAF, kCalls4D99D0, MH_N(kCalls4D99D0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_MoteStart)},
-    {"Magic115_MoteTick", 0x4D9A80, 0x18, kCalls4D9A80, MH_N(kCalls4D9A80), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_MoteTick)},
-    {"Magic115_MoteFade", 0x4D9AA0, 0x3B, kCalls4D9AA0, MH_N(kCalls4D9AA0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic115_MoteFade)},
+    {"FireWhip_Task", 0x4D7960, 0x9F, kCalls4D7960, MH_N(kCalls4D7960), kImms4D7960, MH_N(kImms4D7960), nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_Task)},
+    {"FireWhip_Start", 0x4D7A00, 0x95, kCalls4D7A00, MH_N(kCalls4D7A00), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_Start)},
+    {"FireWhip_Grow", 0x4D7AA0, 0x2A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_Grow)},
+    {"FireWhip_Hold", 0x4D7AD0, 0x2A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_Hold)},
+    {"FireWhip_Launch", 0x4D7B00, 0x6D, kCalls4D7B00, MH_N(kCalls4D7B00), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_Launch)},
+    {"FireWhip_Rays", 0x4D7B70, 0x22, kCalls4D7B70, MH_N(kCalls4D7B70), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_Rays)},
+    {"FireWhip_Shrink", 0x4D7BA0, 0x2B, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_Shrink)},
+    {"FireWhip_End", 0x4D7BD0, 0x35, kCalls4D7BD0, MH_N(kCalls4D7BD0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_End)},
+    {"FireWhip_DrawRing", 0x4D7C10, 0xEC, kCalls4D7C10, MH_N(kCalls4D7C10), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_DrawRing)},
+    {"FireWhip_DrawTriangle", 0x4D7D00, 0x2FC, kCalls4D7D00, MH_N(kCalls4D7D00), nullptr, 0, kTables4D7D00, MH_N(kTables4D7D00), reinterpret_cast<const void*>(&::FireWhip_DrawTriangle)},
+    {"FireWhip_PushMatrix", 0x4D8000, 0xBA, kCalls4D8000, MH_N(kCalls4D8000), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_PushMatrix)},
+    {"FireWhip_ChildTask", 0x4D80C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_ChildTask)},
+    {"FireWhip_TrailRun", 0x4D80E0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_TrailRun)},
+    {"FireWhip_TrailAim", 0x4D8100, 0xA0, kCalls4D8100, MH_N(kCalls4D8100), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_TrailAim)},
+    {"FireWhip_TrailSpawn", 0x4D81A0, 0x10D, kCalls4D81A0, MH_N(kCalls4D81A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_TrailSpawn)},
+    {"FireWhip_DrawTrail", 0x4D82B0, 0x271, kCalls4D82B0, MH_N(kCalls4D82B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_DrawTrail)},
+    {"FireWhip_BeamRun", 0x4D8530, 0x40, kCalls4D8530, MH_N(kCalls4D8530), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_BeamRun)},
+    {"FireWhip_BeamWait", 0x4D8570, 0x81, kCalls4D8570, MH_N(kCalls4D8570), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_BeamWait)},
+    {"FireWhip_BeamGrow", 0x4D8600, 0x52, kCalls4D8600, MH_N(kCalls4D8600), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_BeamGrow)},
+    {"FireWhip_BeamFade", 0x4D8660, 0x3B, kCalls4D8660, MH_N(kCalls4D8660), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_BeamFade)},
+    {"FireWhip_DrawBeamCore", 0x4D86A0, 0x3B7, kCalls4D86A0, MH_N(kCalls4D86A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_DrawBeamCore)},
+    {"FireWhip_DrawBeamStrip", 0x4D8A60, 0x372, kCalls4D8A60, MH_N(kCalls4D8A60), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_DrawBeamStrip)},
+    {"FireWhip_DrawBeamGlow", 0x4D8DE0, 0x2E3, kCalls4D8DE0, MH_N(kCalls4D8DE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_DrawBeamGlow)},
+    {"FireWhip_SpriteRun", 0x4D90D0, 0x27, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_SpriteRun)},
+    {"FireWhip_SpriteStart", 0x4D9100, 0x7F, kCalls4D9100, MH_N(kCalls4D9100), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_SpriteStart)},
+    {"FireWhip_SpriteTick", 0x4D9180, 0x13, kCalls4D9180, MH_N(kCalls4D9180), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_SpriteTick)},
+    {"FireWhip_DrawRays", 0x4D91A0, 0x178, kCalls4D91A0, MH_N(kCalls4D91A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_DrawRays)},
+    {"FireWhip_PushRayMatrix", 0x4D9320, 0x118, kCalls4D9320, MH_N(kCalls4D9320), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::FireWhip_PushRayMatrix)},
+    {"Remedy_Task", 0x4D9440, 0x36, nullptr, 0, kImms4D9440, MH_N(kImms4D9440), nullptr, 0, reinterpret_cast<const void*>(&::Remedy_Task)},
+    {"Remedy_Start", 0x4D9480, 0xDB, kCalls4D9480, MH_N(kCalls4D9480), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_Start)},
+    {"Remedy_TintUp", 0x4D9560, 0x4D, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_TintUp)},
+    {"Remedy_TintDown", 0x4D95B0, 0x78, kCalls4D95B0, MH_N(kCalls4D95B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_TintDown)},
+    {"Remedy_ChildTask", 0x4D9630, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_ChildTask)},
+    {"Remedy_OrbitRun", 0x4D9650, 0x3D, kCalls4D9650, MH_N(kCalls4D9650), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_OrbitRun)},
+    {"Remedy_OrbitStart", 0x4D9690, 0xF1, kCalls4D9690, MH_N(kCalls4D9690), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_OrbitStart)},
+    {"Remedy_Orbit", 0x4D9790, 0x148, kCalls4D9790, MH_N(kCalls4D9790), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_Orbit)},
+    {"Remedy_OrbitFade", 0x4D98E0, 0xA9, kCalls4D98E0, MH_N(kCalls4D98E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_OrbitFade)},
+    {"Remedy_MoteRun", 0x4D9990, 0x3D, kCalls4D9990, MH_N(kCalls4D9990), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_MoteRun)},
+    {"Remedy_MoteStart", 0x4D99D0, 0xAF, kCalls4D99D0, MH_N(kCalls4D99D0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_MoteStart)},
+    {"Remedy_MoteTick", 0x4D9A80, 0x18, kCalls4D9A80, MH_N(kCalls4D9A80), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_MoteTick)},
+    {"Remedy_MoteFade", 0x4D9AA0, 0x3B, kCalls4D9AA0, MH_N(kCalls4D9AA0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Remedy_MoteFade)},
     {"Magic117_Task", 0x4D9F40, 0x36, nullptr, 0, kImms4D9F40, MH_N(kImms4D9F40), nullptr, 0, reinterpret_cast<const void*>(&::Magic117_Task)},
     {"Magic117_TintSet", 0x4D9F80, 0x47, kCalls4D9F80, MH_N(kCalls4D9F80), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic117_TintSet)},
     {"Magic117_Brighten", 0x4D9FD0, 0x64, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic117_Brighten)},
@@ -135,7 +135,7 @@ const mh::Clone kClones[] = {
 };
 #undef MH_N
 enum : unsigned {
-    kMagic114_Task, kMagic114_Start, kMagic114_Grow, kMagic114_Hold, kMagic114_Launch, kMagic114_Rays, kMagic114_Shrink, kMagic114_End, kMagic114_DrawRing, kMagic114_DrawTriangle, kMagic114_PushMatrix, kMagic114_ChildTask, kMagic114_TrailRun, kMagic114_TrailAim, kMagic114_TrailSpawn, kMagic114_DrawTrail, kMagic114_BeamRun, kMagic114_BeamWait, kMagic114_BeamGrow, kMagic114_BeamFade, kMagic114_DrawBeamCore, kMagic114_DrawBeamStrip, kMagic114_DrawBeamGlow, kMagic114_SpriteRun, kMagic114_SpriteStart, kMagic114_SpriteTick, kMagic114_DrawRays, kMagic114_PushRayMatrix, kMagic115_Task, kMagic115_Start, kMagic115_TintUp, kMagic115_TintDown, kMagic115_ChildTask, kMagic115_OrbitRun, kMagic115_OrbitStart, kMagic115_Orbit, kMagic115_OrbitFade, kMagic115_MoteRun, kMagic115_MoteStart, kMagic115_MoteTick, kMagic115_MoteFade, kMagic117_Task, kMagic117_TintSet, kMagic117_Brighten, kMagic117_Dim, kMagic117_TaskB, kMagic117_Darken, kMagic117_Lighten, kCount
+    kFireWhip_Task, kFireWhip_Start, kFireWhip_Grow, kFireWhip_Hold, kFireWhip_Launch, kFireWhip_Rays, kFireWhip_Shrink, kFireWhip_End, kFireWhip_DrawRing, kFireWhip_DrawTriangle, kFireWhip_PushMatrix, kFireWhip_ChildTask, kFireWhip_TrailRun, kFireWhip_TrailAim, kFireWhip_TrailSpawn, kFireWhip_DrawTrail, kFireWhip_BeamRun, kFireWhip_BeamWait, kFireWhip_BeamGrow, kFireWhip_BeamFade, kFireWhip_DrawBeamCore, kFireWhip_DrawBeamStrip, kFireWhip_DrawBeamGlow, kFireWhip_SpriteRun, kFireWhip_SpriteStart, kFireWhip_SpriteTick, kFireWhip_DrawRays, kFireWhip_PushRayMatrix, kRemedy_Task, kRemedy_Start, kRemedy_TintUp, kRemedy_TintDown, kRemedy_ChildTask, kRemedy_OrbitRun, kRemedy_OrbitStart, kRemedy_Orbit, kRemedy_OrbitFade, kRemedy_MoteRun, kRemedy_MoteStart, kRemedy_MoteTick, kRemedy_MoteFade, kMagic117_Task, kMagic117_TintSet, kMagic117_Brighten, kMagic117_Dim, kMagic117_TaskB, kMagic117_Darken, kMagic117_Lighten, kCount
 };
 
 static_assert(kCount == sizeof kClones / sizeof kClones[0], "one enum entry a clone, in order");
@@ -162,7 +162,7 @@ void Advance(unsigned size) {
     if (p < g_packets || p > g_packets + 0x300) p = PacketAt(size >> 2);
     Gfx_PacketNext = p;
 }
-// Magic114_DrawTriangle's keys when it is fuzzed alone: 256 of them, for
+// FireWhip_DrawTriangle's keys when it is fuzzed alone: 256 of them, for
 // any +0xB it reads after its projection.
 alignas(16) int g_keys[0x100];
 
@@ -190,9 +190,9 @@ void __cdecl RecTurn(unsigned char* task) {
     reinterpret_cast<void (__cdecl*)(unsigned char*)>(static_cast<std::uintptr_t>(kTurn))(task);
     mh::Stir();
 }
-// Magic114_DrawTriangle inside the ring: what it reads, and every key written.
+// FireWhip_DrawTriangle inside the ring: what it reads, and every key written.
 void __cdecl RecTriangle(int* keys) {
-    mh::Record(bof3::addr::Magic114_DrawTriangle, Key(Sc()), Sc()[0xB], Sc()[0xA], Sc()[1]);
+    mh::Record(bof3::addr::FireWhip_DrawTriangle, Key(Sc()), Sc()[0xB], Sc()[0xA], Sc()[1]);
     for (unsigned i = 0; i < 8; ++i) keys[i] = static_cast<int>(mh::Noise());
     mh::Stir();
 }
@@ -244,7 +244,7 @@ const mh::Callee kCallees[] = {
     {S26_OURS(Gfx_CommitPrim), S26_CUSTOM(&RecCommit)},
     {S26_OURS(MapView_LinkPrimAt), S26_CUSTOM(&RecLink)},
     {S26_RAW("0x446770", kTurn), S26_CUSTOM(&RecTurn)},
-    {S26_RAW("Magic114_DrawTriangle", 0x4D7D00), S26_CUSTOM(&RecTriangle)},
+    {S26_RAW("FireWhip_DrawTriangle", 0x4D7D00), S26_CUSTOM(&RecTriangle)},
     {S26_OURS(Sprite_UpdateScreen), S26_CUSTOM(&RecUpdateScreen)},
     S26_SPRITE_PHASE(0x4D9100), S26_SPRITE_PHASE(0x4D9180), S26_SPRITE_PHASE(0x4D9690), S26_SPRITE_PHASE(0x4D9790),
     S26_SPRITE_PHASE(0x4D98E0), S26_SPRITE_PHASE(0x4AF490), S26_SPRITE_PHASE(0x4D99D0), S26_SPRITE_PHASE(0x4D9A80),
@@ -279,14 +279,14 @@ const mh::Callee kCallees[] = {
     {S26_OURS(Sprite_SetTint), 5, {kAll, kU8, kU8, kU8, kU8}, kG, 0, 0},
     {S26_OURS(Tint_Release), 1, {kU8}, kG, 0, 0},
     // this group's own, called directly by address (not through a table)
-    {S26_RAW("Magic114_DrawRing", 0x4D7C10), 0, {}, mh::Answer::kPhase, 0, 0},
-    {S26_RAW("Magic114_PushMatrix", 0x4D8000), 0, {}, mh::Answer::kPhase, 0, 0},
-    {S26_RAW("Magic114_DrawTrail", 0x4D82B0), 0, {}, mh::Answer::kPhase, 0, 0},
-    {S26_RAW("Magic114_DrawBeamCore", 0x4D86A0), 0, {}, mh::Answer::kPhase, 0, 0},
-    {S26_RAW("Magic114_DrawBeamStrip", 0x4D8A60), 1, {kU8}, kG, 0, 0},
-    {S26_RAW("Magic114_DrawBeamGlow", 0x4D8DE0), 0, {}, mh::Answer::kPhase, 0, 0},
-    {S26_RAW("Magic114_DrawRays", 0x4D91A0), 0, {}, mh::Answer::kPhase, 0, 0},
-    {S26_RAW("Magic114_PushRayMatrix", 0x4D9320), 0, {}, mh::Answer::kPhase, 0, 0},
+    {S26_RAW("FireWhip_DrawRing", 0x4D7C10), 0, {}, mh::Answer::kPhase, 0, 0},
+    {S26_RAW("FireWhip_PushMatrix", 0x4D8000), 0, {}, mh::Answer::kPhase, 0, 0},
+    {S26_RAW("FireWhip_DrawTrail", 0x4D82B0), 0, {}, mh::Answer::kPhase, 0, 0},
+    {S26_RAW("FireWhip_DrawBeamCore", 0x4D86A0), 0, {}, mh::Answer::kPhase, 0, 0},
+    {S26_RAW("FireWhip_DrawBeamStrip", 0x4D8A60), 1, {kU8}, kG, 0, 0},
+    {S26_RAW("FireWhip_DrawBeamGlow", 0x4D8DE0), 0, {}, mh::Answer::kPhase, 0, 0},
+    {S26_RAW("FireWhip_DrawRays", 0x4D91A0), 0, {}, mh::Answer::kPhase, 0, 0},
+    {S26_RAW("FireWhip_PushRayMatrix", 0x4D9320), 0, {}, mh::Answer::kPhase, 0, 0},
 };
 #undef S26_SPRITE_PHASE
 #undef S26_CUSTOM
@@ -305,11 +305,11 @@ const mh::Region kRegions[] = {
     {BattleE2_AnimSet_addr, 4},
     {0x905E60, 8},                                   // Field_Kind2Z, Field_Kind2X
     {Key(MoveScript_TintRecords), 0xC00},            // an unchecked byte index of 12-byte records
-    {Key(Gfx_ClutStrip + 0x200), 0x200},             // row 2, Magic114_Start's
+    {Key(Gfx_ClutStrip + 0x200), 0x200},             // row 2, FireWhip_Start's
     {Key(Gfx_ClutStrip + 0x1A00), 0x200},            // row 26
     {Key(Gfx_ClutStripSource + 0x200), 0x200},
     {Key(Gfx_ClutStripSource + 0x1A00), 0x200},
-    {Key(Magic114_RingOffsets), 0x28},               // MAGIC114's .data up to its handler tables
+    {Key(FireWhip_RingOffsets), 0x28},               // MAGIC114's .data up to its handler tables
 };
 
 // The group's cells a recorder may move (the harness's case 14).
@@ -352,39 +352,39 @@ void Seed(unsigned k) {
     Gfx_PacketNext = PacketAt(mh::Next());
     switch (k) {
     // the dispatchers: an index inside the table (a phase past it aborts ours)
-    case kMagic114_Task:
+    case kFireWhip_Task:
         s[1] = static_cast<unsigned char>(mh::Next() % 7);
         if (mh::Half()) s[0] = 0;
         break;
-    case kMagic114_ChildTask: s[1] = static_cast<unsigned char>(mh::Next() % 3); break;
-    case kMagic114_TrailRun: case kMagic114_SpriteRun: s[2] = static_cast<unsigned char>(mh::Next() % 2); break;
-    case kMagic114_BeamRun:
+    case kFireWhip_ChildTask: s[1] = static_cast<unsigned char>(mh::Next() % 3); break;
+    case kFireWhip_TrailRun: case kFireWhip_SpriteRun: s[2] = static_cast<unsigned char>(mh::Next() % 2); break;
+    case kFireWhip_BeamRun:
         s[2] = static_cast<unsigned char>(mh::Next() % 3);
         if (mh::Half()) s[0] = 0;
         break;
-    case kMagic115_Task: case kMagic117_Task: case kMagic117_TaskB: s[1] = static_cast<unsigned char>(mh::Next() % 4); break;
-    case kMagic115_ChildTask: s[1] = static_cast<unsigned char>(mh::Next() % 2); break;
-    case kMagic115_OrbitRun: case kMagic115_MoteRun:
+    case kRemedy_Task: case kMagic117_Task: case kMagic117_TaskB: s[1] = static_cast<unsigned char>(mh::Next() % 4); break;
+    case kRemedy_ChildTask: s[1] = static_cast<unsigned char>(mh::Next() % 2); break;
+    case kRemedy_OrbitRun: case kRemedy_MoteRun:
         s[2] = static_cast<unsigned char>(mh::Next() % 4);
         if (mh::Half()) s[0] = 0;
         break;
     // the counts: each side of their ends
     // (each count stepped before its test: the seed one step before the edge)
-    case kMagic114_Grow: if (mh::Often()) s[0xA] = Around(0x20); break;
-    case kMagic114_Hold: if (mh::Often()) s[9] = Around(0x20); break;
-    case kMagic114_Launch: if (mh::Often()) s[9] = Around(0x1F); break;
-    case kMagic114_Rays: case kMagic114_End: case kMagic114_BeamWait: case kMagic114_BeamFade:
+    case kFireWhip_Grow: if (mh::Often()) s[0xA] = Around(0x20); break;
+    case kFireWhip_Hold: if (mh::Often()) s[9] = Around(0x20); break;
+    case kFireWhip_Launch: if (mh::Often()) s[9] = Around(0x1F); break;
+    case kFireWhip_Rays: case kFireWhip_End: case kFireWhip_BeamWait: case kFireWhip_BeamFade:
         if (mh::Often()) s[9] = Around(1);
         break;
-    case kMagic114_Shrink: if (mh::Often()) s[0xA] = Around(1); break;
-    case kMagic114_TrailSpawn:
+    case kFireWhip_Shrink: if (mh::Often()) s[0xA] = Around(1); break;
+    case kFireWhip_TrailSpawn:
         if (mh::Half()) s[9] = 0;
         else if (mh::Half()) s[9] = Around(0xC);
         break;
-    case kMagic114_BeamGrow:
+    case kFireWhip_BeamGrow:
         if (mh::Often()) SetLong(s + 0x14, mh::Half() ? 0x30 - static_cast<int>(mh::Next() % 3) : 0xC0 - static_cast<int>(mh::Next() % 3));
         break;
-    case kMagic114_DrawTriangle:
+    case kFireWhip_DrawTriangle:
         s[0xB] = static_cast<unsigned char>(mh::Next() % 10);
         if (mh::Often()) s[1] = static_cast<unsigned char>(2 + mh::Next() % 3);
         if (mh::Half()) Frame_Counter &= ~0x18u;
@@ -393,17 +393,17 @@ void Seed(unsigned k) {
             Frame_Counter = (Frame_Counter & ~0x1Eu) | (s[0xB] & 3u) << 1;
         }
         break;
-    case kMagic114_DrawBeamCore: case kMagic114_DrawBeamStrip: case kMagic114_DrawBeamGlow:
+    case kFireWhip_DrawBeamCore: case kFireWhip_DrawBeamStrip: case kFireWhip_DrawBeamGlow:
         if (mh::Often()) SetLong(s + 0x14, static_cast<std::int32_t>(mh::Next() % 70) - 4);
         s[2] = static_cast<unsigned char>(mh::Next() % 3);
         break;
-    case kMagic114_DrawRays:
+    case kFireWhip_DrawRays:
         if (mh::Often()) s[9] = static_cast<unsigned char>(0x17 + mh::Next() % 4);
         s[8] = static_cast<unsigned char>(mh::Next() % 4);
         break;
-    case kMagic115_TintUp: if (mh::Often()) s[9] = Around(6); break;
-    case kMagic115_TintDown: if (mh::Often()) TintOf(s[0xA])[2] = static_cast<unsigned char>(mh::Next() % 3); break;
-    case kMagic115_Orbit: case kMagic115_OrbitFade:
+    case kRemedy_TintUp: if (mh::Often()) s[9] = Around(6); break;
+    case kRemedy_TintDown: if (mh::Often()) TintOf(s[0xA])[2] = static_cast<unsigned char>(mh::Next() % 3); break;
+    case kRemedy_Orbit: case kRemedy_OrbitFade:
         if (mh::Often()) s[9] = static_cast<unsigned char>(mh::Half() ? 0x3F : 7 + 8 * (mh::Next() % 8));
         break;
     case kMagic117_Brighten: case kMagic117_Darken: if (mh::Often()) s[9] = Around(0xF); break;
@@ -416,10 +416,10 @@ void Seed(unsigned k) {
     }
 }
 
-// Magic114_DrawTriangle's pointer: the keys of this file's (the others take
+// FireWhip_DrawTriangle's pointer: the keys of this file's (the others take
 // none and ignore the words).
 void Args(unsigned k, std::uint32_t* a) {
-    if (k == kMagic114_DrawTriangle) a[0] = Key(g_keys);
+    if (k == kFireWhip_DrawTriangle) a[0] = Key(g_keys);
 }
 
 }  // namespace
@@ -429,7 +429,7 @@ void SelfTest() {
         "magic_s26", kClones, sizeof kClones / sizeof kClones[0], kCallees, sizeof kCallees / sizeof kCallees[0],
         kTables, sizeof kTables / sizeof kTables[0], kRegions, sizeof kRegions / sizeof kRegions[0], &Seed, &Disturb, 2000,
     };
-    // A dispatcher that reads its phase again after a call (Magic114_Task
+    // A dispatcher that reads its phase again after a call (FireWhip_Task
     // after the ring) indexes a table of two or more: keep it inside.
     group.phase_span = 2;
     group.args = &Args;

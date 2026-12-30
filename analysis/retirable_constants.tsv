@@ -202,7 +202,7 @@ address	header	constant	data
 0x676430	src/game/effect_4e_callees.h	kShards	EffectKindA0_Shards
 0x6769BA	src/game/rest_3f_callees.h	kPixIndex	Rest3f_PixIndex
 0x685D90	src/game/magic_fx_reached_callees.h	kSparkleCurrent	BattleItems_SparkleCurrent
-0x695C38	src/game/magic_s24_callees.h	kMotePool	Fx105_MotePool
+0x695C38	src/game/magic_s24_callees.h	kMotePool	Kyrie_MotePool
 0x69FC30	src/game/magic_s29_callees.h	kMotePool	DivineMote_Pool
 0x6BC709	src/game/effect_1e_callees.h	kChoice	FishingPanel_Choice
 0x6BC880	src/game/shop_states_callees.h	kSaveBack	Rest2c_SaveBack

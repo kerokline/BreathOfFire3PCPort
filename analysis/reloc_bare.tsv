@@ -1494,12 +1494,12 @@ literal	src/game/magic/evil_eye_beam.cpp	0x800000	1	static_cast<std::uint32_t>(s
 literal	src/game/magic/intimidate_trail.cpp	0x800000	1	StepTowardSource(src, 0x800000u, 0xC0);
 literal	src/game/magic/intimidate_trail.cpp	0x800000	1	dy = 0x800000;
 literal	src/game/magic/lavaburst_child.cpp	0x600000	1	rv::Store(ts->work_20, 0x600000);
-literal	src/game/magic/magic_087.cpp	0x800000	1	rv::Store(tt->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(m_rec->height) + 0x800000u));
-literal	src/game/magic/magic_087.cpp	0x800000	1	rv::Store(tt->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(te->height) + 0x800000u));
-literal	src/game/magic/magic_087.cpp	0x812980	1	constexpr std::uint32_t kClutRow = 0x812980;
-literal	src/game/magic/magic_092.cpp	0x812980	1	constexpr std::uint32_t kClut = 0x812980;
-literal	src/game/magic/magic_092.cpp	0x812980	1	constexpr std::uint32_t kClutRow = 0x812980;
-literal	src/game/magic/magic_092.cpp	0x812B80	1	constexpr std::uint32_t kClutEnd = 0x812B80;
+literal	src/game/magic/silence.cpp	0x800000	1	rv::Store(tt->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(m_rec->height) + 0x800000u));
+literal	src/game/magic/silence.cpp	0x800000	1	rv::Store(tt->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(te->height) + 0x800000u));
+literal	src/game/magic/silence.cpp	0x812980	1	constexpr std::uint32_t kClutRow = 0x812980;
+literal	src/game/magic/fireblast.cpp	0x812980	1	constexpr std::uint32_t kClut = 0x812980;
+literal	src/game/magic/fireblast.cpp	0x812980	1	constexpr std::uint32_t kClutRow = 0x812980;
+literal	src/game/magic/fireblast.cpp	0x812B80	1	constexpr std::uint32_t kClutEnd = 0x812B80;
 literal	src/game/magic/magic_ball.cpp	0x800000	2	rv::Store(rv::Current<records::BattleTask>()->height, I32(U32(Owner() + 0x3C) + 0x800000u));
 literal	src/game/magic/magic_fx_4.cpp	0x7F1BAC	1	constexpr std::uint32_t kPoolEnd = 0x7F1BAC;
 literal	src/game/magic/magma_breath_record.cpp	0x800000	1	rv::Store(ts->height, static_cast<std::int32_t>(U(rv::As<records::SpriteHead>(actor)->height) + 0x800000u));

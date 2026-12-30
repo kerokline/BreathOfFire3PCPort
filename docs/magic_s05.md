@@ -7,7 +7,7 @@ it: 0 mismatches over 58,000 rounds. 126 of 126 negative controls refused,
 every one by a count (exit 3). Nothing recorded casts these spells, so this
 is fuzz only until the owner sees them cast.
 
-**Source layout (2026-11-09):** the 29 functions this group took live in the files of their translation units now: `src/game/magic/magic_017_image.cpp`, `src/game/magic/magic_018_row_54.cpp`, `src/game/magic/magic_018_row_5.cpp` and 2 more ([`source-layout.md`](source-layout.md)). `src/game/magic_s05.cpp` itself is retired. A `src/game/magic_s05.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s05.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 29 functions this group took live in the files of their translation units now: `src/game/magic/magic_017_image.cpp`, `src/game/magic/double_blow.cpp`, `src/game/magic/giant_growth.cpp` and 2 more ([`source-layout.md`](source-layout.md)). `src/game/magic_s05.cpp` itself is retired. A `src/game/magic_s05.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s05.cpp:LINE` answers it.
 
 Round nine, third spell wave, group S05
 ([`takeover-queue-round9-spells.md`](takeover-queue-round9-spells.md) §4, §6b).
@@ -31,8 +31,8 @@ before. 3,794 bytes, as the queue counted.
 
 The ability labels are the sibling's read one id down
 ([`cut-content.md`](cut-content.md) §2) - hypotheses, and not used as names:
-the functions are named by unit and row (`Magic017_*`, `Magic018Row5_*`,
-`Magic019_*`, ...) and by what the code does. What each looks like in play
+the functions are named by unit and row (`Magic017_*`, `GiantGrowth_*`,
+`Aura_*`, ...) and by what the code does. What each looks like in play
 has not been seen.
 
 ## 1. What the code does
@@ -75,17 +75,17 @@ kinds. This unit only starts them and waits.
 
 | Address | Name | What it does |
 |---|---|---|
-| `0x4A1980` | `Magic018Row5_Task` | four entries by +1: Start, Wait, `MagicFx_DoneAndFree`, `MagicFx_FlagTargetEnd` |
-| `0x4A19C0` | `Magic018Row5_Start` | the shared start, animation (0xC, 2); one image of type 0; the owner's bit 0x40; sound 0x100 |
-| `0x4A1AF0` | `Magic018Row5_Wait` | at +0xB 0xFF: animation (4, 0), the owner's bit off, +1 on |
-| `0x4A1B20` | `Magic019_Task` | three entries: Start, End, `MagicFx_FlagTargetEnd` |
-| `0x4A1B50` | `Magic019_Start` | the shared start, animation (0xC, 2); one image of type 1; the owner's CLUT to the fx row, `SpriteClut_ClearEntry31` of the task; no sound, no owner bit |
-| `0x4A1CC0` | `Magic019_End` | at +0xB 0xFF: the fx row restored, animation (4, 0), the done flag, the task freed |
-| `0x4A1CF0` | `Magic018Row53_Task` | four entries: Start, Wait, `MagicFx_DoneAndFree`, `MagicFx_FlagTargetEnd` |
-| `0x4A1D30` | `Magic018Row53_Start` | the shared start, animation (0xC, 2); three images of type 3, +0xB 0..2, counted in the task's +0xB; the owner's CLUT to the fx row; the owner's bit 0x40 |
-| `0x4A1EC0` | `Magic018Row53_Wait` | at +0xB 0: the fx row restored, animation (4, 0), the owner's bit off, +1 on (also reached from MAGIC015 / 016) |
-| `0x4A1F00` | `Magic018Row54_Task` | four entries: Start, `Magic018_WaitOneImage`, `MagicFx_DoneAndFree`, `MagicFx_FlagTargetEnd` |
-| `0x4A1F40` | `Magic018Row54_Start` | the shared start, animation (0xC, 2); one image of type 4; the owner's bit 0x40 |
+| `0x4A1980` | `GiantGrowth_Task` | four entries by +1: Start, Wait, `MagicFx_DoneAndFree`, `MagicFx_FlagTargetEnd` |
+| `0x4A19C0` | `GiantGrowth_Start` | the shared start, animation (0xC, 2); one image of type 0; the owner's bit 0x40; sound 0x100 |
+| `0x4A1AF0` | `GiantGrowth_Wait` | at +0xB 0xFF: animation (4, 0), the owner's bit off, +1 on |
+| `0x4A1B20` | `Aura_Task` | three entries: Start, End, `MagicFx_FlagTargetEnd` |
+| `0x4A1B50` | `Aura_Start` | the shared start, animation (0xC, 2); one image of type 1; the owner's CLUT to the fx row, `SpriteClut_ClearEntry31` of the task; no sound, no owner bit |
+| `0x4A1CC0` | `Aura_End` | at +0xB 0xFF: the fx row restored, animation (4, 0), the done flag, the task freed |
+| `0x4A1CF0` | `SpiritBlast_Task` | four entries: Start, Wait, `MagicFx_DoneAndFree`, `MagicFx_FlagTargetEnd` |
+| `0x4A1D30` | `SpiritBlast_Start` | the shared start, animation (0xC, 2); three images of type 3, +0xB 0..2, counted in the task's +0xB; the owner's CLUT to the fx row; the owner's bit 0x40 |
+| `0x4A1EC0` | `SpiritBlast_Wait` | at +0xB 0: the fx row restored, animation (4, 0), the owner's bit off, +1 on (also reached from MAGIC015 / 016) |
+| `0x4A1F00` | `DoubleBlow_Task` | four entries: Start, `Magic018_WaitOneImage`, `MagicFx_DoneAndFree`, `MagicFx_FlagTargetEnd` |
+| `0x4A1F40` | `DoubleBlow_Start` | the shared start, animation (0xC, 2); one image of type 4; the owner's bit 0x40 |
 | `0x4A2060` | `Magic018Row68_Task` | three entries: Start, `Magic018_WaitOneImage`, `MagicFx_DoneAndFree` |
 | `0x4A2090` | `Magic018Row68_Start` | +0xB 0, +1 on, animation (0xC, 2) - the owner's direction and position **not** taken; one image of type 5; the owner's bit 0x40 |
 | `0x4A2160` | `Magic018_WaitOneImage` | at +0xB 0xFF: the owner's bit off first, then animation (4, 0), +1 on |
@@ -131,7 +131,7 @@ depends on that code counting the task's +0xB down to 0xFF (row 53's three
 to 0), which this group did not read.
 
 **Shared bodies:** `magic_rows.py` has MAGIC021 (group S07) reaching
-`Magic017_Wait` and MAGIC015 / 016 (group S04) reaching `Magic018Row53_Wait`
+`Magic017_Wait` and MAGIC015 / 016 (group S04) reaching `SpiritBlast_Wait`
 (through their stack tables' addresses: taking them changes nothing for
 those callers).
 
@@ -275,54 +275,54 @@ M- plants are MAGIC017's functions, R- MAGIC018/019's, H- the shared helpers
 | M66 | Done: the owner's +0xB up | Magic017Image_Done 452 |
 | M67 | Done: +9 not counted | Magic017Image_Done 2000 |
 | M68 | Home: owner x skipped | Magic017Image_Home 462 |
-| H1 | shared start: facing from the owner's +9 | Magic017_Start 1661, Magic018Row5_Start 1886, Magic019_Start 1883, Magic018Row53_Start 1821, Magic018Row54_Start 1933 |
-| H2 | shared start: y from the owner's +0x3C | Magic017_Start 1769, Magic018Row5_Start 1944, Magic019_Start 1950, Magic018Row53_Start 1886, Magic018Row54_Start 1964 |
-| H3 | shared start: +9 1 | Magic017_Start 1685, Magic018Row5_Start 1902, Magic019_Start 1895, Magic018Row53_Start 1817, Magic018Row54_Start 1948 |
-| H4 | shared start: animation 0xD | Magic017_Start 2000, Magic018Row5_Start 2000, Magic019_Start 2000, Magic018Row53_Start 2000, Magic018Row54_Start 2000 |
-| H5 | shared start: +1 on after the call | Magic017_Start 69, Magic018Row5_Start 79, Magic019_Start 80, Magic018Row53_Start 80, Magic018Row54_Start 74 |
-| H6 | image: the actor read before the task | Magic017_Start 392, Magic018Row5_Start 79, Magic019_Start 80, Magic018Row53_Start 202, Magic018Row54_Start 82, Magic018Row68_Start 73 |
-| H7 | image: 0x7C bytes copied | Magic017_Start 2000, Magic018Row5_Start 2000, Magic019_Start 2000, Magic018Row53_Start 2000, Magic018Row54_Start 2000, Magic018Row68_Start 2000 |
-| H8 | image: party below 2 | Magic017_Start 347, Magic018Row5_Start 291, Magic019_Start 296, Magic018Row53_Start 331, Magic018Row54_Start 292, Magic018Row68_Start 285 |
-| H9 | image: enemies by index - 2 | Magic017_Start 1188, Magic018Row5_Start 1120, Magic019_Start 1120, Magic018Row53_Start 1130, Magic018Row54_Start 1088, Magic018Row68_Start 1094 |
-| H10 | image 008: +6 2 | Magic018Row5_Start 2000, Magic019_Start 2000, Magic018Row54_Start 2000, Magic018Row68_Start 2000 |
-| H11 | image 008: +5 0x20 | Magic018Row5_Start 2000, Magic019_Start 2000, Magic018Row54_Start 2000, Magic018Row68_Start 2000 |
-| H12 | image 008: +2 1 | Magic018Row5_Start 2000, Magic019_Start 1999, Magic018Row54_Start 2000, Magic018Row68_Start 2000 |
-| H13 | image 008: +0x80 the owner | Magic018Row5_Start 1736, Magic019_Start 1753, Magic018Row54_Start 1733, Magic018Row68_Start 1733 |
-| H14 | CLUT: +0x28 the owner's +0x24 | Magic017_Start 1994, Magic019_Start 1987, Magic018Row53_Start 1996 |
-| H15 | CLUT: the owner's STP bits | Magic017_Start 1745, Magic019_Start 1754, Magic018Row53_Start 1735 |
-| H16 | CLUT: the task's row copied | Magic017_Start 1751, Magic019_Start 1753, Magic018Row53_Start 1735 |
+| H1 | shared start: facing from the owner's +9 | Magic017_Start 1661, GiantGrowth_Start 1886, Aura_Start 1883, SpiritBlast_Start 1821, DoubleBlow_Start 1933 |
+| H2 | shared start: y from the owner's +0x3C | Magic017_Start 1769, GiantGrowth_Start 1944, Aura_Start 1950, SpiritBlast_Start 1886, DoubleBlow_Start 1964 |
+| H3 | shared start: +9 1 | Magic017_Start 1685, GiantGrowth_Start 1902, Aura_Start 1895, SpiritBlast_Start 1817, DoubleBlow_Start 1948 |
+| H4 | shared start: animation 0xD | Magic017_Start 2000, GiantGrowth_Start 2000, Aura_Start 2000, SpiritBlast_Start 2000, DoubleBlow_Start 2000 |
+| H5 | shared start: +1 on after the call | Magic017_Start 69, GiantGrowth_Start 79, Aura_Start 80, SpiritBlast_Start 80, DoubleBlow_Start 74 |
+| H6 | image: the actor read before the task | Magic017_Start 392, GiantGrowth_Start 79, Aura_Start 80, SpiritBlast_Start 202, DoubleBlow_Start 82, Magic018Row68_Start 73 |
+| H7 | image: 0x7C bytes copied | Magic017_Start 2000, GiantGrowth_Start 2000, Aura_Start 2000, SpiritBlast_Start 2000, DoubleBlow_Start 2000, Magic018Row68_Start 2000 |
+| H8 | image: party below 2 | Magic017_Start 347, GiantGrowth_Start 291, Aura_Start 296, SpiritBlast_Start 331, DoubleBlow_Start 292, Magic018Row68_Start 285 |
+| H9 | image: enemies by index - 2 | Magic017_Start 1188, GiantGrowth_Start 1120, Aura_Start 1120, SpiritBlast_Start 1130, DoubleBlow_Start 1088, Magic018Row68_Start 1094 |
+| H10 | image 008: +6 2 | GiantGrowth_Start 2000, Aura_Start 2000, DoubleBlow_Start 2000, Magic018Row68_Start 2000 |
+| H11 | image 008: +5 0x20 | GiantGrowth_Start 2000, Aura_Start 2000, DoubleBlow_Start 2000, Magic018Row68_Start 2000 |
+| H12 | image 008: +2 1 | GiantGrowth_Start 2000, Aura_Start 1999, DoubleBlow_Start 2000, Magic018Row68_Start 2000 |
+| H13 | image 008: +0x80 the owner | GiantGrowth_Start 1736, Aura_Start 1753, DoubleBlow_Start 1733, Magic018Row68_Start 1733 |
+| H14 | CLUT: +0x28 the owner's +0x24 | Magic017_Start 1994, Aura_Start 1987, SpiritBlast_Start 1996 |
+| H15 | CLUT: the owner's STP bits | Magic017_Start 1745, Aura_Start 1754, SpiritBlast_Start 1735 |
+| H16 | CLUT: the task's row copied | Magic017_Start 1751, Aura_Start 1753, SpiritBlast_Start 1735 |
 | H17 | tint: +0x5F not moved | Magic017Image_Drift 2000, Magic017Image_Return 1880, Magic017Image_Home 2000, Magic017Image_Done 2000 |
 | H18 | shown: +0x2B 0 | Magic017Image_Appear 515, Magic017Image_Reshow 499 |
 | H19 | shown: +0x5E 0xC1 | Magic017Image_Appear 515, Magic017Image_Reshow 499 |
 | H20 | shown: +0 bit 0x10 | Magic017Image_Appear 392, Magic017Image_Reshow 381 |
-| H21 | CLUT: +0x24 the owner's +0x27 | Magic017_Start 1984, Magic019_Start 1995, Magic018Row53_Start 1994 |
-| R1 | Row5_Task: entries 1/2 swapped | Magic018Row5_Task 997 |
-| R2 | Row5_Start: animation arg 0 | Magic018Row5_Start 2000 |
-| R3 | Row5_Start: image type 2 | Magic018Row5_Start 2000 |
-| R4 | Row5_Start: no sound | Magic018Row5_Start 2000 |
-| R5 | Row5_Start: owner bits 0x41 | Magic018Row5_Start 1002 |
-| R6 | Row5_Wait: at 0xFE | Magic018Row5_Wait 1347 |
-| R7 | Row5_Wait: animation 5 | Magic018Row5_Wait 669 |
-| R8 | Magic019_Task: entries 1/2 swapped | Magic019_Task 1309 |
-| R9 | Magic019_Start: image type 0 | Magic019_Start 2000 |
-| R10 | Magic019_Start: entry 31 of the owner | Magic019_Start 1756 |
-| R11 | Magic019_Start: no entry 31 | Magic019_Start 2000 |
-| R12 | Magic019_End: at 0 | Magic019_End 681 |
-| R13 | Magic019_End: no CLUT restore | Magic019_End 677 |
-| R14 | Magic019_End: done bits 0xC | Magic019_End 318 |
-| R15 | Row53_Task: entries 2/3 swapped | Magic018Row53_Task 1015 |
-| R16 | Row53_Start: two images | Magic018Row53_Start 2000 |
-| R17 | Row53_Start: type 2 | Magic018Row53_Start 2000 |
-| R18 | Row53_Start: +0xB 2 - i | Magic018Row53_Start 2000 |
-| R19 | Row53_Start: the task's +0xB down | Magic018Row53_Start 1976 |
-| R20 | Row53_Start: owner bit 0x80 | Magic018Row53_Start 1468 |
-| R21 | Row53_Start: +0x80 + 4 | Magic018Row53_Start 2000 |
-| R22 | Row53_Wait: at 0xFF | Magic018Row53_Wait 662 |
-| R23 | Row53_Wait: owner bit kept | Magic018Row53_Wait 313 |
-| R24 | Row54_Task: entries 0/1 swapped | Magic018Row54_Task 996 |
-| R25 | Row54_Start: type 3 | Magic018Row54_Start 2000 |
-| R26 | Row54_Start: animation arg 1 | Magic018Row54_Start 2000 |
-| R27 | Row54_Start: no owner bit | Magic018Row54_Start 993 |
+| H21 | CLUT: +0x24 the owner's +0x27 | Magic017_Start 1984, Aura_Start 1995, SpiritBlast_Start 1994 |
+| R1 | Row5_Task: entries 1/2 swapped | GiantGrowth_Task 997 |
+| R2 | Row5_Start: animation arg 0 | GiantGrowth_Start 2000 |
+| R3 | Row5_Start: image type 2 | GiantGrowth_Start 2000 |
+| R4 | Row5_Start: no sound | GiantGrowth_Start 2000 |
+| R5 | Row5_Start: owner bits 0x41 | GiantGrowth_Start 1002 |
+| R6 | Row5_Wait: at 0xFE | GiantGrowth_Wait 1347 |
+| R7 | Row5_Wait: animation 5 | GiantGrowth_Wait 669 |
+| R8 | Aura_Task: entries 1/2 swapped | Aura_Task 1309 |
+| R9 | Aura_Start: image type 0 | Aura_Start 2000 |
+| R10 | Aura_Start: entry 31 of the owner | Aura_Start 1756 |
+| R11 | Aura_Start: no entry 31 | Aura_Start 2000 |
+| R12 | Aura_End: at 0 | Aura_End 681 |
+| R13 | Aura_End: no CLUT restore | Aura_End 677 |
+| R14 | Aura_End: done bits 0xC | Aura_End 318 |
+| R15 | Row53_Task: entries 2/3 swapped | SpiritBlast_Task 1015 |
+| R16 | Row53_Start: two images | SpiritBlast_Start 2000 |
+| R17 | Row53_Start: type 2 | SpiritBlast_Start 2000 |
+| R18 | Row53_Start: +0xB 2 - i | SpiritBlast_Start 2000 |
+| R19 | Row53_Start: the task's +0xB down | SpiritBlast_Start 1976 |
+| R20 | Row53_Start: owner bit 0x80 | SpiritBlast_Start 1468 |
+| R21 | Row53_Start: +0x80 + 4 | SpiritBlast_Start 2000 |
+| R22 | Row53_Wait: at 0xFF | SpiritBlast_Wait 662 |
+| R23 | Row53_Wait: owner bit kept | SpiritBlast_Wait 313 |
+| R24 | Row54_Task: entries 0/1 swapped | DoubleBlow_Task 996 |
+| R25 | Row54_Start: type 3 | DoubleBlow_Start 2000 |
+| R26 | Row54_Start: animation arg 1 | DoubleBlow_Start 2000 |
+| R27 | Row54_Start: no owner bit | DoubleBlow_Start 993 |
 | R28 | Row68_Task: entries 1/2 swapped | Magic018Row68_Task 1341 |
 | R29 | Row68_Start: +0xB 1 | Magic018Row68_Start 1938 |
 | R30 | Row68_Start: animation arg 0 | Magic018Row68_Start 2000 |
@@ -332,7 +332,7 @@ M- plants are MAGIC017's functions, R- MAGIC018/019's, H- the shared helpers
 | R34 | WaitOneImage: at 0xFE | Magic018_WaitOneImage 1299 |
 | R35 | WaitOneImage: the owner after the call | Magic018_WaitOneImage 16 |
 | R36 | WaitOneImage: animation (4, 2) | Magic018_WaitOneImage 671 |
-| R37 | Magic019_Start: sound added | Magic019_Start 2000 |
+| R37 | Aura_Start: sound added | Aura_Start 2000 |
 
 ## 7. What nothing reached
 

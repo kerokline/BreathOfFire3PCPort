@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s24.cpp (docs/source-layout-round.md).
-#include "game/magic/fx_105.h"
+#include "game/magic/kyrie.h"
 
 #include <cstdint>
 #include <cstring>
@@ -153,10 +153,10 @@ void PointOf(short v[3], std::int32_t x, std::int32_t z, short height) {
 // Start, BattleFx_Finish - unchecked; then every live mote of the pool
 // (0x695C38, 64 of 0x84) run and drawn with Sprite_Current the mote and the
 // owner its +0x80, both put back after.
-S24_EXPORT void __cdecl Fx105_Task(void) {
-    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Fx105_Start, bof3::addr::BattleFx_Finish};
+S24_EXPORT void __cdecl Kyrie_Task(void) {
+    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Kyrie_Start, bof3::addr::BattleFx_Finish};
     const unsigned phase = Sprite_Current[1];
-    if (phase >= 2) bof3::Fatal("Fx105_Task: phase %u, past the two-entry table", phase);
+    if (phase >= 2) bof3::Fatal("Kyrie_Task: phase %u, past the two-entry table", phase);
     magic_harness::Phase(kPhases[phase])();
     unsigned char* const task = Sprite_Current;
     const std::int32_t owner = Long(Mem(::bof3::Img(BattleE2_Owner_addr)));
@@ -167,8 +167,8 @@ S24_EXPORT void __cdecl Fx105_Task(void) {
         const std::int32_t its = static_cast<std::int32_t>(tm->owner);
         Sprite_Current = m;
         SetLong(Mem(::bof3::Img(BattleE2_Owner_addr)), its);
-        magic_harness::Phase(bof3::addr::Fx105_Mote)();
-        magic_harness::Phase(bof3::addr::Fx105_MoteDraw)();
+        magic_harness::Phase(bof3::addr::Kyrie_Mote)();
+        magic_harness::Phase(bof3::addr::Kyrie_MoteDraw)();
         SetLong(Mem(::bof3::Img(BattleE2_Owner_addr)), owner);
         Sprite_Current = task;
     }
@@ -181,7 +181,7 @@ S24_EXPORT void __cdecl Fx105_Task(void) {
 // parameter 0x33, +1 0, +4 the index), +0xB counting them; CLUT strip row 26
 // made semi-transparent (cells 1..15 from the buffer 0x4000 below with bit
 // 15, cell 0 cleared); Sound_PlayById(0x100); on.
-S24_EXPORT void __cdecl Fx105_Start(void) {
+S24_EXPORT void __cdecl Kyrie_Start(void) {
     for (unsigned i = 0; i < cell::kMotes; ++i) {
         unsigned char* const m = Mote(i);
         m[0] = 0;
@@ -220,40 +220,40 @@ S24_EXPORT void __cdecl Fx105_Start(void) {
 }
 
 // original 0x4D18C0: kind-1 task parameter 0x33 (an orb). +1 through
-// Fx105_ChildPhases (0x65B888, one entry: Orb), unchecked.
-S24_EXPORT void __cdecl Fx105_Child(void) {
+// Kyrie_ChildPhases (0x65B888, one entry: Orb), unchecked.
+S24_EXPORT void __cdecl Kyrie_Child(void) {
     const unsigned phase = Sprite_Current[1];
-    if (phase >= 1) bof3::Fatal("Fx105_Child: +1 %u, past Fx105_ChildPhases' one", phase);
-    DataPhase(::bof3::Img(Fx105_ChildPhases_addr), phase)();
+    if (phase >= 1) bof3::Fatal("Kyrie_Child: +1 %u, past Kyrie_ChildPhases' one", phase);
+    DataPhase(::bof3::Img(Kyrie_ChildPhases_addr), phase)();
 }
 
 // original 0x4D18E0: an orb. +2 through a four-entry stack table - OrbStart,
 // OrbEmit, OrbHold, MagicFx_EndWithChildren - unchecked; then while live and
 // +2 is not 3, its matrix and bands drawn, the matrix popped.
-S24_EXPORT void __cdecl Fx105_Orb(void) {
-    static constexpr std::uint32_t kPhases[4] = {bof3::addr::Fx105_OrbStart, bof3::addr::Fx105_OrbEmit,
-                                                 bof3::addr::Fx105_OrbHold, bof3::addr::MagicFx_EndWithChildren};
+S24_EXPORT void __cdecl Kyrie_Orb(void) {
+    static constexpr std::uint32_t kPhases[4] = {bof3::addr::Kyrie_OrbStart, bof3::addr::Kyrie_OrbEmit,
+                                                 bof3::addr::Kyrie_OrbHold, bof3::addr::MagicFx_EndWithChildren};
     const unsigned phase = Sprite_Current[2];
-    if (phase >= 4) bof3::Fatal("Fx105_Orb: +2 %u, past the four-entry table", phase);
+    if (phase >= 4) bof3::Fatal("Kyrie_Orb: +2 %u, past the four-entry table", phase);
     magic_harness::Phase(kPhases[phase])();
     const unsigned char* const sc = Sprite_Current;
     if (sc[0] == 0 || sc[2] == 3) return;
-    magic_harness::Phase(bof3::addr::Fx105_PushMatrix)();
-    magic_harness::Phase(bof3::addr::Fx105_DrawOrb)();
+    magic_harness::Phase(bof3::addr::Kyrie_PushMatrix)();
+    magic_harness::Phase(bof3::addr::Kyrie_DrawOrb)();
     MH_CALL(Gte_PopMatrix)();
 }
 
 // original 0x4D1940: the owner's point; two angles, +0xC and +0x10, each
-// the owner's +0xC plus a word of Fx105_OrbAngles by the orb's index +4
+// the owner's +0xC plus a word of Kyrie_OrbAngles by the orb's index +4
 // (0x65B88C + 2i and 0x65B88E + 2i, unbounded); +0xB, +9, +0xA 0; +2 on.
-S24_EXPORT void __cdecl Fx105_OrbStart(void) {
+S24_EXPORT void __cdecl Kyrie_OrbStart(void) {
     rv::Store(rv::Current<records::BattleTask>()->x, rv::As<records::SpriteHead>(Owner())->x);
     rv::Store(rv::Current<records::BattleTask>()->z, rv::As<records::SpriteHead>(Owner())->z);
     rv::Store(rv::Current<records::BattleTask>()->height, rv::As<records::SpriteHead>(Owner())->height);
     unsigned char* sc = Sprite_Current;
-    rv::Store(rv::As<records::BattleTask>(sc)->step_x, Add(G16(::bof3::Img(Fx105_OrbAngles_addr) + 2u * sc[4]), rv::As<records::SpriteHead>(Owner())->step_x));
+    rv::Store(rv::As<records::BattleTask>(sc)->step_x, Add(G16(::bof3::Img(Kyrie_OrbAngles_addr) + 2u * sc[4]), rv::As<records::SpriteHead>(Owner())->step_x));
     sc = Sprite_Current;
-    rv::Store(rv::As<records::BattleTask>(sc)->step_z, Add(G16(::bof3::Img(Fx105_OrbAngles_addr) + 2 + 2u * sc[4]), rv::As<records::SpriteHead>(Owner())->step_x));
+    rv::Store(rv::As<records::BattleTask>(sc)->step_z, Add(G16(::bof3::Img(Kyrie_OrbAngles_addr) + 2 + 2u * sc[4]), rv::As<records::SpriteHead>(Owner())->step_x));
     Sprite_Current[0xB] = 0;
     Sprite_Current[9] = 0;
     Sprite_Current[0xA] = 0;
@@ -261,13 +261,13 @@ S24_EXPORT void __cdecl Fx105_OrbStart(void) {
 }
 
 // original 0x4D19E0: every fourth frame (by the orb's index), a mote from the
-// pool (Fx105_MoteAlloc; 0xFF none): its owner the orb, +1 +2 0, +9 the orb's
+// pool (Kyrie_MoteAlloc; 0xFF none): its owner the orb, +1 +2 0, +9 the orb's
 // +9, +0x10 the orb's +0x10; the orb's +0xB counts it. On odd frames +9 up;
 // at 32, +2 on.
-S24_EXPORT void __cdecl Fx105_OrbEmit(void) {
+S24_EXPORT void __cdecl Kyrie_OrbEmit(void) {
     const unsigned char* sc = Sprite_Current;
     if (((sc[4] ^ static_cast<unsigned char>(Frame_Counter)) & 3) == 0) {
-        const unsigned char k = MH_AT(AllocFn, bof3::addr::Fx105_MoteAlloc)();
+        const unsigned char k = MH_AT(AllocFn, bof3::addr::Kyrie_MoteAlloc)();
         if (k != 0xFF) {
             unsigned char* const m = Mote(k);
             records::BattleTask* const tm = rv::As<records::BattleTask>(m);
@@ -288,7 +288,7 @@ S24_EXPORT void __cdecl Fx105_OrbEmit(void) {
 }
 
 // original 0x4D1A80: +0xA up; at 64, +2 on.
-S24_EXPORT void __cdecl Fx105_OrbHold(void) {
+S24_EXPORT void __cdecl Kyrie_OrbHold(void) {
     Bump(Sprite_Current[0xA]);
     unsigned char* const sc = Sprite_Current;
     if (sc[0xA] == 0x40) Bump(sc[2]);
@@ -305,7 +305,7 @@ S24_EXPORT void __cdecl MagicFx_EndWithChildren(void) {
 
 // original 0x4D1AC0: Gte_PushMatrix, then the orb's matrix: angles 0, the
 // point from +0x34 / +0x38 / +0x3E.
-S24_EXPORT void __cdecl Fx105_PushMatrix(void) {
+S24_EXPORT void __cdecl Kyrie_PushMatrix(void) {
     MH_CALL(Gte_PushMatrix)();
     const short angles[3] = {0, 0, 0};
     const unsigned char* const sc = Sprite_Current;
@@ -315,15 +315,15 @@ S24_EXPORT void __cdecl Fx105_PushMatrix(void) {
     PushMatrix(v, angles);
 }
 
-// original 0x4D1B60: the orb. Six colour words from Fx105_OrbColours (by the
+// original 0x4D1B60: the orb. Six colour words from Kyrie_OrbColours (by the
 // index +4 * 3, unbounded), each c - (c >> 6) * +0xA; the first ring at
 // radius 64 by the angles +0xC and +0x10; then +9 bands (radius 64 more each,
 // height -(sin(step) * 3 >> 5), step 0x40 on), each a POLY_G4 on the
 // ordering row of its first corner, draw mode 0x35.
-S24_EXPORT void __cdecl Fx105_DrawOrb(void) {
+S24_EXPORT void __cdecl Kyrie_DrawOrb(void) {
     const unsigned char* const sc = Sprite_Current;
     const records::BattleTask* const tsc = rv::AsConst<records::BattleTask>(sc);
-    const std::uint32_t colours = ::bof3::Img(Fx105_OrbColours_addr) + 3u * sc[4];
+    const std::uint32_t colours = ::bof3::Img(Kyrie_OrbColours_addr) + 3u * sc[4];
     for (unsigned j = 0; j < 6; ++j) {
         const unsigned char c = Mem(colours + j)[0];
         Put16(::bof3::Img(kW4.v) + 2 * j, c - (c >> 6) * sc[0xA]);
@@ -400,21 +400,21 @@ S24_EXPORT void __cdecl Fx105_DrawOrb(void) {
 }
 
 // original 0x4D1F30: a mote (run with Sprite_Current the mote). +1 through
-// Fx105_MotePhases (0x65B8B4, one entry: MoteRun), unchecked.
-S24_EXPORT void __cdecl Fx105_Mote(void) {
+// Kyrie_MotePhases (0x65B8B4, one entry: MoteRun), unchecked.
+S24_EXPORT void __cdecl Kyrie_Mote(void) {
     const unsigned phase = Sprite_Current[1];
-    if (phase >= 1) bof3::Fatal("Fx105_Mote: +1 %u, past Fx105_MotePhases' one", phase);
-    DataPhase(::bof3::Img(Fx105_MotePhases_addr), phase)();
+    if (phase >= 1) bof3::Fatal("Kyrie_Mote: +1 %u, past Kyrie_MotePhases' one", phase);
+    DataPhase(::bof3::Img(Kyrie_MotePhases_addr), phase)();
 }
 
 // original 0x4D1F50: with the sprite bank 0x9039D8 the effects' (0x8E3580),
-// +2 through Fx105_MoteRunPhases (0x65B8B8, two, unchecked), then
+// +2 through Kyrie_MoteRunPhases (0x65B8B8, two, unchecked), then
 // BattleActor_UpdateScreenXY; the bank back to 0x8B3580.
-S24_EXPORT void __cdecl Fx105_MoteRun(void) {
+S24_EXPORT void __cdecl Kyrie_MoteRun(void) {
     const unsigned phase = Sprite_Current[2];
     SetLong(Mem(::bof3::Img(BattleE2_AnimSet_addr)), ::bof3::Img(0x8E3580));
-    if (phase >= 2) bof3::Fatal("Fx105_MoteRun: +2 %u, past Fx105_MoteRunPhases' two", phase);
-    DataPhase(::bof3::Img(Fx105_MoteRunPhases_addr), phase)();
+    if (phase >= 2) bof3::Fatal("Kyrie_MoteRun: +2 %u, past Kyrie_MoteRunPhases' two", phase);
+    DataPhase(::bof3::Img(Kyrie_MoteRunPhases_addr), phase)();
     MH_CALL(BattleActor_UpdateScreenXY)();
     SetLong(Mem(::bof3::Img(BattleE2_AnimSet_addr)), ::bof3::Img(0x8B3580));
 }
@@ -426,7 +426,7 @@ S24_EXPORT void __cdecl Fx105_MoteRun(void) {
 // sprite's fields (texture 0x1D, CLUT 0xA0, semi-transparent, tint 0xC0,
 // ordering slot 3, ...); Sprite_SetAnimation(1 or 2 by Rand); +0xA a Rand in
 // 0..63; +2 on.
-S24_EXPORT void __cdecl Fx105_MoteStart(void) {
+S24_EXPORT void __cdecl Kyrie_MoteStart(void) {
     int t = Sin(Sprite_Current[9] << 6);
     unsigned char* sc = Sprite_Current;
     Put16(::bof3::Img(kR2.v), Shl(Mul(t, 3), 7) >> 11);
@@ -466,7 +466,7 @@ S24_EXPORT void __cdecl Fx105_MoteStart(void) {
 // of (+0xA & 63) << 8 (sign-extended from 29 bits), the height down 8, the
 // script ticked once; when it ends or the height falls below the ground +0x14,
 // the owner's +0xB down and the mote's bytes 0..2 cleared.
-S24_EXPORT void __cdecl Fx105_MoteDrift(void) {
+S24_EXPORT void __cdecl Kyrie_MoteDrift(void) {
     Bump(Sprite_Current[0xA]);
     unsigned char* sc = Sprite_Current;
     unsigned char* const px = sc + 0x34;
@@ -490,7 +490,7 @@ S24_EXPORT void __cdecl Fx105_MoteDrift(void) {
 
 // original 0x4D21C0: the first mote not in use (bit 0 of +0), marked; 0xFF
 // when all 64 are.
-S24_EXPORT unsigned char __cdecl Fx105_MoteAlloc(void) {
+S24_EXPORT unsigned char __cdecl Kyrie_MoteAlloc(void) {
     for (unsigned k = 0; k < cell::kMotes; ++k) {
         unsigned char* const m = Mote(k);
         if (m[0] & 1) continue;
@@ -504,13 +504,13 @@ S24_EXPORT unsigned char __cdecl Fx105_MoteAlloc(void) {
 // point (+0x2E, +0x30) is outside (-0x40..0x180, -0x40..0x130): the frame at
 // [+0x54] + u16 +0x5A - a count, then that many 5-byte parts (size index,
 // x, y, u, v) - each a draw mode (texture page by +0x28 and +0x5C) and a
-// SPRT on ordering slot +0x29, its size from Fx105_MoteSizes, CLUT by +0x27
+// SPRT on ordering slot +0x29, its size from Kyrie_MoteSizes, CLUT by +0x27
 // (+0x28 picks the row), tint +0x5D..+0x5F + 0x80, flipped by bit 7 when
 // +0x2A, semi-transparent by +0 bit 5. DIV-0041: the x bounds move out by the
 // cull columns (the PSP's [-96, 416] for 32), so the margin past the wide
 // view is the original's 64; the y bounds as they were. Unarmed or narrow,
 // the original's.
-S24_EXPORT void __cdecl Fx105_MoteDraw(void) {
+S24_EXPORT void __cdecl Kyrie_MoteDraw(void) {
     const unsigned char* sc = Sprite_Current;
     if (sc[0] & 0x40) return;
     const short sx = S16(sc + 0x2E);
@@ -534,8 +534,8 @@ S24_EXPORT void __cdecl Fx105_MoteDraw(void) {
         MH_CALL(Gfx_CommitPrim)(Sprite_Current[0x29], 0xC);
         unsigned char* const p = Gfx_PacketNext;
         MH_CALL(Gpu_SetSprt)(p);
-        rv::Store<unsigned>(rv::As<records::GpuSprt>(p)->w, Mem(::bof3::Img(Fx105_MoteSizes_addr))[(part[0] & 0xF) * 2]);
-        rv::Store<unsigned>(rv::As<records::GpuSprt>(p)->h, Mem(::bof3::Img(Fx105_MoteSizes_addr) + 1)[(part[0] & 0xF) * 2]);
+        rv::Store<unsigned>(rv::As<records::GpuSprt>(p)->w, Mem(::bof3::Img(Kyrie_MoteSizes_addr))[(part[0] & 0xF) * 2]);
+        rv::Store<unsigned>(rv::As<records::GpuSprt>(p)->h, Mem(::bof3::Img(Kyrie_MoteSizes_addr) + 1)[(part[0] & 0xF) * 2]);
         p[0x14] = part[3];
         const unsigned char v = part[4];
         const unsigned char row = Sprite_Current[0x26];
@@ -556,21 +556,21 @@ S24_EXPORT void __cdecl Fx105_MoteDraw(void) {
     }
 }
 
-void Fx105_Inject() {
-    BOF3_INJECT(Fx105_Task);
-    BOF3_INJECT(Fx105_Start);
-    BOF3_INJECT(Fx105_Child);
-    BOF3_INJECT(Fx105_Orb);
-    BOF3_INJECT(Fx105_OrbStart);
-    BOF3_INJECT(Fx105_OrbEmit);
-    BOF3_INJECT(Fx105_OrbHold);
+void Kyrie_Inject() {
+    BOF3_INJECT(Kyrie_Task);
+    BOF3_INJECT(Kyrie_Start);
+    BOF3_INJECT(Kyrie_Child);
+    BOF3_INJECT(Kyrie_Orb);
+    BOF3_INJECT(Kyrie_OrbStart);
+    BOF3_INJECT(Kyrie_OrbEmit);
+    BOF3_INJECT(Kyrie_OrbHold);
     BOF3_INJECT(MagicFx_EndWithChildren);
-    BOF3_INJECT(Fx105_PushMatrix);
-    BOF3_INJECT(Fx105_DrawOrb);
-    BOF3_INJECT(Fx105_Mote);
-    BOF3_INJECT(Fx105_MoteRun);
-    BOF3_INJECT(Fx105_MoteStart);
-    BOF3_INJECT(Fx105_MoteDrift);
-    BOF3_INJECT(Fx105_MoteAlloc);
-    BOF3_INJECT(Fx105_MoteDraw);
+    BOF3_INJECT(Kyrie_PushMatrix);
+    BOF3_INJECT(Kyrie_DrawOrb);
+    BOF3_INJECT(Kyrie_Mote);
+    BOF3_INJECT(Kyrie_MoteRun);
+    BOF3_INJECT(Kyrie_MoteStart);
+    BOF3_INJECT(Kyrie_MoteDrift);
+    BOF3_INJECT(Kyrie_MoteAlloc);
+    BOF3_INJECT(Kyrie_MoteDraw);
 }

@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s20.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_087.h"
+#include "game/magic/silence.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -151,7 +151,7 @@ void FreeMote() {
 
 namespace {
 
-// A corner of Magic087_DrawTriangle: (sin, cos)(angle) * radius >> 12, 0.
+// A corner of Silence_DrawTriangle: (sin, cos)(angle) * radius >> 12, 0.
 void Corner(unsigned k, int angle) {
     int v = MH_CALL(Math_Sin)(angle);
     SetWord(Vtx(k), static_cast<unsigned>(MulSar(v, Long(Scr(0)), 12)));
@@ -177,13 +177,13 @@ void TriangleShade(unsigned char* p) {
 }  // namespace
 
 // original 0x4C3490: the kind-2 task. Its phase +1 through a two-entry table
-// on its stack (Magic087_Start, BattleFx_Finish); then every pool-A mote with
-// +0 bit 0 is run (Magic087_MoteRun) with Sprite_Current the mote and
+// on its stack (Silence_Start, BattleFx_Finish); then every pool-A mote with
+// +0 bit 0 is run (Silence_MoteRun) with Sprite_Current the mote and
 // 0x93B940 its +0x80, both put back after (the values read after the phase).
-S20_EXPORT void __cdecl Magic087_Task(void) {
-    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Magic087_Start, bof3::addr::BattleFx_Finish};
+S20_EXPORT void __cdecl Silence_Task(void) {
+    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Silence_Start, bof3::addr::BattleFx_Finish};
     const unsigned phase = Sprite_Current[1];
-    if (phase >= 2) bof3::Fatal("Magic087_Task: phase %u, past the two-entry table", phase);
+    if (phase >= 2) bof3::Fatal("Silence_Task: phase %u, past the two-entry table", phase);
     magic_harness::Phase(kPhases[phase])();
     unsigned char* const sc = Sprite_Current;
     const std::int32_t owner = Long(Mem(::bof3::Img(BattleE2_Owner_addr)));
@@ -194,7 +194,7 @@ S20_EXPORT void __cdecl Magic087_Task(void) {
         const std::int32_t its = static_cast<std::int32_t>(tm->owner);
         Sprite_Current = m;
         SetLong(Mem(::bof3::Img(BattleE2_Owner_addr)), its);
-        MH_CALL(Magic087_MoteRun)();
+        MH_CALL(Silence_MoteRun)();
         SetLong(Mem(::bof3::Img(BattleE2_Owner_addr)), owner);
         Sprite_Current = sc;
     }
@@ -209,7 +209,7 @@ S20_EXPORT void __cdecl Magic087_Task(void) {
 // 0x7400 below with bit 15, cell 0 = Gfx_ClutStripSource's; dirty; on.
 // BattleTask_Create's index is not tested (0xFF writes past the slots);
 // Sprite_Current is read again after each create.
-S20_EXPORT void __cdecl Magic087_Start(void) {
+S20_EXPORT void __cdecl Silence_Start(void) {
     Sprite_Current[0xB] = 0;
     for (unsigned i = 0; i < kPoolACount; ++i) {
         unsigned char* const m = PoolA(i);
@@ -262,21 +262,21 @@ S20_EXPORT void __cdecl Magic087_Start(void) {
 }
 
 // original 0x4C3700: the child (kind 1, parameter 0x27): a jmp through
-// 0x65B4E8 by +1 (one entry, Magic087_ChildPhase; the index unchecked).
-S20_EXPORT void __cdecl Magic087_Child(void) { Entry(::bof3::Img(kM087ChildTypes.v), Sprite_Current[1])(); }
+// 0x65B4E8 by +1 (one entry, Silence_ChildPhase; the index unchecked).
+S20_EXPORT void __cdecl Silence_Child(void) { Entry(::bof3::Img(kM087ChildTypes.v), Sprite_Current[1])(); }
 
 // original 0x4C3720: a jmp through 0x65B4EC by +2 (five phases, unchecked).
-S20_EXPORT void __cdecl Magic087_ChildPhase(void) { Entry(::bof3::Img(kM087ChildPhases.v), Sprite_Current[2])(); }
+S20_EXPORT void __cdecl Silence_ChildPhase(void) { Entry(::bof3::Img(kM087ChildPhases.v), Sprite_Current[2])(); }
 
 // original 0x4C3740: phase 0. +0xB 0; eight pool-A motes, each owned by the
 // child (Sprite_Current read after each alloc) and counted in its +0xB: four
 // of type 0 (+4 and +0xB = n, +9 = 2 n + 1) and four of type 1 (+4 = n, +9 =
 // 2 n + 1). The alloc's 0xFF (the pool full) is not tested: the writes land
 // past the pool. Then +2 on, and sound 0x100 when +4 is 0.
-S20_EXPORT void __cdecl Magic087_ChildSpawn(void) {
+S20_EXPORT void __cdecl Silence_ChildSpawn(void) {
     Sprite_Current[0xB] = 0;
     for (unsigned n = 0; n < 4; ++n) {
-        const unsigned index = MH_CALL(Magic087_PoolAlloc)() & 0xFFu;
+        const unsigned index = MH_CALL(Silence_PoolAlloc)() & 0xFFu;
         unsigned char* const sc = Sprite_Current;
         unsigned char* const m = PoolA(index);
         records::BattleTask* const tm = rv::As<records::BattleTask>(m);
@@ -288,7 +288,7 @@ S20_EXPORT void __cdecl Magic087_ChildSpawn(void) {
         Bump(sc[0xB], 1);
     }
     for (unsigned n = 0; n < 4; ++n) {
-        const unsigned index = MH_CALL(Magic087_PoolAlloc)() & 0xFFu;
+        const unsigned index = MH_CALL(Silence_PoolAlloc)() & 0xFFu;
         unsigned char* const sc = Sprite_Current;
         unsigned char* const m = PoolA(index);
         records::BattleTask* const tm = rv::As<records::BattleTask>(m);
@@ -303,7 +303,7 @@ S20_EXPORT void __cdecl Magic087_ChildSpawn(void) {
 }
 
 // original 0x4C3840: phase 1. When +0xB is 2: +4 0, +9 8, +0xA 0x10, on.
-S20_EXPORT void __cdecl Magic087_ChildWait(void) {
+S20_EXPORT void __cdecl Silence_ChildWait(void) {
     if (Sprite_Current[0xB] != 2) return;
     Sprite_Current[4] = 0;
     Sprite_Current[9] = 8;
@@ -315,16 +315,16 @@ S20_EXPORT void __cdecl Magic087_ChildWait(void) {
 // pool-A motes of types 2 and 3 (the alloc untested), +9 back to 8 and +0xA
 // down - at 0, +0xB = 0x82, +9 0 and on. Then +4 up, the actor's screen point
 // and the column drawn twice (offsets 0 and 15).
-S20_EXPORT void __cdecl Magic087_ChildRing(void) {
+S20_EXPORT void __cdecl Silence_ChildRing(void) {
     if (Sprite_Current[4] == 0) MH_CALL(Sound_PlayById)(0x101);
     Bump(Sprite_Current[9], -1);
     if (Sprite_Current[9] == 0) {
-        unsigned index = MH_CALL(Magic087_PoolAlloc)() & 0xFFu;
+        unsigned index = MH_CALL(Silence_PoolAlloc)() & 0xFFu;
         unsigned char* sc = Sprite_Current;
         unsigned char* m = PoolA(index);
         rv::Store<std::int32_t>(rv::As<records::BattleTask>(m)->owner, PtrValue(sc));
         m[1] = 2;
-        index = MH_CALL(Magic087_PoolAlloc)() & 0xFFu;
+        index = MH_CALL(Silence_PoolAlloc)() & 0xFFu;
         sc = Sprite_Current;
         m = PoolA(index);
         rv::Store<std::int32_t>(rv::As<records::BattleTask>(m)->owner, PtrValue(sc));
@@ -339,13 +339,13 @@ S20_EXPORT void __cdecl Magic087_ChildRing(void) {
     }
     Bump(Sprite_Current[4], 1);
     MH_CALL(BattleActor_UpdateScreenXY)();
-    MH_CALL(Magic087_DrawColumn)(0);
-    MH_CALL(Magic087_DrawColumn)(0xF);
+    MH_CALL(Silence_DrawColumn)(0);
+    MH_CALL(Silence_DrawColumn)(0xF);
 }
 
 // original 0x4C3960: phase 3. +9 up; at 0x10 on (and nothing drawn); else +4
 // up, the screen point and the column twice.
-S20_EXPORT void __cdecl Magic087_ChildGrow(void) {
+S20_EXPORT void __cdecl Silence_ChildGrow(void) {
     Bump(Sprite_Current[9], 1);
     if (Sprite_Current[9] == 0x10) {
         Bump(Sprite_Current[2], 1);
@@ -353,13 +353,13 @@ S20_EXPORT void __cdecl Magic087_ChildGrow(void) {
     }
     Bump(Sprite_Current[4], 1);
     MH_CALL(BattleActor_UpdateScreenXY)();
-    MH_CALL(Magic087_DrawColumn)(0);
-    MH_CALL(Magic087_DrawColumn)(0xF);
+    MH_CALL(Silence_DrawColumn)(0);
+    MH_CALL(Silence_DrawColumn)(0xF);
 }
 
 // original 0x4C39A0: phase 4. When +0xB is 0x80 (every mote gone): the
 // owner's count +0xB down and the child freed (a tail jmp).
-S20_EXPORT void __cdecl Magic087_ChildEnd(void) {
+S20_EXPORT void __cdecl Silence_ChildEnd(void) {
     if (Sprite_Current[0xB] != 0x80) return;
     Bump(Owner()[0xB], -1);
     MH_CALL(BattleTask_FreeCurrent)();
@@ -372,7 +372,7 @@ S20_EXPORT void __cdecl Magic087_ChildEnd(void) {
 // carries from each quad's top to the next's bottom: 1, then (i + 1) * 16, or
 // 0x151 - 48 i from the sixth row. Texture page (0x3C0, 0x100), clut (0,
 // 0x1FA), rows ((+4 + 4 i) * 2) & 31.
-S20_EXPORT void __cdecl Magic087_DrawColumn(int offset) {
+S20_EXPORT void __cdecl Silence_DrawColumn(int offset) {
     MH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 1, 0x35, 0);
     LinkAtCurrent(0xC);
     const unsigned char* sc = Sprite_Current;
@@ -430,28 +430,28 @@ S20_EXPORT void __cdecl Magic087_DrawColumn(int offset) {
 }
 
 // original 0x4C3CC0: a pool-A mote: a jmp through 0x65B500 by +1 (four
-// entries - types 0 and 1 Magic087_OrbitRun, 2 and 3 Magic087_RiseRun -
+// entries - types 0 and 1 Silence_OrbitRun, 2 and 3 Silence_RiseRun -
 // unchecked).
-S20_EXPORT void __cdecl Magic087_MoteRun(void) { Entry(::bof3::Img(kM087MoteTypes.v), Sprite_Current[1])(); }
+S20_EXPORT void __cdecl Silence_MoteRun(void) { Entry(::bof3::Img(kM087MoteTypes.v), Sprite_Current[1])(); }
 
 // original 0x4C3CE0: an orbiting mote. Its phase +2 through 0x65B510 (four,
 // unchecked); then while it lives, in phases 1 and 2, its triangle under its
 // own matrix.
-S20_EXPORT void __cdecl Magic087_OrbitRun(void) {
+S20_EXPORT void __cdecl Silence_OrbitRun(void) {
     Entry(::bof3::Img(kM087OrbitPhases.v), Sprite_Current[2])();
     const unsigned char* const sc = Sprite_Current;
     if (sc[0] == 0) return;
     const unsigned char phase = sc[2];
     if (phase == 0 || phase == 3) return;
-    MH_CALL(Magic087_PushMatrix)();
-    MH_CALL(Magic087_DrawTriangle)();
+    MH_CALL(Silence_PushMatrix)();
+    MH_CALL(Silence_DrawTriangle)();
     MH_CALL(Gte_PopMatrix)();
 }
 
 // original 0x4C3D20: orbit phase 0. +9 down (the delay); at 0: radius +0xC
 // 0x100, its step +0x18 4; type 1 starts at angle 0 (+0xB 0, +9 0), type 0
 // at +0xB 8, +9 0x1F; +0xA 0; on.
-S20_EXPORT void __cdecl Magic087_OrbitStart(void) {
+S20_EXPORT void __cdecl Silence_OrbitStart(void) {
     Bump(Sprite_Current[9], -1);
     if (Sprite_Current[9] != 0) return;
     rv::Current<records::BattleTask>()->step_x = 0x100;
@@ -472,7 +472,7 @@ S20_EXPORT void __cdecl Magic087_OrbitStart(void) {
 // plus sin / cos(angle) * radius >> 3 (each scratch read again after its
 // call), y the owner's; +0xA up to 0x21. At radius 0: a mote of +4 0 goes on,
 // any other is freed (the owner's count down, +0..+4 0).
-S20_EXPORT void __cdecl Magic087_OrbitSpin(void) {
+S20_EXPORT void __cdecl Silence_OrbitSpin(void) {
     Bump(Sprite_Current[0xB], 1);
     Bump(Sprite_Current[9], 1);
     unsigned char* sc = Sprite_Current;
@@ -497,13 +497,13 @@ S20_EXPORT void __cdecl Magic087_OrbitSpin(void) {
 }
 
 // original 0x4C3EA0: orbit phase 2: on once the owner's +0xB is 0x82.
-S20_EXPORT void __cdecl Magic087_OrbitWait(void) {
+S20_EXPORT void __cdecl Silence_OrbitWait(void) {
     if (Owner()[0xB] == 0x82) Bump(Sprite_Current[2], 1);
 }
 
 // original 0x4C3EC0: orbit phase 3: +0xA down; at 0 the owner's count down
 // and the mote freed.
-S20_EXPORT void __cdecl Magic087_OrbitFade(void) {
+S20_EXPORT void __cdecl Silence_OrbitFade(void) {
     Bump(Sprite_Current[0xA], -1);
     if (Sprite_Current[0xA] != 0) return;
     Bump(Owner()[0xB], -1);
@@ -512,18 +512,18 @@ S20_EXPORT void __cdecl Magic087_OrbitFade(void) {
 
 // original 0x4C3F20: a rising mote. Its phase +2 through 0x65B520 (two,
 // unchecked); then while it lives, past phase 0, its triangle.
-S20_EXPORT void __cdecl Magic087_RiseRun(void) {
+S20_EXPORT void __cdecl Silence_RiseRun(void) {
     Entry(::bof3::Img(kM087RisePhases.v), Sprite_Current[2])();
     const unsigned char* const sc = Sprite_Current;
     if (sc[0] == 0 || sc[2] == 0) return;
-    MH_CALL(Magic087_PushMatrix)();
-    MH_CALL(Magic087_DrawTriangle)();
+    MH_CALL(Silence_PushMatrix)();
+    MH_CALL(Silence_DrawTriangle)();
     MH_CALL(Gte_PopMatrix)();
 }
 
 // original 0x4C3F60: rise phase 0: the owner's position; type 2 at angle 0
 // (+0xB 0), type 3 at +0xB 8; +9 0, +0xA 0x20; on.
-S20_EXPORT void __cdecl Magic087_RiseStart(void) {
+S20_EXPORT void __cdecl Silence_RiseStart(void) {
     CopyPosition(Sprite_Current, Owner());
     if (Sprite_Current[1] == 2) {
         Sprite_Current[0xB] = 0;
@@ -538,7 +538,7 @@ S20_EXPORT void __cdecl Magic087_RiseStart(void) {
 
 // original 0x4C3FE0: rise phase 1: 8 up (+0x3C less 0x80000), +9 up, +0xA
 // down; at 0 on and freed (the phase written, then cleared with +0..+4).
-S20_EXPORT void __cdecl Magic087_RiseStep(void) {
+S20_EXPORT void __cdecl Silence_RiseStep(void) {
     rv::Store(rv::Current<records::BattleTask>()->height, static_cast<std::int32_t>(static_cast<std::uint32_t>(rv::Current<records::BattleTask>()->height) + 0xFFF80000u));
     Bump(Sprite_Current[9], 1);
     Bump(Sprite_Current[0xA], -1);
@@ -553,7 +553,7 @@ S20_EXPORT void __cdecl Magic087_RiseStep(void) {
 // (0x4B7D40) with the turn and the lift; the MATRIX one block, RotTrans
 // writing straight into its translation. The original pushes a flag pointer
 // to RotTrans that its prototype does not declare.
-S20_EXPORT void __cdecl Magic087_PushMatrix(void) {
+S20_EXPORT void __cdecl Silence_PushMatrix(void) {
     MH_CALL(Gte_PushMatrix)();
     const unsigned char* const sc = Sprite_Current;
     const records::BattleTask* const tsc = rv::AsConst<records::BattleTask>(sc);
@@ -579,7 +579,7 @@ S20_EXPORT void __cdecl Magic087_PushMatrix(void) {
 // lines (angles 0x200 / 0x600 / 0xA00, then 0xA00 / 0xE00 / 0x200) of radius
 // 0x80 (types 0 and 1) or +9 * 4 + 0x80, perspective-projected, the shade
 // 0x65B528[+4] * +0xA.
-S20_EXPORT void __cdecl Magic087_DrawTriangle(void) {
+S20_EXPORT void __cdecl Silence_DrawTriangle(void) {
     MH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 1, 0x35, 0);
     LinkAtCurrent(0xC);
     unsigned char* p = Gfx_PacketNext;
@@ -614,7 +614,7 @@ S20_EXPORT void __cdecl Magic087_DrawTriangle(void) {
 // original 0x4C4430: the first of pool A's 80 motes without +0 bit 0, marked
 // and its index answered; 0xFF when all are in use. Only al is defined in the
 // original's answer.
-S20_EXPORT unsigned char __cdecl Magic087_PoolAlloc(void) {
+S20_EXPORT unsigned char __cdecl Silence_PoolAlloc(void) {
     for (unsigned i = 0; i < kPoolACount; ++i) {
         unsigned char* const m = PoolA(i);
         if ((m[0] & 1) == 0) {
@@ -625,27 +625,27 @@ S20_EXPORT unsigned char __cdecl Magic087_PoolAlloc(void) {
     return 0xFF;
 }
 
-void Magic087_Inject() {
-    BOF3_INJECT(Magic087_Task);
-    BOF3_INJECT(Magic087_Start);
-    BOF3_INJECT(Magic087_Child);
-    BOF3_INJECT(Magic087_ChildPhase);
-    BOF3_INJECT(Magic087_ChildSpawn);
-    BOF3_INJECT(Magic087_ChildWait);
-    BOF3_INJECT(Magic087_ChildRing);
-    BOF3_INJECT(Magic087_ChildGrow);
-    BOF3_INJECT(Magic087_ChildEnd);
-    BOF3_INJECT(Magic087_DrawColumn);
-    BOF3_INJECT(Magic087_MoteRun);
-    BOF3_INJECT(Magic087_OrbitRun);
-    BOF3_INJECT(Magic087_OrbitStart);
-    BOF3_INJECT(Magic087_OrbitSpin);
-    BOF3_INJECT(Magic087_OrbitWait);
-    BOF3_INJECT(Magic087_OrbitFade);
-    BOF3_INJECT(Magic087_RiseRun);
-    BOF3_INJECT(Magic087_RiseStart);
-    BOF3_INJECT(Magic087_RiseStep);
-    BOF3_INJECT(Magic087_PushMatrix);
-    BOF3_INJECT(Magic087_DrawTriangle);
-    BOF3_INJECT(Magic087_PoolAlloc);
+void Silence_Inject() {
+    BOF3_INJECT(Silence_Task);
+    BOF3_INJECT(Silence_Start);
+    BOF3_INJECT(Silence_Child);
+    BOF3_INJECT(Silence_ChildPhase);
+    BOF3_INJECT(Silence_ChildSpawn);
+    BOF3_INJECT(Silence_ChildWait);
+    BOF3_INJECT(Silence_ChildRing);
+    BOF3_INJECT(Silence_ChildGrow);
+    BOF3_INJECT(Silence_ChildEnd);
+    BOF3_INJECT(Silence_DrawColumn);
+    BOF3_INJECT(Silence_MoteRun);
+    BOF3_INJECT(Silence_OrbitRun);
+    BOF3_INJECT(Silence_OrbitStart);
+    BOF3_INJECT(Silence_OrbitSpin);
+    BOF3_INJECT(Silence_OrbitWait);
+    BOF3_INJECT(Silence_OrbitFade);
+    BOF3_INJECT(Silence_RiseRun);
+    BOF3_INJECT(Silence_RiseStart);
+    BOF3_INJECT(Silence_RiseStep);
+    BOF3_INJECT(Silence_PushMatrix);
+    BOF3_INJECT(Silence_DrawTriangle);
+    BOF3_INJECT(Silence_PoolAlloc);
 }

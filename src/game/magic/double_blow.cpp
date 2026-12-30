@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s05.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_018_row_54.h"
+#include "game/magic/double_blow.h"
 
 #include <cstdint>
 
@@ -106,19 +106,19 @@ void SetImage008(unsigned char* t, unsigned char type) {
 #define S05_EXPORT extern "C" __attribute__((disable_tail_calls))
 
 // original 0x4A1F00 (row 54): a four-entry stack table by +1:
-// Magic018Row54_Start, Magic018_WaitOneImage, MagicFx_DoneAndFree,
+// DoubleBlow_Start, Magic018_WaitOneImage, MagicFx_DoneAndFree,
 // MagicFx_FlagTargetEnd (never reached).
-S05_EXPORT void __cdecl Magic018Row54_Task(void) {
-    static constexpr std::uint32_t kPhases[4] = {bof3::addr::Magic018Row54_Start, bof3::addr::Magic018_WaitOneImage,
+S05_EXPORT void __cdecl DoubleBlow_Task(void) {
+    static constexpr std::uint32_t kPhases[4] = {bof3::addr::DoubleBlow_Start, bof3::addr::Magic018_WaitOneImage,
                                                  kDoneAndFree.v, kFlagTargetEnd.v};
     const unsigned phase = Sc()[1];
-    if (phase >= 4) PastTable("Magic018Row54_Task", phase, 4);
+    if (phase >= 4) PastTable("DoubleBlow_Task", phase, 4);
     magic_harness::Phase(kPhases[phase])();
 }
 
 // original 0x4A1F40: the shared start with animation (0xC, 2); one image of
 // type 4; the owner's +0 bit 0x40.
-S05_EXPORT void __cdecl Magic018Row54_Start(void) {
+S05_EXPORT void __cdecl DoubleBlow_Start(void) {
     TakeOwnerAndAnimate(2);
     SetImage008(SpawnImage(kImage008), 4);
     Owner()[0] |= 0x40;
@@ -155,9 +155,9 @@ S05_EXPORT void __cdecl Magic018_WaitOneImage(void) {
     Inc(Sc()[1]);
 }
 
-void Magic018Row54_Inject() {
-    BOF3_INJECT(Magic018Row54_Task);
-    BOF3_INJECT(Magic018Row54_Start);
+void DoubleBlow_Inject() {
+    BOF3_INJECT(DoubleBlow_Task);
+    BOF3_INJECT(DoubleBlow_Start);
     BOF3_INJECT(Magic018Row68_Task);
     BOF3_INJECT(Magic018Row68_Start);
     BOF3_INJECT(Magic018_WaitOneImage);

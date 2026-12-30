@@ -1603,7 +1603,7 @@ eports1.md` 5), both recommended by
    `Scena18_EnterArea` (this one at the very same address) - and those twins
    were re-pointed in `symbols.toml`, which merged their units (661 units
    now, the whole Leech spell one unit of 23). The other four
-   (`BattleIntro_Finish`, `Magic018Row53_Wait`, `Scena16_EnterArea`,
+   (`BattleIntro_Finish`, `SpiritBlast_Wait`, `Scena16_EnterArea`,
    `Scena17_Intro04`) are a function that on PlayStation lived in one overlay
    and was reached from others, which the PC build holds one copy of among
    the host unit's functions: the join is right, and those 16 rows stand as

@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s34.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_159_child.h"
+#include "game/magic/gloom.h"
 
 #include <bit>
 #include <cstdint>
@@ -111,17 +111,17 @@ void DrawMode(unsigned tpage) { MH_CALL(Gpu_SetDrawMode)(Gfx_PacketNext, 0, 1, t
 #define S34_EXPORT extern "C" __attribute__((disable_tail_calls))
 
 // original 0x4EDDD0: the kind-2 task. A two-entry stack table by +1
-// (Magic159_Start, BattleFx_Finish).
-S34_EXPORT void __cdecl Magic159_Task(void) {
-    static constexpr std::uint32_t kPhases[2] = {addr::Magic159_Start, addr::BattleFx_Finish};
-    Dispatch(kPhases, 2, Sc()[1], "Magic159_Task");
+// (Gloom_Start, BattleFx_Finish).
+S34_EXPORT void __cdecl Gloom_Task(void) {
+    static constexpr std::uint32_t kPhases[2] = {addr::Gloom_Start, addr::BattleFx_Finish};
+    Dispatch(kPhases, 2, Sc()[1], "Gloom_Task");
 }
 
 // original 0x4EDE00: the task at the source sprite's point, +0xB 0, +1 on;
 // one child (kind 1, 0x58) owned by this task, +1 0, +9 8, counted in +0xB;
 // row 26 of the CLUT strip back with its STP bits; the target flagged 0x10;
 // sound 0x100.
-S34_EXPORT void __cdecl Magic159_Start(void) {
+S34_EXPORT void __cdecl Gloom_Start(void) {
     {
         const unsigned char* const src = Pointer(::bof3::Img(BattleOdds_ActorObject_addr));
         unsigned char* const s = Sc();
@@ -148,30 +148,30 @@ S34_EXPORT void __cdecl Magic159_Start(void) {
 }
 
 // original 0x4EDEC0: the child's kind-1 task, a jmp through
-// Magic159Child_TaskTable (one entry) by +1, unchecked.
-S34_EXPORT void __cdecl Magic159Child_Task(void) {
-    static constexpr std::uint32_t kKinds[1] = {addr::Magic159Child_Run};
-    Dispatch(kKinds, 1, Sc()[1], "Magic159Child_Task");
+// GloomChild_TaskTable (one entry) by +1, unchecked.
+S34_EXPORT void __cdecl GloomChild_Task(void) {
+    static constexpr std::uint32_t kKinds[1] = {addr::GloomChild_Run};
+    Dispatch(kKinds, 1, Sc()[1], "GloomChild_Task");
 }
 
-// original 0x4EDEE0: a call through Magic159Child_Steps (four) by +2; while
+// original 0x4EDEE0: a call through GloomChild_Steps (four) by +2; while
 // +0 and +2 are set the screen point (BattleActor_UpdateScreenXY), x + 8,
 // y - 0x10, and the quad (a tail jmp).
-S34_EXPORT void __cdecl Magic159Child_Run(void) {
-    static constexpr std::uint32_t kSteps[4] = {addr::Magic159Child_Wait, addr::Magic159Child_Grow,
-                                                addr::Magic159Child_Hold, addr::Magic159Child_Fade};
-    Dispatch(kSteps, 4, Sc()[2], "Magic159Child_Run");
+S34_EXPORT void __cdecl GloomChild_Run(void) {
+    static constexpr std::uint32_t kSteps[4] = {addr::GloomChild_Wait, addr::GloomChild_Grow,
+                                                addr::GloomChild_Hold, addr::GloomChild_Fade};
+    Dispatch(kSteps, 4, Sc()[2], "GloomChild_Run");
     const unsigned char* const s = Sc();
     if (s[0] == 0 || s[2] == 0) return;
     MH_CALL(BattleActor_UpdateScreenXY)();
     AddWord(Sc() + 0x2E, 8);
     AddWord(Sc() + 0x30, 0xFFF0);
-    Call0(addr::Magic159Child_Draw);
+    Call0(addr::GloomChild_Draw);
 }
 
 // original 0x4EDF30: +9 down; at 0 the child at the owner's point, +9 0x10,
 // +0xA 0, +2 on.
-S34_EXPORT void __cdecl Magic159Child_Wait(void) {
+S34_EXPORT void __cdecl GloomChild_Wait(void) {
     unsigned char* const s = Sc();
     records::BattleTask* const ts = rv::As<records::BattleTask>(s);
     Dec(s[9]);
@@ -185,7 +185,7 @@ S34_EXPORT void __cdecl Magic159Child_Wait(void) {
 }
 
 // original 0x4EDFA0: +9 up; +0xA up by 2, at 0x10 +2 on.
-S34_EXPORT void __cdecl Magic159Child_Grow(void) {
+S34_EXPORT void __cdecl GloomChild_Grow(void) {
     unsigned char* const s = Sc();
     Inc(s[9]);
     s[0xA] = static_cast<unsigned char>(s[0xA] + 2);
@@ -193,7 +193,7 @@ S34_EXPORT void __cdecl Magic159Child_Grow(void) {
 }
 
 // original 0x4EDFD0: +9 up; past 0x20 +2 on.
-S34_EXPORT void __cdecl Magic159Child_Hold(void) {
+S34_EXPORT void __cdecl GloomChild_Hold(void) {
     unsigned char* const s = Sc();
     Inc(s[9]);
     if (s[9] > 0x20) Inc(s[2]);
@@ -201,7 +201,7 @@ S34_EXPORT void __cdecl Magic159Child_Hold(void) {
 
 // original 0x4EDFF0: +9 up; +0xA down by 2, at 0 the owner's count +0xB down
 // and the task freed (a tail jmp).
-S34_EXPORT void __cdecl Magic159Child_Fade(void) {
+S34_EXPORT void __cdecl GloomChild_Fade(void) {
     unsigned char* const s = Sc();
     Inc(s[9]);
     s[0xA] = static_cast<unsigned char>(s[0xA] - 2);
@@ -216,7 +216,7 @@ S34_EXPORT void __cdecl Magic159Child_Fade(void) {
 // 0x600, page (0x340, 0x100), CLUT row 0x1FA, the texture's (8, 8)..(0x57,
 // 0x48), shaded +0xA x 8 on the first two corners and +0xA on the last two;
 // linked at the child, layer 2.
-S34_EXPORT void __cdecl Magic159Child_Draw(void) {
+S34_EXPORT void __cdecl GloomChild_Draw(void) {
     DrawMode(0x35);
     LinkAtSprite(0xC);
     unsigned char* p;
@@ -252,14 +252,14 @@ S34_EXPORT void __cdecl Magic159Child_Draw(void) {
     LinkAtSprite(0x54);
 }
 
-void Magic159Child_Inject() {
-    BOF3_INJECT(Magic159_Task);
-    BOF3_INJECT(Magic159_Start);
-    BOF3_INJECT(Magic159Child_Task);
-    BOF3_INJECT(Magic159Child_Run);
-    BOF3_INJECT(Magic159Child_Wait);
-    BOF3_INJECT(Magic159Child_Grow);
-    BOF3_INJECT(Magic159Child_Hold);
-    BOF3_INJECT(Magic159Child_Fade);
-    BOF3_INJECT(Magic159Child_Draw);
+void GloomChild_Inject() {
+    BOF3_INJECT(Gloom_Task);
+    BOF3_INJECT(Gloom_Start);
+    BOF3_INJECT(GloomChild_Task);
+    BOF3_INJECT(GloomChild_Run);
+    BOF3_INJECT(GloomChild_Wait);
+    BOF3_INJECT(GloomChild_Grow);
+    BOF3_INJECT(GloomChild_Hold);
+    BOF3_INJECT(GloomChild_Fade);
+    BOF3_INJECT(GloomChild_Draw);
 }

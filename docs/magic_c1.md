@@ -173,7 +173,7 @@ flags 0x10**; MAGIC063's phase waits for its puffs, then the actor's flag
 So on the PC both draw smoke puffs - over the caster (145) or over each
 living actor of the target's side (146) - and set **flag 0x10** on the
 target (145) or on each of those actors (146), a flag the other spells of
-this round set too (Blizzard's 0x200, Magic073's 0x40, ...). What 0x10 means
+this round set too (Blizzard's 0x200, Vitalize's 0x40, ...). What 0x10 means
 to the engine is not read here; TCRF's "no damage" is not measured.
 
 ## 6. Row 148, MAGIC213

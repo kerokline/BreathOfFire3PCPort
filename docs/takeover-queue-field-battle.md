@@ -192,7 +192,7 @@ functions**, by group:
 
 The same run made 77 fuzz-only functions live for the first time (the
 Accession effect, Dragon Breath, RestoreForm, WhiteFlag, Magic008,
-Magic019), which is a live check on round nine's spell groups nobody had.
+Aura), which is a live check on round nine's spell groups nobody had.
 The list with callers is `analysis/calltrace/reach_dragon/reach_dragon_new.txt`.
 
 **What the battle side still needs recorded**: the other commands the

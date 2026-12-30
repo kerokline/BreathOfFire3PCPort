@@ -87,54 +87,54 @@ constexpr mh::CallSite kCalls4D2AB0[] = {{0x15, 0x5A77C0},  {0x2B, 0x572FA0},  {
 
 #define MH_N(a) static_cast<int>(sizeof a / sizeof a[0])
 const mh::Clone kClones[] = {
-    {"Fx104_Task", 0x4D04B0, 0x36, nullptr, 0, kImms4D04B0, MH_N(kImms4D04B0), nullptr, 0, reinterpret_cast<const void*>(&::Fx104_Task)},
-    {"Fx104_Start", 0x4D04F0, 0x106, kCalls4D04F0, MH_N(kCalls4D04F0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_Start)},
-    {"Fx104_WaitFirstRing", 0x4D0600, 0x18, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_WaitFirstRing)},
-    {"Fx104_SecondRing", 0x4D0620, 0xE0, kCalls4D0620, MH_N(kCalls4D0620), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_SecondRing)},
-    {"Fx104_End", 0x4D0700, 0x27, kCalls4D0700, MH_N(kCalls4D0700), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_End)},
-    {"Fx104_Child", 0x4D0730, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_Child)},
-    {"Fx104_Whirl", 0x4D0750, 0x3D, kCalls4D0750, MH_N(kCalls4D0750), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_Whirl)},
-    {"Fx104_WhirlDelay", 0x4D0790, 0x4F, kCalls4D0790, MH_N(kCalls4D0790), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_WhirlDelay)},
-    {"Fx104_WhirlGrow", 0x4D07E0, 0x25, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_WhirlGrow)},
-    {"Fx104_WhirlSpin", 0x4D0810, 0x32, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_WhirlSpin)},
-    {"Fx104_WhirlEnd", 0x4D0850, 0x37, kCalls4D0850, MH_N(kCalls4D0850), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_WhirlEnd)},
-    {"Fx104_DrawFunnel", 0x4D0890, 0x495, kCalls4D0890, MH_N(kCalls4D0890), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_DrawFunnel)},
-    {"Fx104_PushMatrix", 0x4D0D30, 0xB6, kCalls4D0D30, MH_N(kCalls4D0D30), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_PushMatrix)},
-    {"Fx104_DrawDisc", 0x4D0DF0, 0x1FE, kCalls4D0DF0, MH_N(kCalls4D0DF0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_DrawDisc)},
-    {"Fx104_DrawRing", 0x4D0FF0, 0x2AF, kCalls4D0FF0, MH_N(kCalls4D0FF0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_DrawRing)},
-    {"Fx104_Burst", 0x4D12A0, 0x4E, kCalls4D12A0, MH_N(kCalls4D12A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_Burst)},
-    {"Fx104_BurstDelay", 0x4D12F0, 0x2B, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_BurstDelay)},
-    {"Fx104_BurstShrink", 0x4D1320, 0x44, kCalls4D1320, MH_N(kCalls4D1320), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_BurstShrink)},
-    {"Fx104_DrawSphere", 0x4D1370, 0x364, kCalls4D1370, MH_N(kCalls4D1370), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx104_DrawSphere)},
-    {"Fx105_Task", 0x4D16E0, 0x7A, kCalls4D16E0, MH_N(kCalls4D16E0), kImms4D16E0, MH_N(kImms4D16E0), nullptr, 0, reinterpret_cast<const void*>(&::Fx105_Task)},
-    {"Fx105_Start", 0x4D1760, 0x160, kCalls4D1760, MH_N(kCalls4D1760), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_Start)},
-    {"Fx105_Child", 0x4D18C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_Child)},
-    {"Fx105_Orb", 0x4D18E0, 0x55, kCalls4D18E0, MH_N(kCalls4D18E0), kImms4D18E0, MH_N(kImms4D18E0), nullptr, 0, reinterpret_cast<const void*>(&::Fx105_Orb)},
-    {"Fx105_OrbStart", 0x4D1940, 0x99, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_OrbStart)},
-    {"Fx105_OrbEmit", 0x4D19E0, 0x91, kCalls4D19E0, MH_N(kCalls4D19E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_OrbEmit)},
-    {"Fx105_OrbHold", 0x4D1A80, 0x1C, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_OrbHold)},
+    {"Sirocco_Task", 0x4D04B0, 0x36, nullptr, 0, kImms4D04B0, MH_N(kImms4D04B0), nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_Task)},
+    {"Sirocco_Start", 0x4D04F0, 0x106, kCalls4D04F0, MH_N(kCalls4D04F0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_Start)},
+    {"Sirocco_WaitFirstRing", 0x4D0600, 0x18, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_WaitFirstRing)},
+    {"Sirocco_SecondRing", 0x4D0620, 0xE0, kCalls4D0620, MH_N(kCalls4D0620), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_SecondRing)},
+    {"Sirocco_End", 0x4D0700, 0x27, kCalls4D0700, MH_N(kCalls4D0700), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_End)},
+    {"Sirocco_Child", 0x4D0730, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_Child)},
+    {"Sirocco_Whirl", 0x4D0750, 0x3D, kCalls4D0750, MH_N(kCalls4D0750), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_Whirl)},
+    {"Sirocco_WhirlDelay", 0x4D0790, 0x4F, kCalls4D0790, MH_N(kCalls4D0790), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_WhirlDelay)},
+    {"Sirocco_WhirlGrow", 0x4D07E0, 0x25, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_WhirlGrow)},
+    {"Sirocco_WhirlSpin", 0x4D0810, 0x32, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_WhirlSpin)},
+    {"Sirocco_WhirlEnd", 0x4D0850, 0x37, kCalls4D0850, MH_N(kCalls4D0850), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_WhirlEnd)},
+    {"Sirocco_DrawFunnel", 0x4D0890, 0x495, kCalls4D0890, MH_N(kCalls4D0890), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_DrawFunnel)},
+    {"Sirocco_PushMatrix", 0x4D0D30, 0xB6, kCalls4D0D30, MH_N(kCalls4D0D30), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_PushMatrix)},
+    {"Sirocco_DrawDisc", 0x4D0DF0, 0x1FE, kCalls4D0DF0, MH_N(kCalls4D0DF0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_DrawDisc)},
+    {"Sirocco_DrawRing", 0x4D0FF0, 0x2AF, kCalls4D0FF0, MH_N(kCalls4D0FF0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_DrawRing)},
+    {"Sirocco_Burst", 0x4D12A0, 0x4E, kCalls4D12A0, MH_N(kCalls4D12A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_Burst)},
+    {"Sirocco_BurstDelay", 0x4D12F0, 0x2B, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_BurstDelay)},
+    {"Sirocco_BurstShrink", 0x4D1320, 0x44, kCalls4D1320, MH_N(kCalls4D1320), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_BurstShrink)},
+    {"Sirocco_DrawSphere", 0x4D1370, 0x364, kCalls4D1370, MH_N(kCalls4D1370), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Sirocco_DrawSphere)},
+    {"Kyrie_Task", 0x4D16E0, 0x7A, kCalls4D16E0, MH_N(kCalls4D16E0), kImms4D16E0, MH_N(kImms4D16E0), nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_Task)},
+    {"Kyrie_Start", 0x4D1760, 0x160, kCalls4D1760, MH_N(kCalls4D1760), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_Start)},
+    {"Kyrie_Child", 0x4D18C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_Child)},
+    {"Kyrie_Orb", 0x4D18E0, 0x55, kCalls4D18E0, MH_N(kCalls4D18E0), kImms4D18E0, MH_N(kImms4D18E0), nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_Orb)},
+    {"Kyrie_OrbStart", 0x4D1940, 0x99, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_OrbStart)},
+    {"Kyrie_OrbEmit", 0x4D19E0, 0x91, kCalls4D19E0, MH_N(kCalls4D19E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_OrbEmit)},
+    {"Kyrie_OrbHold", 0x4D1A80, 0x1C, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_OrbHold)},
     {"MagicFx_EndWithChildren", 0x4D1AA0, 0x1A, kCalls4D1AA0, MH_N(kCalls4D1AA0), nullptr, 0, nullptr, 0,
      reinterpret_cast<const void*>(&::MagicFx_EndWithChildren)},
-    {"Fx105_PushMatrix", 0x4D1AC0, 0x9F, kCalls4D1AC0, MH_N(kCalls4D1AC0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_PushMatrix)},
-    {"Fx105_DrawOrb", 0x4D1B60, 0x3CE, kCalls4D1B60, MH_N(kCalls4D1B60), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_DrawOrb)},
-    {"Fx105_Mote", 0x4D1F30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_Mote)},
-    {"Fx105_MoteRun", 0x4D1F50, 0x2C, kCalls4D1F50, MH_N(kCalls4D1F50), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_MoteRun)},
-    {"Fx105_MoteStart", 0x4D1F80, 0x185, kCalls4D1F80, MH_N(kCalls4D1F80), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_MoteStart)},
-    {"Fx105_MoteDrift", 0x4D2110, 0xA3, kCalls4D2110, MH_N(kCalls4D2110), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_MoteDrift)},
-    {"Fx105_MoteAlloc", 0x4D21C0, 0x57, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_MoteAlloc), 0xFF},
-    {"Fx105_MoteDraw", 0x4D2220, 0x223, kCalls4D2220, MH_N(kCalls4D2220), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx105_MoteDraw)},
-    {"Fx106_Task", 0x4D2450, 0x61, kCalls4D2450, MH_N(kCalls4D2450), kImms4D2450, MH_N(kImms4D2450), nullptr, 0, reinterpret_cast<const void*>(&::Fx106_Task)},
-    {"Fx106_Start", 0x4D24C0, 0xFA, kCalls4D24C0, MH_N(kCalls4D24C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_Start)},
-    {"Fx106_Spark", 0x4D25C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_Spark)},
-    {"Fx106_SparkRun", 0x4D25E0, 0x33, kCalls4D25E0, MH_N(kCalls4D25E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_SparkRun)},
-    {"Fx106_SparkDelay", 0x4D2620, 0x141, kCalls4D2620, MH_N(kCalls4D2620), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_SparkDelay)},
-    {"Fx106_SparkConverge", 0x4D2770, 0xC7, kCalls4D2770, MH_N(kCalls4D2770), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_SparkConverge)},
-    {"Fx106_SparkSpin", 0x4D2840, 0xE3, kCalls4D2840, MH_N(kCalls4D2840), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_SparkSpin)},
-    {"Fx106_SparkRise", 0x4D2930, 0xBC, kCalls4D2930, MH_N(kCalls4D2930), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_SparkRise)},
-    {"Fx106_PushMatrix", 0x4D29F0, 0xBC, kCalls4D29F0, MH_N(kCalls4D29F0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_PushMatrix)},
-    {"Fx106_DrawSpark", 0x4D2AB0, 0x245, kCalls4D2AB0, MH_N(kCalls4D2AB0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_DrawSpark)},
-    {"Fx106_SparkAlloc", 0x4D2D00, 0x4F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_SparkAlloc), 0xFF},
-    {"Fx106_SparkFree", 0x4D2D50, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Fx106_SparkFree)},
+    {"Kyrie_PushMatrix", 0x4D1AC0, 0x9F, kCalls4D1AC0, MH_N(kCalls4D1AC0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_PushMatrix)},
+    {"Kyrie_DrawOrb", 0x4D1B60, 0x3CE, kCalls4D1B60, MH_N(kCalls4D1B60), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_DrawOrb)},
+    {"Kyrie_Mote", 0x4D1F30, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_Mote)},
+    {"Kyrie_MoteRun", 0x4D1F50, 0x2C, kCalls4D1F50, MH_N(kCalls4D1F50), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_MoteRun)},
+    {"Kyrie_MoteStart", 0x4D1F80, 0x185, kCalls4D1F80, MH_N(kCalls4D1F80), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_MoteStart)},
+    {"Kyrie_MoteDrift", 0x4D2110, 0xA3, kCalls4D2110, MH_N(kCalls4D2110), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_MoteDrift)},
+    {"Kyrie_MoteAlloc", 0x4D21C0, 0x57, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_MoteAlloc), 0xFF},
+    {"Kyrie_MoteDraw", 0x4D2220, 0x223, kCalls4D2220, MH_N(kCalls4D2220), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Kyrie_MoteDraw)},
+    {"SpellDeath_Task", 0x4D2450, 0x61, kCalls4D2450, MH_N(kCalls4D2450), kImms4D2450, MH_N(kImms4D2450), nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_Task)},
+    {"SpellDeath_Start", 0x4D24C0, 0xFA, kCalls4D24C0, MH_N(kCalls4D24C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_Start)},
+    {"SpellDeath_Spark", 0x4D25C0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_Spark)},
+    {"SpellDeath_SparkRun", 0x4D25E0, 0x33, kCalls4D25E0, MH_N(kCalls4D25E0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_SparkRun)},
+    {"SpellDeath_SparkDelay", 0x4D2620, 0x141, kCalls4D2620, MH_N(kCalls4D2620), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_SparkDelay)},
+    {"SpellDeath_SparkConverge", 0x4D2770, 0xC7, kCalls4D2770, MH_N(kCalls4D2770), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_SparkConverge)},
+    {"SpellDeath_SparkSpin", 0x4D2840, 0xE3, kCalls4D2840, MH_N(kCalls4D2840), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_SparkSpin)},
+    {"SpellDeath_SparkRise", 0x4D2930, 0xBC, kCalls4D2930, MH_N(kCalls4D2930), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_SparkRise)},
+    {"SpellDeath_PushMatrix", 0x4D29F0, 0xBC, kCalls4D29F0, MH_N(kCalls4D29F0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_PushMatrix)},
+    {"SpellDeath_DrawSpark", 0x4D2AB0, 0x245, kCalls4D2AB0, MH_N(kCalls4D2AB0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_DrawSpark)},
+    {"SpellDeath_SparkAlloc", 0x4D2D00, 0x4F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_SparkAlloc), 0xFF},
+    {"SpellDeath_SparkFree", 0x4D2D50, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellDeath_SparkFree)},
 };
 #undef MH_N
 enum : unsigned {
@@ -192,24 +192,24 @@ const mh::Callee* Callees(unsigned& n) {
         {S24_RAW(kCentreOnTargets), 0, {}, mh::Answer::kGarbage, 0, 0},
         {S24_RAW(kTurnByFacing), 1, {kAll}, mh::Answer::kGarbage, 0, 0},
         // the group's own, called directly: logged as the task they run for
-        {"Fx104_DrawFunnel", 0x4D0890, 0x4D0890, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx104_PushMatrix", 0x4D0D30, 0x4D0D30, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx104_DrawDisc", 0x4D0DF0, 0x4D0DF0, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx104_DrawRing", 0x4D0FF0, 0x4D0FF0, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx104_DrawSphere", 0x4D1370, 0x4D1370, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx105_PushMatrix", 0x4D1AC0, 0x4D1AC0, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx105_DrawOrb", 0x4D1B60, 0x4D1B60, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx105_Mote", 0x4D1F30, 0x4D1F30, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx105_MoteDraw", 0x4D2220, 0x4D2220, 0, {}, mh::Answer::kPhase, 0, 0},
-        {"Fx106_Spark", 0x4D25C0, 0x4D25C0, 0, {Fx106_SparkCurrent_addr}, mh::Answer::kPhase, 0, 0},
-        {"Fx106_PushMatrix", 0x4D29F0, 0x4D29F0, 0, {Fx106_SparkCurrent_addr}, mh::Answer::kPhase, 0, 0},
-        {"Fx106_DrawSpark", 0x4D2AB0, 0x4D2AB0, 0, {Fx106_SparkCurrent_addr}, mh::Answer::kPhase, 0, 0},
-        {"Fx106_SparkFree", 0x4D2D50, 0x4D2D50, 0, {Fx106_SparkCurrent_addr}, mh::Answer::kPhase, 0, 0},
+        {"Sirocco_DrawFunnel", 0x4D0890, 0x4D0890, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"Sirocco_PushMatrix", 0x4D0D30, 0x4D0D30, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"Sirocco_DrawDisc", 0x4D0DF0, 0x4D0DF0, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"Sirocco_DrawRing", 0x4D0FF0, 0x4D0FF0, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"Sirocco_DrawSphere", 0x4D1370, 0x4D1370, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"Kyrie_PushMatrix", 0x4D1AC0, 0x4D1AC0, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"Kyrie_DrawOrb", 0x4D1B60, 0x4D1B60, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"Kyrie_Mote", 0x4D1F30, 0x4D1F30, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"Kyrie_MoteDraw", 0x4D2220, 0x4D2220, 0, {}, mh::Answer::kPhase, 0, 0},
+        {"SpellDeath_Spark", 0x4D25C0, 0x4D25C0, 0, {SpellDeath_SparkCurrent_addr}, mh::Answer::kPhase, 0, 0},
+        {"SpellDeath_PushMatrix", 0x4D29F0, 0x4D29F0, 0, {SpellDeath_SparkCurrent_addr}, mh::Answer::kPhase, 0, 0},
+        {"SpellDeath_DrawSpark", 0x4D2AB0, 0x4D2AB0, 0, {SpellDeath_SparkCurrent_addr}, mh::Answer::kPhase, 0, 0},
+        {"SpellDeath_SparkFree", 0x4D2D50, 0x4D2D50, 0, {SpellDeath_SparkCurrent_addr}, mh::Answer::kPhase, 0, 0},
         // the allocators: a record's index, or 0xFF for none (the mote pool's
         // caller tests it; the spark pool's does not, so its recorder never
         // answers past the pool)
-        {"Fx105_MoteAlloc", 0x4D21C0, 0x4D21C0, 0, {}, mh::Answer::kByte, 0xFF, cell::kMotes - 1},
-        {"Fx106_SparkAlloc", 0x4D2D00, 0x4D2D00, 0, {}, mh::Answer::kByte, 0, cell::kSparks - 1},
+        {"Kyrie_MoteAlloc", 0x4D21C0, 0x4D21C0, 0, {}, mh::Answer::kByte, 0xFF, cell::kMotes - 1},
+        {"SpellDeath_SparkAlloc", 0x4D2D00, 0x4D2D00, 0, {}, mh::Answer::kByte, 0, cell::kSparks - 1},
     };
     n = sizeof k / sizeof k[0];
     return k;
@@ -217,10 +217,10 @@ const mh::Callee* Callees(unsigned& n) {
 #undef S24_OURS
 #undef S24_RAW
 
-// The .data dispatch runs, each read in place: 0x65B868 is Fx104_ChildPhases
-// (2), _WhirlPhases (4), _BurstPhases (2) and Fx105_ChildPhases (1) end to
-// end; 0x65B8B4 Fx105_MotePhases (1) and _MoteRunPhases (2); 0x65B8E0
-// Fx106_SparkPhases (1) and _SparkRunPhases (4).
+// The .data dispatch runs, each read in place: 0x65B868 is Sirocco_ChildPhases
+// (2), _WhirlPhases (4), _BurstPhases (2) and Kyrie_ChildPhases (1) end to
+// end; 0x65B8B4 Kyrie_MotePhases (1) and _MoteRunPhases (2); 0x65B8E0
+// SpellDeath_SparkPhases (1) and _SparkRunPhases (4).
 const mh::DataTable kTables[] = {{0x65B868, 9}, {0x65B8B4, 3}, {0x65B8E0, 5}};
 
 // --- the state ---------------------------------------------------------------
@@ -240,18 +240,18 @@ mh::Region g_regions[] = {
     {cell::kClutSource, 0x20},
     {cell::kClutRow, 0x20},
     {cell::kMotePool, cell::kMotes * cell::kMoteStride},
-    {Fx106_SparkPool_addr, cell::kSparks * cell::kSparkStride},
-    {Fx106_SparkCurrent_addr, 4},
-    {0x65B828, 0x40},                            // Fx104_ChildOffsets
-    {0x65B88C, 0x28},                            // Fx105_OrbAngles, Fx105_OrbColours
-    {0x65B8C0, 0x20},                            // Fx105_MoteSizes
-    {0x65B8F4, 0x24},                            // Fx106_ShardTables
+    {SpellDeath_SparkPool_addr, cell::kSparks * cell::kSparkStride},
+    {SpellDeath_SparkCurrent_addr, 4},
+    {0x65B828, 0x40},                            // Sirocco_ChildOffsets
+    {0x65B88C, 0x28},                            // Kyrie_OrbAngles, Kyrie_OrbColours
+    {0x65B8C0, 0x20},                            // Kyrie_MoteSizes
+    {0x65B8F4, 0x24},                            // SpellDeath_ShardTables
 };
 
 unsigned char* PrimAt(std::uint32_t v) { return g_prims + 4 * (v % 16); }
-unsigned char* SparkAt(std::uint32_t v) { return mh::Mem(Fx106_SparkPool_addr + (v % cell::kSparks) * cell::kSparkStride); }
+unsigned char* SparkAt(std::uint32_t v) { return mh::Mem(SpellDeath_SparkPool_addr + (v % cell::kSparks) * cell::kSparkStride); }
 unsigned char* MoteAt(std::uint32_t v) { return mh::Mem(cell::kMotePool + (v % cell::kMotes) * cell::kMoteStride); }
-unsigned char* Spark() { return mh::Pointer(Fx106_SparkCurrent_addr); }
+unsigned char* Spark() { return mh::Pointer(SpellDeath_SparkCurrent_addr); }
 unsigned char* AnOwner(std::uint32_t v) { return v & 4 ? mh::SpriteRecord(v) : mh::TaskAt(v); }
 void SetLong(unsigned char* p, std::int32_t v) { move_script::SetLong(p, v); }
 void SetWord(unsigned char* p, unsigned v) { move_script::SetWord(p, v); }
@@ -265,9 +265,9 @@ void Seed(unsigned k) {
     // Everything any function dereferences, put back inside.
     Gfx_PacketNext = PrimAt(mh::Next());
     mh::SetPointer(MagicS23_ActorSprite_addr, mh::SpriteRecord(mh::Next()));
-    mh::SetPointer(Fx106_SparkCurrent_addr, SparkAt(mh::Next()));
+    mh::SetPointer(SpellDeath_SparkCurrent_addr, SparkAt(mh::Next()));
     for (unsigned i = 0; i < cell::kMotes; ++i) mh::SetPointer(cell::kMotePool + i * cell::kMoteStride + 0x80, AnOwner(mh::Next()));
-    for (unsigned i = 0; i < cell::kSparks; ++i) mh::SetPointer(Fx106_SparkPool_addr + i * cell::kSparkStride + 0x1C, AnOwner(mh::Next()));
+    for (unsigned i = 0; i < cell::kSparks; ++i) mh::SetPointer(SpellDeath_SparkPool_addr + i * cell::kSparkStride + 0x1C, AnOwner(mh::Next()));
     for (unsigned t = 0; t < 4; ++t) {
         unsigned char* const task = mh::TaskAt(t);
         mh::SetPointer(BattleTask_Slots_addr + t * mh::at::kTaskStride + 0x54, g_frames);
@@ -374,7 +374,7 @@ void Disturb(std::uint32_t h) {
     const auto b = static_cast<unsigned char>(h >> 20);
     switch ((h >> 8) % 5) {
     case 0: Gfx_PacketNext = PrimAt(h >> 12); break;
-    case 1: mh::SetPointer(Fx106_SparkCurrent_addr, SparkAt(h >> 12)); break;
+    case 1: mh::SetPointer(SpellDeath_SparkCurrent_addr, SparkAt(h >> 12)); break;
     case 2: mh::Mem(cell::kScratch + (h >> 12) % 0x10)[0] = b; break;
     case 3: mh::Mem(Prim_VertexScratch_addr + (h >> 12) % 0x20)[0] = b; break;
     default: Spark()[(h >> 12) % 0x20] = b; break;

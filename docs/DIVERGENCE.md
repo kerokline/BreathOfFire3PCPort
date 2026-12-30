@@ -2818,7 +2818,7 @@ designed in rather than bolted on.
   is gone. Widened: `EffectKind38_DrawTint` `0x473F10` (the tint),
   `EffectKind46_DrawFlash` `0x477D20` (the flash), `EffectKind11_DrawShade`
   `0x46A450` (the POLY_G4 shade), `FishingPanel_DrawShade` `0x52D5C0`,
-  `Area145_DrawGradient` `0x421F10`, `Magic020_DrawFade` `0x4A3A70`,
+  `Area145_DrawGradient` `0x421F10`, `Disembowel_DrawFade` `0x4A3A70`,
   `IdentifyDim_Draw` `0x4B1770`, `Scena17_DrawFade` `0x56CBA0` (its tile;
   the frame copy's two sprites stay 320, being a copy of the 320 view),
   `BattleLoss_DrawBlack`, and three area sky gradients a grep of ours for
@@ -3108,7 +3108,7 @@ designed in rather than bolted on.
     applied where the table is read (`BattleWin_DrawTile`, `_DrawTileRgb`,
     `_DrawTileTint`, via `Widescreen_BattleTile`), size 11 only, the table
     untouched.
-  - **The mote cull.** `Fx105_MoteDraw`'s x bounds `[-64, 384]` become
+  - **The mote cull.** `Kyrie_MoteDraw`'s x bounds `[-64, 384]` become
     `[-117, 437]` in the wide picture (the PSP's `[-96, 416]` for 32); y as it
     was.
   - **Edge anchors** (`Widescreen_Anchor()`): elements the PSP moved 32 toward

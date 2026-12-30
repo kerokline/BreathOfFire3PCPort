@@ -414,11 +414,11 @@ The thinnest (fewer than 60 rounds):
 | F13 | Kind: 3 / 1 | Focus_Kind 1548 |
 | F14 | Kind: the byte | Focus_Kind 352 |
 | F15 | Child_Task: kinds swapped | FocusChild_Task 2000 |
-| F16 | Aura_Run: steps 3/4 swapped | FocusAura_Run 697 |
-| F17 | Aura_Run: bit 1 | FocusAura_Run 409 |
-| F18 | Aura_Run: disc before ring | FocusAura_Run 406 |
-| F19 | Aura_Run: no pop | FocusAura_Run 406 |
-| F20 | Aura_Start: +0xA 2 | FocusAura_Start 2000 |
+| F16 | FocusAura_Run: steps 3/4 swapped | FocusAura_Run 697 |
+| F17 | FocusAura_Run: bit 1 | FocusAura_Run 409 |
+| F18 | FocusAura_Run: disc before ring | FocusAura_Run 406 |
+| F19 | FocusAura_Run: no pop | FocusAura_Run 406 |
+| F20 | FocusAura_Start: +0xA 2 | FocusAura_Start 2000 |
 | F21 | Grow: by 1 | FocusAura_Grow 2000 |
 | F22 | Grow: at 0x12 | FocusAura_Grow 623 |
 | F23 | Swell: at 0x16 | FocusAura_Swell 643 |

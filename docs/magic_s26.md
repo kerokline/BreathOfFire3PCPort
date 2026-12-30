@@ -6,7 +6,7 @@ the shared harness with 0 mismatches over 96,000 rounds; 156 of 158 negative con
 Nothing recorded casts these spells, so this is fuzz only until the owner
 sees them cast.
 
-**Source layout (2026-11-09):** the 48 functions this group took live in the files of their translation units now: `src/game/magic/magic_114.cpp`, `src/game/magic/magic_115.cpp`, `src/game/magic/magic_117.cpp` ([`source-layout.md`](source-layout.md)). `src/game/magic_s26.cpp` itself is retired. A `src/game/magic_s26.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s26.cpp:LINE` answers it.
+**Source layout (2026-11-09):** the 48 functions this group took live in the files of their translation units now: `src/game/magic/fire_whip.cpp`, `src/game/magic/remedy.cpp`, `src/game/magic/magic_117.cpp` ([`source-layout.md`](source-layout.md)). `src/game/magic_s26.cpp` itself is retired. A `src/game/magic_s26.cpp` path or line below is as it was written; `python tools/cite_lookup.py src/game/magic_s26.cpp:LINE` answers it.
 
 Round nine, second wave, group S26
 ([`takeover-queue-round9-spells.md`](takeover-queue-round9-spells.md) §4, §6a).
@@ -41,40 +41,40 @@ instead. What they look like in play is the owner's to say; by reading:
 
 | Function | Entry | Bytes | Does |
 |---|---|--:|---|
-| `Magic114_Task` | `0x4D7960` | 0x9F | draw mode (tpage 0x35) to slot 3; while +0 and +1 are set, the ring; a seven-entry stack table by +1; the draw mode again |
-| `Magic114_Start` | `0x4D7A00` | 0x95 | CLUT row 2 from its source with the STP bit, row 26 as it is; sound 0x100; the owner's direction and position; +0xA 0 |
-| `Magic114_Grow` | `0x4D7AA0` | 0x2A | the ring's size +0xA up to 0x21 |
-| `Magic114_Hold` | `0x4D7AD0` | 0x2A | +9 up to 0x21 |
-| `Magic114_Launch` | `0x4D7B00` | 0x6D | +9 up; from 0x20: sound 0x101 and the child (kind 1, task 7, `+1` 0) |
-| `Magic114_Rays` | `0x4D7B70` | 0x22 | +9 down; until 0, the rays (a tail jmp) |
-| `Magic114_Shrink` | `0x4D7BA0` | 0x2B | +0xA down; at 0 +9 0x40 |
-| `Magic114_End` | `0x4D7BD0` | 0x35 | +9 down; at 0 the target's flag 0x40, the done flag, free. Also in MAGIC054's and MAGIC113's stack tables |
-| `Magic114_DrawRing` | `0x4D7C10` | 0xEC | under the owner's matrix, eight triangles from `Magic114_RingOffsets` scaled by +0xA and turned, sorted by their depths (`MagicFx_LinkByDepth`) |
-| `Magic114_DrawTriangle` | `0x4D7D00` | 0x2FC | one triangle (gouraud), its depth into the caller's `keys[+0xB]`; colours by index; a flash on some frames of phase 2; one vertex faded by +9 in phases 3 and 4 |
-| `Magic114_PushMatrix` | `0x4D8000` | 0xBA | the GTE matrix at the owner, turned about z by the ring's size |
+| `FireWhip_Task` | `0x4D7960` | 0x9F | draw mode (tpage 0x35) to slot 3; while +0 and +1 are set, the ring; a seven-entry stack table by +1; the draw mode again |
+| `FireWhip_Start` | `0x4D7A00` | 0x95 | CLUT row 2 from its source with the STP bit, row 26 as it is; sound 0x100; the owner's direction and position; +0xA 0 |
+| `FireWhip_Grow` | `0x4D7AA0` | 0x2A | the ring's size +0xA up to 0x21 |
+| `FireWhip_Hold` | `0x4D7AD0` | 0x2A | +9 up to 0x21 |
+| `FireWhip_Launch` | `0x4D7B00` | 0x6D | +9 up; from 0x20: sound 0x101 and the child (kind 1, task 7, `+1` 0) |
+| `FireWhip_Rays` | `0x4D7B70` | 0x22 | +9 down; until 0, the rays (a tail jmp) |
+| `FireWhip_Shrink` | `0x4D7BA0` | 0x2B | +0xA down; at 0 +9 0x40 |
+| `FireWhip_End` | `0x4D7BD0` | 0x35 | +9 down; at 0 the target's flag 0x40, the done flag, free. Also in MAGIC054's and MAGIC113's stack tables |
+| `FireWhip_DrawRing` | `0x4D7C10` | 0xEC | under the owner's matrix, eight triangles from `FireWhip_RingOffsets` scaled by +0xA and turned, sorted by their depths (`MagicFx_LinkByDepth`) |
+| `FireWhip_DrawTriangle` | `0x4D7D00` | 0x2FC | one triangle (gouraud), its depth into the caller's `keys[+0xB]`; colours by index; a flash on some frames of phase 2; one vertex faded by +9 in phases 3 and 4 |
+| `FireWhip_PushMatrix` | `0x4D8000` | 0xBA | the GTE matrix at the owner, turned about z by the ring's size |
 
 The child (kind 1, parameter 7), three kinds by +1 through
-`Magic114_ChildKinds`:
+`FireWhip_ChildKinds`:
 
 | Function | Entry | Bytes | Does |
 |---|---|--:|---|
-| `Magic114_ChildTask` | `0x4D80C0` | 0x12 | `jmp [Magic114_ChildKinds + 4 * +1]` |
-| `Magic114_TrailRun` | `0x4D80E0` | 0x12 | kind 0: `jmp [Magic114_TrailPhases + 4 * +2]` |
-| `Magic114_TrailAim` | `0x4D8100` | 0xA0 | at the target side's centre (`MagicFx_CenterOnSide`), its height kept in +0x14; the owner's position moved by an offset |
-| `Magic114_TrailSpawn` | `0x4D81A0` | 0x10D | the trail drawn; a sprite child (`+1` 2) at its end each frame; on the first frame the beam child (`+1` 1); free after 13 frames |
-| `Magic114_DrawTrail` | `0x4D82B0` | 0x271 | one gouraud quad, dark red to orange, from the owner's side to the far end |
-| `Magic114_BeamRun` | `0x4D8530` | 0x40 | kind 1: `call [Magic114_BeamPhases + 4 * +2]`; while +0 and +2 are set, the glow, the strip (mode +0xB) and the core |
-| `Magic114_BeamWait` | `0x4D8570` | 0x81 | +9 down; at 0 sound 0x102, the beam at its end, the length +0x14 and the scroll +0x20 0 |
-| `Magic114_BeamGrow` | `0x4D8600` | 0x52 | the scroll down 5, the length up 2; at 0x30 the target's flag 0x10; at 0xC0 +0xB 1 (additive) |
-| `Magic114_BeamFade` | `0x4D8660` | 0x3B | the scroll and length on, +9 down; at 0 free |
-| `Magic114_DrawBeamCore` | `0x4D86A0` | 0x3B7 | up to 55 textured quads (page (0x340, 0x100), CLUT (0, 0x1E2)) along the beam, v scrolling, grey pulsing with the frame |
-| `Magic114_DrawBeamStrip` | `0x4D8A60` | 0x372 | the same with semi-transparency mode abr (an argument) and u stepping |
-| `Magic114_DrawBeamGlow` | `0x4D8DE0` | 0x2E3 | gouraud quads, grey fading to black at the outer edge |
-| `Magic114_SpriteRun` | `0x4D90D0` | 0x27 | kind 2, with the effects' frame-offset table `0x9039D8 = 0x8E3580`: `call [Magic114_SpritePhases + 4 * +2]` |
-| `Magic114_SpriteStart` | `0x4D9100` | 0x7F | the sprite set up (slot 0x1D, CLUT row 0x1A), animation 0 |
-| `Magic114_SpriteTick` | `0x4D9180` | 0x13 | the script ticked; at its end free |
-| `Magic114_DrawRays` | `0x4D91A0` | 0x178 | with +9 above 0x18: 64 lines round a circle shrinking with +9 |
-| `Magic114_PushRayMatrix` | `0x4D9320` | 0x118 | the task put at the owner moved by (0xC000, 0) turned; the matrix there, turned 0x400 about x or y |
+| `FireWhip_ChildTask` | `0x4D80C0` | 0x12 | `jmp [FireWhip_ChildKinds + 4 * +1]` |
+| `FireWhip_TrailRun` | `0x4D80E0` | 0x12 | kind 0: `jmp [FireWhip_TrailPhases + 4 * +2]` |
+| `FireWhip_TrailAim` | `0x4D8100` | 0xA0 | at the target side's centre (`MagicFx_CenterOnSide`), its height kept in +0x14; the owner's position moved by an offset |
+| `FireWhip_TrailSpawn` | `0x4D81A0` | 0x10D | the trail drawn; a sprite child (`+1` 2) at its end each frame; on the first frame the beam child (`+1` 1); free after 13 frames |
+| `FireWhip_DrawTrail` | `0x4D82B0` | 0x271 | one gouraud quad, dark red to orange, from the owner's side to the far end |
+| `FireWhip_BeamRun` | `0x4D8530` | 0x40 | kind 1: `call [FireWhip_BeamPhases + 4 * +2]`; while +0 and +2 are set, the glow, the strip (mode +0xB) and the core |
+| `FireWhip_BeamWait` | `0x4D8570` | 0x81 | +9 down; at 0 sound 0x102, the beam at its end, the length +0x14 and the scroll +0x20 0 |
+| `FireWhip_BeamGrow` | `0x4D8600` | 0x52 | the scroll down 5, the length up 2; at 0x30 the target's flag 0x10; at 0xC0 +0xB 1 (additive) |
+| `FireWhip_BeamFade` | `0x4D8660` | 0x3B | the scroll and length on, +9 down; at 0 free |
+| `FireWhip_DrawBeamCore` | `0x4D86A0` | 0x3B7 | up to 55 textured quads (page (0x340, 0x100), CLUT (0, 0x1E2)) along the beam, v scrolling, grey pulsing with the frame |
+| `FireWhip_DrawBeamStrip` | `0x4D8A60` | 0x372 | the same with semi-transparency mode abr (an argument) and u stepping |
+| `FireWhip_DrawBeamGlow` | `0x4D8DE0` | 0x2E3 | gouraud quads, grey fading to black at the outer edge |
+| `FireWhip_SpriteRun` | `0x4D90D0` | 0x27 | kind 2, with the effects' frame-offset table `0x9039D8 = 0x8E3580`: `call [FireWhip_SpritePhases + 4 * +2]` |
+| `FireWhip_SpriteStart` | `0x4D9100` | 0x7F | the sprite set up (slot 0x1D, CLUT row 0x1A), animation 0 |
+| `FireWhip_SpriteTick` | `0x4D9180` | 0x13 | the script ticked; at its end free |
+| `FireWhip_DrawRays` | `0x4D91A0` | 0x178 | with +9 above 0x18: 64 lines round a circle shrinking with +9 |
+| `FireWhip_PushRayMatrix` | `0x4D9320` | 0x118 | the task put at the owner moved by (0xC000, 0) turned; the matrix there, turned 0x400 about x or y |
 
 The beam's steps: step i (from 1) runs while i is below the length +0x14 and
 at most 55 times (the depth -0x8000 x i above -0x1C0000); each quad joins the
@@ -86,19 +86,19 @@ glow's outer edge) and the core's inner width widens over the first 0x20.
 
 | Function | Entry | Bytes | Does |
 |---|---|--:|---|
-| `Magic115_Task` | `0x4D9440` | 0x36 | a four-entry stack table by +1: start, tint up, tint down, `BattleFx_Finish` |
-| `Magic115_Start` | `0x4D9480` | 0xDB | at the source sprite (read once); the child (kind 1, task 0x30); the source's tint (0, 0, 0, 1) kept in +0xA; CLUT row 26's first sixteen marked STP, the first then restored; sound 0x100; +0xB 1 |
-| `Magic115_TintUp` | `0x4D9560` | 0x4D | the tint record's colour = +9 x 2 (the motes count +9 up); from 6 on |
-| `Magic115_TintDown` | `0x4D95B0` | 0x78 | on odd frames the colour down one; at red 0 `Tint_Release` |
-| `Magic115_ChildTask` | `0x4D9630` | 0x12 | `jmp [Magic115_ChildKinds + 4 * +1]` |
-| `Magic115_OrbitRun` | `0x4D9650` | 0x3D | kind 0, with the effects' frame-offset table: `call [Magic115_OrbitPhases + 4 * +2]`; the screen point |
-| `Magic115_OrbitStart` | `0x4D9690` | 0xF1 | at the owner, raised 0x2C0; the sprite set up (slot 0x1D, CLUT row 0xA0, scale 1); animation 0 |
-| `Magic115_Orbit` | `0x4D9790` | 0x148 | the script ticked; +9 up; the position the owner's plus (3 sin, 3 cos) << 2 of (+9 & 0x3F) << 6; every eighth step a mote (kind 1, task 0x30, `+1` 1) counted on the owner's +9 and +0xB; at 0x40 the colour set and on |
-| `Magic115_OrbitFade` | `0x4D98E0` | 0xA9 | the colour down 4, the step, red 0x80 |
-| `Magic115_MoteRun` | `0x4D9990` | 0x3D | kind 1: as the orbit's through `Magic115_MotePhases` |
-| `Magic115_MoteStart` | `0x4D99D0` | 0xAF | the sprite set up, animation 1 |
-| `Magic115_MoteTick` | `0x4D9A80` | 0x18 | the script ticked twice; at its end past the fade |
-| `Magic115_MoteFade` | `0x4D9AA0` | 0x3B | the colour down 4, one tick, red 0x80 |
+| `Remedy_Task` | `0x4D9440` | 0x36 | a four-entry stack table by +1: start, tint up, tint down, `BattleFx_Finish` |
+| `Remedy_Start` | `0x4D9480` | 0xDB | at the source sprite (read once); the child (kind 1, task 0x30); the source's tint (0, 0, 0, 1) kept in +0xA; CLUT row 26's first sixteen marked STP, the first then restored; sound 0x100; +0xB 1 |
+| `Remedy_TintUp` | `0x4D9560` | 0x4D | the tint record's colour = +9 x 2 (the motes count +9 up); from 6 on |
+| `Remedy_TintDown` | `0x4D95B0` | 0x78 | on odd frames the colour down one; at red 0 `Tint_Release` |
+| `Remedy_ChildTask` | `0x4D9630` | 0x12 | `jmp [Remedy_ChildKinds + 4 * +1]` |
+| `Remedy_OrbitRun` | `0x4D9650` | 0x3D | kind 0, with the effects' frame-offset table: `call [Remedy_OrbitPhases + 4 * +2]`; the screen point |
+| `Remedy_OrbitStart` | `0x4D9690` | 0xF1 | at the owner, raised 0x2C0; the sprite set up (slot 0x1D, CLUT row 0xA0, scale 1); animation 0 |
+| `Remedy_Orbit` | `0x4D9790` | 0x148 | the script ticked; +9 up; the position the owner's plus (3 sin, 3 cos) << 2 of (+9 & 0x3F) << 6; every eighth step a mote (kind 1, task 0x30, `+1` 1) counted on the owner's +9 and +0xB; at 0x40 the colour set and on |
+| `Remedy_OrbitFade` | `0x4D98E0` | 0xA9 | the colour down 4, the step, red 0x80 |
+| `Remedy_MoteRun` | `0x4D9990` | 0x3D | kind 1: as the orbit's through `Remedy_MotePhases` |
+| `Remedy_MoteStart` | `0x4D99D0` | 0xAF | the sprite set up, animation 1 |
+| `Remedy_MoteTick` | `0x4D9A80` | 0x18 | the script ticked twice; at its end past the fade |
+| `Remedy_MoteFade` | `0x4D9AA0` | 0x3B | the colour down 4, one tick, red 0x80 |
 
 Both children end through `0x4AF490` (MAGIC058's: the owner's +0xB down,
 free), which each table's fourth entry holds; `BattleFx_Finish` waits for
@@ -133,7 +133,7 @@ it too: `Gte_RotTrans` gets the flag pointer, the projections
 | Address | Owner | Reached as |
 |---|---|---|
 | `0x446770` | engine, unnamed, in no group | turns a task's dx / dz pair +0xC / +0x10 by its direction +8 (MAGIC114, eleven sites) |
-| `0x4AF490` | MAGIC058 (S11) | entry 3 of `Magic115_OrbitPhases` and `Magic115_MotePhases`: the owner's +0xB down, free |
+| `0x4AF490` | MAGIC058 (S11) | entry 3 of `Remedy_OrbitPhases` and `Remedy_MotePhases`: the owner's +0xB down, free |
 | `0x49DF30` | MAGIC010 (C1) | entry 0 of `Magic117_TaskB`'s stack table: the tint set |
 | `0x43F460` | engine row 123 (E) | entry 3 of both MAGIC117 stack tables: the target's flag 0x40, the done flag, free |
 
@@ -145,8 +145,8 @@ Ours calls them through `MH_AT` / `Phase` by address. The library
 
 | Kind | Tables |
 |---|---|
-| MAGIC114's offsets | `Magic114_RingOffsets` `0x65BA40` (ten dwords, read in place) |
-| Handler tables | `Magic114_ChildKinds` `0x65BA68` (3), `Magic114_TrailPhases` `0x65BA74` (2), `Magic114_BeamPhases` `0x65BA7C` (3), `Magic114_SpritePhases` `0x65BA88` (2), `Magic115_ChildKinds` `0x65BA90` (2), `Magic115_OrbitPhases` `0x65BA98` (4), `Magic115_MotePhases` `0x65BAA8` (4) |
+| MAGIC114's offsets | `FireWhip_RingOffsets` `0x65BA40` (ten dwords, read in place) |
+| Handler tables | `FireWhip_ChildKinds` `0x65BA68` (3), `FireWhip_TrailPhases` `0x65BA74` (2), `FireWhip_BeamPhases` `0x65BA7C` (3), `FireWhip_SpritePhases` `0x65BA88` (2), `Remedy_ChildKinds` `0x65BA90` (2), `Remedy_OrbitPhases` `0x65BA98` (4), `Remedy_MotePhases` `0x65BAA8` (4) |
 
 Only addresses and sizes are recorded here, not values. The handler tables
 are back to back: each unchecked index past its table reads the next's.
@@ -158,7 +158,7 @@ rounds each, on the consolidated harness without edits (every need below is
 built in `magic_s26_fuzz.cpp`).
 
 **The clone table** is `magic_rows.py`'s but for one number:
-`Magic114_DrawTriangle`'s first jump table has **8** entries (`cmp ecx, 7;
+`FireWhip_DrawTriangle`'s first jump table has **8** entries (`cmp ecx, 7;
 ja`), where the tool printed 14 - it ran on into the second table
 (`0x4D7FE4`), and the harness's move relocated those six twice and stopped
 (`move_script: jump table +0x2E4 entry 0 is 0x29001E8`). A tool fix for the
@@ -175,7 +175,7 @@ next table's start.
   - `0x446770` logs the task, its direction and dx / dz, then turns it for
     real (Capcom's code): a dx read before the turn where the original reads
     it after shows;
-  - `Magic114_DrawTriangle` (the ring's call, with a pointer into the
+  - `FireWhip_DrawTriangle` (the ring's call, with a pointer into the
     ring's frame) logs the task's +0xB / +0xA / +1 and fills all eight keys,
     which `MagicFx_LinkByDepth`, listed again with `deref` 32 on the keys,
     logs by their bytes;
@@ -192,11 +192,11 @@ next table's start.
 **Tables.** Seven `.data` tables, swapped for recorders while the fuzz runs.
 
 **Regions** beyond the harness's: `Gfx_PacketNext` and a 1 KB packet
-buffer; 256 keys for `Magic114_DrawTriangle` fuzzed alone (`Group::args`
+buffer; 256 keys for `FireWhip_DrawTriangle` fuzzed alone (`Group::args`
 hands it the pointer); `Prim_VertexScratch`; `SharedScratch`'s sixteen
 bytes; `0x9039D8`; `Field_Kind2X` / `Z`; `MoveScript_TintRecords` whole (an
 unchecked byte index of 12-byte records); CLUT rows 2 and 26 and their
-sources; `Magic114_RingOffsets`.
+sources; `FireWhip_RingOffsets`.
 
 **The seed**: every dispatcher's index inside its table (+0 cleared half
 the time where it gates a draw); each count one step either side of its end;
@@ -208,7 +208,7 @@ for the tint-down. **Disturb** (the harness's case 14): `Gfx_PacketNext`, a
 vertex word, a scratch word, `0x9039D8`, the task's dwords +0xC / +0x10 /
 +0x14 / +0x20 and its sprite bytes, `Field_Kind2X` / `Z`, a tint record's
 colour byte, the owner's height and +9. `phase_span` 2 keeps a phase the
-disturbance moves inside the smallest table (`Magic114_Task` reads +1 again
+disturbance moves inside the smallest table (`FireWhip_Task` reads +1 again
 after the ring).
 
 **Result** in this worktree (2026-09-26):
@@ -233,151 +233,151 @@ Counts are this worktree's.
 
 | | Planted | Refused in (rounds of 2,000) |
 |---|---|---|
-| T1 | Task: first draw mode tpage 0x36 | Magic114_Task 2000 |
-| T2 | Task: the ring without the +0 test | Magic114_Task 807 |
-| T3 | Task: the phase not read again after the ring | Magic114_Task 25 |
-| T4 | Task: table entries 1 and 2 swapped | Magic114_Task 658 |
-| T5 | Task: the second commit to slot 4 | Magic114_Task 2000 |
-| S1 | Start: row 2 with bit 0x4000 | Magic114_Start 2000 |
-| S2 | Start: row 26 from the next word | Magic114_Start 2000 |
-| S3 | Start: sound 0x101 | Magic114_Start 2000 |
-| S4 | Start: +0x3C not copied | Magic114_Start 1763 |
-| S5 | Start: Gfx_ClutStripDirty 2 | Magic114_Start 2000 |
-| G1 | Grow: past 0x21 | Magic114_Grow 478 |
-| G2 | Hold: at 0x20 | Magic114_Hold 431 |
-| L1 | Launch: from 0x21 | Magic114_Launch 445 |
-| L2 | Launch: task 8 | Magic114_Launch 1472 |
-| L3 | Launch: the owner read before the create | Magic114_Launch 44 |
-| L4 | Launch: the child +8 the task's | Magic114_Launch 1289 |
-| R1 | Rays: drawn at 0 too | Magic114_Rays 459 |
-| SH1 | Shrink: +9 0x41 | Magic114_Shrink 450 |
-| E1 | End: flag 2 | Magic114_End 341 |
-| E2 | End: the actor's flag 0x40 | Magic114_End 404 |
-| DR1 | Ring: offset rows by i & 1 | Magic114_DrawRing 1995 |
-| DR2 | Ring: +0x34 from +0x10 | Magic114_DrawRing 1995 |
-| DR3 | Ring: the task not read again after the first turn | Magic114_DrawRing 431 |
-| DR4 | Ring: +0xB = i + 1 | Magic114_DrawRing 2000 |
-| DR5 | Ring: bias 3 | Magic114_DrawRing 2000 |
-| DR6 | Ring: the start packet read after the loop | Magic114_DrawRing 198 |
-| DR7 | Ring: x the task's | Magic114_DrawRing 1754 |
-| TR1 | Triangle: lift x 2 | Magic114_DrawTriangle 1991 |
-| TR2 | Triangle: lowered from index 5 | Magic114_DrawTriangle 193 |
-| TR3 | Triangle: the key index not read again | Magic114_DrawTriangle 56 |
-| TR4 | Triangle: colour of index 1 red 0x41 | Magic114_DrawTriangle 368 |
-| TR5 | Triangle: flash when Frame_Counter & 0x10 is 0 | Magic114_DrawTriangle 15 |
-| TR6 | Triangle: flash from index 3 | Magic114_DrawTriangle 97 |
-| TR7 | Triangle: index 5 fade red (+9 + 0x15) << 2 | Magic114_DrawTriangle 34 |
-| TR8 | Triangle: fades in phase 3 only | Magic114_DrawTriangle 75 |
-| TR9 | Triangle: the packet on by 0x30 | Magic114_DrawTriangle 2000 |
-| TR10 | Triangle: index 6 blue 0xB1 - +9 | Magic114_DrawTriangle 45 |
-| TR11 | Triangle: the first vertex z 1 | Magic114_DrawTriangle 2000 |
-| PM1 | PushMatrix: angle << 6 | Magic114_PushMatrix 1939 |
-| PM2 | PushMatrix: height + 0x100 | Magic114_PushMatrix 2000 |
-| PM3 | PushMatrix: x the task's | Magic114_PushMatrix 1730 |
-| CT1 | ChildTask: kinds 0 and 1 swapped | Magic114_ChildTask 1325 |
-| TRR1 | TrailRun: phases swapped | Magic114_TrailRun 2000 |
-| TA1 | TrailAim: +0x14 from +0x3C | Magic114_TrailAim 1995 |
-| TA2 | TrailAim: offsets << 4 | Magic114_TrailAim 2000 |
-| TA3 | TrailAim: height + 0x201 | Magic114_TrailAim 2000 |
-| TA4 | TrailAim: not centred | Magic114_TrailAim 2000 |
-| TS1 | TrailSpawn: the sprite child +1 1 | Magic114_TrailSpawn 1981 |
-| TS2 | TrailSpawn: Field_Kind2X read before the create | Magic114_TrailSpawn 2 |
-| TS3 | TrailSpawn: the beam child at +9 1 | Magic114_TrailSpawn 921 |
-| TS4 | TrailSpawn: freed past 0xD | Magic114_TrailSpawn 160 |
-| TS5 | TrailSpawn: the beam child +9 0x11 | Magic114_TrailSpawn 916 |
-| TS6 | TrailSpawn: the beam child +8 the owner's | Magic114_TrailSpawn 788 |
-| DT1 | DrawTrail: (5 - +9) << 16 | Magic114_DrawTrail 1989 |
-| DT2 | DrawTrail: the draw mode linked one row off | Magic114_DrawTrail 2000 |
-| DT3 | DrawTrail: colour 0xE1 | Magic114_DrawTrail 2000 |
-| DT4 | DrawTrail: the start point read again | Magic114_DrawTrail 179 |
-| DT5 | DrawTrail: the end height from +0x3E | Magic114_DrawTrail 2000 |
-| DT6 | DrawTrail: the side -0x800 | Magic114_DrawTrail 2000 |
-| BR1 | BeamRun: the strip mode +0xA | Magic114_BeamRun 711 |
-| BR2 | BeamRun: drawn without the +0 test | Magic114_BeamRun 639 |
-| BR3 | BeamRun: glow and core swapped | Magic114_BeamRun 712 |
-| BW1 | BeamWait: sound 0x103 | Magic114_BeamWait 456 |
-| BW2 | BeamWait: +9 0xF | Magic114_BeamWait 456 |
-| BW3 | BeamWait: the scroll kept | Magic114_BeamWait 456 |
-| BG1 | BeamGrow: the flag at 0x32 | Magic114_BeamGrow 221 |
-| BG2 | BeamGrow: flag 0x20 | Magic114_BeamGrow 221 |
-| BG3 | BeamGrow: the task not read again after the flag | Magic114_BeamGrow 8 |
-| BG4 | BeamGrow: scroll -4 | Magic114_BeamGrow 2000 |
-| BF1 | BeamFade: length + 3 | Magic114_BeamFade 2000 |
-| BC1 | Core: 54 steps at most | Magic114_DrawBeamCore 66 |
+| T1 | Task: first draw mode tpage 0x36 | FireWhip_Task 2000 |
+| T2 | Task: the ring without the +0 test | FireWhip_Task 807 |
+| T3 | Task: the phase not read again after the ring | FireWhip_Task 25 |
+| T4 | Task: table entries 1 and 2 swapped | FireWhip_Task 658 |
+| T5 | Task: the second commit to slot 4 | FireWhip_Task 2000 |
+| S1 | Start: row 2 with bit 0x4000 | FireWhip_Start 2000 |
+| S2 | Start: row 26 from the next word | FireWhip_Start 2000 |
+| S3 | Start: sound 0x101 | FireWhip_Start 2000 |
+| S4 | Start: +0x3C not copied | FireWhip_Start 1763 |
+| S5 | Start: Gfx_ClutStripDirty 2 | FireWhip_Start 2000 |
+| G1 | Grow: past 0x21 | FireWhip_Grow 478 |
+| G2 | Hold: at 0x20 | FireWhip_Hold 431 |
+| L1 | Launch: from 0x21 | FireWhip_Launch 445 |
+| L2 | Launch: task 8 | FireWhip_Launch 1472 |
+| L3 | Launch: the owner read before the create | FireWhip_Launch 44 |
+| L4 | Launch: the child +8 the task's | FireWhip_Launch 1289 |
+| R1 | Rays: drawn at 0 too | FireWhip_Rays 459 |
+| SH1 | Shrink: +9 0x41 | FireWhip_Shrink 450 |
+| E1 | End: flag 2 | FireWhip_End 341 |
+| E2 | End: the actor's flag 0x40 | FireWhip_End 404 |
+| DR1 | Ring: offset rows by i & 1 | FireWhip_DrawRing 1995 |
+| DR2 | Ring: +0x34 from +0x10 | FireWhip_DrawRing 1995 |
+| DR3 | Ring: the task not read again after the first turn | FireWhip_DrawRing 431 |
+| DR4 | Ring: +0xB = i + 1 | FireWhip_DrawRing 2000 |
+| DR5 | Ring: bias 3 | FireWhip_DrawRing 2000 |
+| DR6 | Ring: the start packet read after the loop | FireWhip_DrawRing 198 |
+| DR7 | Ring: x the task's | FireWhip_DrawRing 1754 |
+| TR1 | Triangle: lift x 2 | FireWhip_DrawTriangle 1991 |
+| TR2 | Triangle: lowered from index 5 | FireWhip_DrawTriangle 193 |
+| TR3 | Triangle: the key index not read again | FireWhip_DrawTriangle 56 |
+| TR4 | Triangle: colour of index 1 red 0x41 | FireWhip_DrawTriangle 368 |
+| TR5 | Triangle: flash when Frame_Counter & 0x10 is 0 | FireWhip_DrawTriangle 15 |
+| TR6 | Triangle: flash from index 3 | FireWhip_DrawTriangle 97 |
+| TR7 | Triangle: index 5 fade red (+9 + 0x15) << 2 | FireWhip_DrawTriangle 34 |
+| TR8 | Triangle: fades in phase 3 only | FireWhip_DrawTriangle 75 |
+| TR9 | Triangle: the packet on by 0x30 | FireWhip_DrawTriangle 2000 |
+| TR10 | Triangle: index 6 blue 0xB1 - +9 | FireWhip_DrawTriangle 45 |
+| TR11 | Triangle: the first vertex z 1 | FireWhip_DrawTriangle 2000 |
+| PM1 | PushMatrix: angle << 6 | FireWhip_PushMatrix 1939 |
+| PM2 | PushMatrix: height + 0x100 | FireWhip_PushMatrix 2000 |
+| PM3 | PushMatrix: x the task's | FireWhip_PushMatrix 1730 |
+| CT1 | ChildTask: kinds 0 and 1 swapped | FireWhip_ChildTask 1325 |
+| TRR1 | TrailRun: phases swapped | FireWhip_TrailRun 2000 |
+| TA1 | TrailAim: +0x14 from +0x3C | FireWhip_TrailAim 1995 |
+| TA2 | TrailAim: offsets << 4 | FireWhip_TrailAim 2000 |
+| TA3 | TrailAim: height + 0x201 | FireWhip_TrailAim 2000 |
+| TA4 | TrailAim: not centred | FireWhip_TrailAim 2000 |
+| TS1 | TrailSpawn: the sprite child +1 1 | FireWhip_TrailSpawn 1981 |
+| TS2 | TrailSpawn: Field_Kind2X read before the create | FireWhip_TrailSpawn 2 |
+| TS3 | TrailSpawn: the beam child at +9 1 | FireWhip_TrailSpawn 921 |
+| TS4 | TrailSpawn: freed past 0xD | FireWhip_TrailSpawn 160 |
+| TS5 | TrailSpawn: the beam child +9 0x11 | FireWhip_TrailSpawn 916 |
+| TS6 | TrailSpawn: the beam child +8 the owner's | FireWhip_TrailSpawn 788 |
+| DT1 | DrawTrail: (5 - +9) << 16 | FireWhip_DrawTrail 1989 |
+| DT2 | DrawTrail: the draw mode linked one row off | FireWhip_DrawTrail 2000 |
+| DT3 | DrawTrail: colour 0xE1 | FireWhip_DrawTrail 2000 |
+| DT4 | DrawTrail: the start point read again | FireWhip_DrawTrail 179 |
+| DT5 | DrawTrail: the end height from +0x3E | FireWhip_DrawTrail 2000 |
+| DT6 | DrawTrail: the side -0x800 | FireWhip_DrawTrail 2000 |
+| BR1 | BeamRun: the strip mode +0xA | FireWhip_BeamRun 711 |
+| BR2 | BeamRun: drawn without the +0 test | FireWhip_BeamRun 639 |
+| BR3 | BeamRun: glow and core swapped | FireWhip_BeamRun 712 |
+| BW1 | BeamWait: sound 0x103 | FireWhip_BeamWait 456 |
+| BW2 | BeamWait: +9 0xF | FireWhip_BeamWait 456 |
+| BW3 | BeamWait: the scroll kept | FireWhip_BeamWait 456 |
+| BG1 | BeamGrow: the flag at 0x32 | FireWhip_BeamGrow 221 |
+| BG2 | BeamGrow: flag 0x20 | FireWhip_BeamGrow 221 |
+| BG3 | BeamGrow: the task not read again after the flag | FireWhip_BeamGrow 8 |
+| BG4 | BeamGrow: scroll -4 | FireWhip_BeamGrow 2000 |
+| BF1 | BeamFade: length + 3 | FireWhip_BeamFade 2000 |
+| BC1 | Core: 54 steps at most | FireWhip_DrawBeamCore 66 |
 | BC2 | Core: widening below 0x21 | **not refused: equivalent** (below) |
-| BC3 | Core: v mod 0xBD | Magic114_DrawBeamCore 1485 |
-| BC4 | Core: page x 0x341 | Magic114_DrawBeamCore 1488 |
-| BC5 | Core: pulse while +2 below 3 | Magic114_DrawBeamCore 781 |
-| BC6 | Core: pulse sar 11 | Magic114_DrawBeamCore 1334 |
-| BC7 | Core: grey +9 x 9 | Magic114_DrawBeamCore 777 |
-| BC8 | Core: pulse by 2 i | Magic114_DrawBeamCore 1334 |
-| BC9 | Core: commit 0x44 | Magic114_DrawBeamCore 1488 |
-| BC10 | Core: nothing below length 3 | Magic114_DrawBeamCore 25 |
-| BS1 | Strip: tpage by abr & 1 | Magic114_DrawBeamStrip 982 |
-| BS2 | Strip: semi-transparency 1 | Magic114_DrawBeamStrip 1470 |
-| BS3 | Strip: u by i & 7 | Magic114_DrawBeamStrip 696 |
-| BS4 | Strip: v 0xC5 | Magic114_DrawBeamStrip 1472 |
-| BS5 | Strip: grey +9 x 4 | Magic114_DrawBeamStrip 1471 |
+| BC3 | Core: v mod 0xBD | FireWhip_DrawBeamCore 1485 |
+| BC4 | Core: page x 0x341 | FireWhip_DrawBeamCore 1488 |
+| BC5 | Core: pulse while +2 below 3 | FireWhip_DrawBeamCore 781 |
+| BC6 | Core: pulse sar 11 | FireWhip_DrawBeamCore 1334 |
+| BC7 | Core: grey +9 x 9 | FireWhip_DrawBeamCore 777 |
+| BC8 | Core: pulse by 2 i | FireWhip_DrawBeamCore 1334 |
+| BC9 | Core: commit 0x44 | FireWhip_DrawBeamCore 1488 |
+| BC10 | Core: nothing below length 3 | FireWhip_DrawBeamCore 25 |
+| BS1 | Strip: tpage by abr & 1 | FireWhip_DrawBeamStrip 982 |
+| BS2 | Strip: semi-transparency 1 | FireWhip_DrawBeamStrip 1470 |
+| BS3 | Strip: u by i & 7 | FireWhip_DrawBeamStrip 696 |
+| BS4 | Strip: v 0xC5 | FireWhip_DrawBeamStrip 1472 |
+| BS5 | Strip: grey +9 x 4 | FireWhip_DrawBeamStrip 1471 |
 | BS6 | Strip: narrowing below 9 | **not refused: equivalent** (below) |
-| GL1 | Glow: tpage 0x56 | Magic114_DrawBeamGlow 2000 |
-| GL2 | Glow: outer narrowing x 4 | Magic114_DrawBeamGlow 838 |
-| GL3 | Glow: outer colour 2 | Magic114_DrawBeamGlow 1481 |
-| GL4 | Glow: first outer point -0x40000 | Magic114_DrawBeamGlow 2000 |
-| GL5 | Glow: grey +9 x 5 | Magic114_DrawBeamGlow 1479 |
-| GL6 | Glow: the vertex copy a2 from ba | Magic114_DrawBeamGlow 539 |
-| SR1 | SpriteRun: bank 0x8E3581 | Magic114_SpriteRun 2000 |
-| SR2 | SpriteRun: bank after 0x8B3581 | Magic114_SpriteRun 2000 |
-| SS1 | SpriteStart: CLUT row 0x1B | Magic114_SpriteStart 2000 |
-| SS2 | SpriteStart: flip +8 & 1 | Magic114_SpriteStart 1998 |
-| SS3 | SpriteStart: animation 1 | Magic114_SpriteStart 2000 |
-| ST1 | SpriteTick: inverted | Magic114_SpriteTick 2000 |
-| RY1 | Rays: from +9 0x1A | Magic114_DrawRays 356 |
-| RY2 | Rays: nearer row from direction 1 | Magic114_DrawRays 305 |
-| RY3 | Rays: radius & 0xF | Magic114_DrawRays 290 |
-| RY4 | Rays: grey 0x81 - r x 16 | Magic114_DrawRays 1270 |
-| RY5 | Rays: the far point sine and cosine swapped | Magic114_DrawRays 1270 |
-| RY6 | Rays: the line linked as 0x1C | Magic114_DrawRays 1270 |
-| RY7 | Rays: the task read before the matrix | Magic114_DrawRays 33 |
-| PR1 | RayMatrix: axes swapped | Magic114_PushRayMatrix 2000 |
-| PR2 | RayMatrix: offset 0xB000 | Magic114_PushRayMatrix 2000 |
-| PR3 | RayMatrix: height + 0x2C0 | Magic114_PushRayMatrix 2000 |
-| MT1 | 115 Task: TintUp and TintDown swapped | Magic115_Task 1034 |
-| MS1 | 115 Start: the source read again for the tint | Magic115_Start 83 |
-| MS2 | 115 Start: the child owned by the owner | Magic115_Start 1751 |
-| MS3 | 115 Start: fifteen CLUT entries | Magic115_Start 2000 |
-| MS4 | 115 Start: the first entry keeps its bit | Magic115_Start 1003 |
-| MS5 | 115 Start: tint alpha 0 | Magic115_Start 2000 |
-| MS6 | 115 Start: +0xB 2 | Magic115_Start 2000 |
-| TU1 | TintUp: on from 7 | Magic115_TintUp 459 |
-| TU2 | TintUp: green +9 << 2 | Magic115_TintUp 1995 |
-| TD1 | TintDown: on even frames | Magic115_TintDown 2000 |
-| TD2 | TintDown: green tested | Magic115_TintDown 485 |
-| TD3 | TintDown: the next record released | Magic115_TintDown 481 |
-| MC1 | 115 ChildTask: kinds swapped | Magic115_ChildTask 2000 |
-| OR1 | OrbitRun: the screen point without the +0 test | Magic115_OrbitRun 740 |
-| OR2 | OrbitRun: the bank not restored | Magic115_OrbitRun 2000 |
-| OR3 | OrbitRun: the screen point with the engine's bank | Magic115_OrbitRun 740 |
-| OS1 | OrbitStart: height + 0x2C1 | Magic115_OrbitStart 1997 |
-| OS2 | SpriteSetUp: +0x48 2 | Magic115_OrbitStart 2000, Magic115_MoteStart 2000 |
-| OS3 | SpriteSetUp: CLUT row 0xA1 | Magic115_OrbitStart 2000, Magic115_MoteStart 2000 |
-| OS4 | OrbitStart: +9 0xFE | Magic115_OrbitStart 2000 |
-| CI1 | Circle: angle & 0x1F | Magic115_Orbit 665, Magic115_OrbitFade 644 |
-| CI2 | Circle: the angle not read again for the cosine | Magic115_OrbitFade 3 |
-| CI3 | Circle: x 2 | Magic115_Orbit 1997, Magic115_OrbitFade 2000 |
-| CI4 | Circle: the owner read before the sine | Magic115_Orbit 73, Magic115_OrbitFade 82 |
-| OB1 | Orbit: a mote every fourth step | Magic115_Orbit 105 |
-| OB2 | Orbit: the mote delay + 3 | Magic115_Orbit 1270 |
-| OB3 | Orbit: the owner +0xB not counted | Magic115_Orbit 1270 |
-| OB4 | Orbit: the end at 0x3F | Magic115_Orbit 554 |
-| OB5 | Orbit: bit 0x10 | Magic115_Orbit 394 |
-| OB6 | Orbit: the mote +1 0 | Magic115_Orbit 1270 |
-| OF1 | OrbitFade: red down 3 | Magic115_OrbitFade 185 |
-| OF2 | OrbitFade: red 0x81 | Magic115_OrbitFade 2000 |
-| MR1 | MoteRun: phases 1 and 2 swapped | Magic115_MoteRun 985 |
-| MST1 | MoteStart: animation 2 | Magic115_MoteStart 2000 |
-| MTK1 | MoteTick: on by one | Magic115_MoteTick 1328 |
-| MTK2 | MoteTick: the first tick tested | Magic115_MoteTick 660 |
-| MF1 | MoteFade: red 0x81 | Magic115_MoteFade 2000 |
+| GL1 | Glow: tpage 0x56 | FireWhip_DrawBeamGlow 2000 |
+| GL2 | Glow: outer narrowing x 4 | FireWhip_DrawBeamGlow 838 |
+| GL3 | Glow: outer colour 2 | FireWhip_DrawBeamGlow 1481 |
+| GL4 | Glow: first outer point -0x40000 | FireWhip_DrawBeamGlow 2000 |
+| GL5 | Glow: grey +9 x 5 | FireWhip_DrawBeamGlow 1479 |
+| GL6 | Glow: the vertex copy a2 from ba | FireWhip_DrawBeamGlow 539 |
+| SR1 | SpriteRun: bank 0x8E3581 | FireWhip_SpriteRun 2000 |
+| SR2 | SpriteRun: bank after 0x8B3581 | FireWhip_SpriteRun 2000 |
+| SS1 | SpriteStart: CLUT row 0x1B | FireWhip_SpriteStart 2000 |
+| SS2 | SpriteStart: flip +8 & 1 | FireWhip_SpriteStart 1998 |
+| SS3 | SpriteStart: animation 1 | FireWhip_SpriteStart 2000 |
+| ST1 | SpriteTick: inverted | FireWhip_SpriteTick 2000 |
+| RY1 | Rays: from +9 0x1A | FireWhip_DrawRays 356 |
+| RY2 | Rays: nearer row from direction 1 | FireWhip_DrawRays 305 |
+| RY3 | Rays: radius & 0xF | FireWhip_DrawRays 290 |
+| RY4 | Rays: grey 0x81 - r x 16 | FireWhip_DrawRays 1270 |
+| RY5 | Rays: the far point sine and cosine swapped | FireWhip_DrawRays 1270 |
+| RY6 | Rays: the line linked as 0x1C | FireWhip_DrawRays 1270 |
+| RY7 | Rays: the task read before the matrix | FireWhip_DrawRays 33 |
+| PR1 | RayMatrix: axes swapped | FireWhip_PushRayMatrix 2000 |
+| PR2 | RayMatrix: offset 0xB000 | FireWhip_PushRayMatrix 2000 |
+| PR3 | RayMatrix: height + 0x2C0 | FireWhip_PushRayMatrix 2000 |
+| MT1 | 115 Task: TintUp and TintDown swapped | Remedy_Task 1034 |
+| MS1 | 115 Start: the source read again for the tint | Remedy_Start 83 |
+| MS2 | 115 Start: the child owned by the owner | Remedy_Start 1751 |
+| MS3 | 115 Start: fifteen CLUT entries | Remedy_Start 2000 |
+| MS4 | 115 Start: the first entry keeps its bit | Remedy_Start 1003 |
+| MS5 | 115 Start: tint alpha 0 | Remedy_Start 2000 |
+| MS6 | 115 Start: +0xB 2 | Remedy_Start 2000 |
+| TU1 | TintUp: on from 7 | Remedy_TintUp 459 |
+| TU2 | TintUp: green +9 << 2 | Remedy_TintUp 1995 |
+| TD1 | TintDown: on even frames | Remedy_TintDown 2000 |
+| TD2 | TintDown: green tested | Remedy_TintDown 485 |
+| TD3 | TintDown: the next record released | Remedy_TintDown 481 |
+| MC1 | 115 ChildTask: kinds swapped | Remedy_ChildTask 2000 |
+| OR1 | OrbitRun: the screen point without the +0 test | Remedy_OrbitRun 740 |
+| OR2 | OrbitRun: the bank not restored | Remedy_OrbitRun 2000 |
+| OR3 | OrbitRun: the screen point with the engine's bank | Remedy_OrbitRun 740 |
+| OS1 | OrbitStart: height + 0x2C1 | Remedy_OrbitStart 1997 |
+| OS2 | SpriteSetUp: +0x48 2 | Remedy_OrbitStart 2000, Remedy_MoteStart 2000 |
+| OS3 | SpriteSetUp: CLUT row 0xA1 | Remedy_OrbitStart 2000, Remedy_MoteStart 2000 |
+| OS4 | OrbitStart: +9 0xFE | Remedy_OrbitStart 2000 |
+| CI1 | Circle: angle & 0x1F | Remedy_Orbit 665, Remedy_OrbitFade 644 |
+| CI2 | Circle: the angle not read again for the cosine | Remedy_OrbitFade 3 |
+| CI3 | Circle: x 2 | Remedy_Orbit 1997, Remedy_OrbitFade 2000 |
+| CI4 | Circle: the owner read before the sine | Remedy_Orbit 73, Remedy_OrbitFade 82 |
+| OB1 | Orbit: a mote every fourth step | Remedy_Orbit 105 |
+| OB2 | Orbit: the mote delay + 3 | Remedy_Orbit 1270 |
+| OB3 | Orbit: the owner +0xB not counted | Remedy_Orbit 1270 |
+| OB4 | Orbit: the end at 0x3F | Remedy_Orbit 554 |
+| OB5 | Orbit: bit 0x10 | Remedy_Orbit 394 |
+| OB6 | Orbit: the mote +1 0 | Remedy_Orbit 1270 |
+| OF1 | OrbitFade: red down 3 | Remedy_OrbitFade 185 |
+| OF2 | OrbitFade: red 0x81 | Remedy_OrbitFade 2000 |
+| MR1 | MoteRun: phases 1 and 2 swapped | Remedy_MoteRun 985 |
+| MST1 | MoteStart: animation 2 | Remedy_MoteStart 2000 |
+| MTK1 | MoteTick: on by one | Remedy_MoteTick 1328 |
+| MTK2 | MoteTick: the first tick tested | Remedy_MoteTick 660 |
+| MF1 | MoteFade: red 0x81 | Remedy_MoteFade 2000 |
 | K1 | 117 Task: Brighten and Dim swapped | Magic117_Task 1013 |
 | K2 | TintSet: the source read once | Magic117_TintSet 30 |
 | K3 | TintSet: three pulses | Magic117_TintSet 2000 |
@@ -389,8 +389,8 @@ Counts are this worktree's.
 | K9 | Darken: brighter | Magic117_Darken 2000 |
 | K10 | Lighten: the actor flashed | Magic117_Lighten 411 |
 | K11 | Lighten: the tint not released | Magic117_Lighten 455 |
-| BC2b | Core: widening below 0x22 (BC2 near variant) | Magic114_DrawBeamCore 85 |
-| BS6b | Strip: narrowing below 10 (BS6 near variant) | Magic114_DrawBeamStrip 120 |
+| BC2b | Core: widening below 0x22 (BC2 near variant) | FireWhip_DrawBeamCore 85 |
+| BS6b | Strip: narrowing below 10 (BS6 near variant) | FireWhip_DrawBeamStrip 120 |
 
 **The two equivalent mutants.** BC2 moves the core's widening bound from
 `d < 0x20` to `d < 0x21`: at d = 0x20 the widened value `0x20 << 14` is
@@ -408,7 +408,7 @@ matching frame at once). A first run on a seed one step off the count edges
 refused G2 in 4 rounds; the seeds were moved to the edges (431 now) and the
 whole set run again.
 
-**Re-run 2026-09-26 on the kFlag-fixed harness ([`magic_harness.md`](magic_harness.md) §8): 16 controls in the affected functions, 16 refused** (`Magic114_SpriteTick`, `Magic115_Orbit`, `_OrbitFade`, `_MoteTick`, `_MoteFade`: ST1, CI1..CI4, OB1..OB6, OF1, OF2, MTK1, MTK2, MF1), each by a count in the function or functions its plant touches, as before. Thinnest: CI2 3 rounds, CI4 73 / 82, OB1 105. Selected: every control whose plant lies in one of the group's section-8 functions (the CI rows plant in `Magic115_Circle`, which Orbit and OrbitFade share); the rest of the table plants outside them and stands without a re-run. The plants are the original round's own (its scratch script's anchors and edits, each anchor checked unique); OF1's anchor, found twice now (MoteFade has the same line), was lengthened by the function's header - the same edit. Each: plant, rebuild (the file checked recompiled), `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW=magic_s26`, restore, rebuild; then the clean self-test, 0 mismatches, exit 0 (`BOF3X_SHADOW='*'`: exit 0). No fuzz change; no equivalent mutant among them.
+**Re-run 2026-09-26 on the kFlag-fixed harness ([`magic_harness.md`](magic_harness.md) §8): 16 controls in the affected functions, 16 refused** (`FireWhip_SpriteTick`, `Remedy_Orbit`, `_OrbitFade`, `_MoteTick`, `_MoteFade`: ST1, CI1..CI4, OB1..OB6, OF1, OF2, MTK1, MTK2, MF1), each by a count in the function or functions its plant touches, as before. Thinnest: CI2 3 rounds, CI4 73 / 82, OB1 105. Selected: every control whose plant lies in one of the group's section-8 functions (the CI rows plant in `Remedy_Circle`, which Orbit and OrbitFade share); the rest of the table plants outside them and stands without a re-run. The plants are the original round's own (its scratch script's anchors and edits, each anchor checked unique); OF1's anchor, found twice now (MoteFade has the same line), was lengthened by the function's header - the same edit. Each: plant, rebuild (the file checked recompiled), `BOF3X_SELFTEST_ONLY=1 BOF3X_SHADOW=magic_s26`, restore, rebuild; then the clean self-test, 0 mismatches, exit 0 (`BOF3X_SHADOW='*'`: exit 0). No fuzz change; no equivalent mutant among them.
 
 ## 7. What nothing reached
 
@@ -428,18 +428,18 @@ Described, not numbered, nothing fixed:
 
 - **Every dispatcher's index is unchecked**: the four stack tables (+1) and
   the seven `.data` tables, which lie back to back, so an index one past a
-  table runs the next table's first handler (`Magic115_MotePhases` runs on
+  table runs the next table's first handler (`Remedy_MotePhases` runs on
   into MAGIC118's). Nothing seen here steps one past; ours aborts.
 - **`BattleTask_Create`'s 0xFF (no free slot) is not checked** by
-  `Magic114_Launch`, `_TrailSpawn` (twice), `Magic115_Start` or
-  `Magic115_Orbit`: each then writes its child's fields at slot 255,
+  `FireWhip_Launch`, `_TrailSpawn` (twice), `Remedy_Start` or
+  `Remedy_Orbit`: each then writes its child's fields at slot 255,
   `0x93A000 + 0xFF x 0x84` = `0x94237C..`, past the 48 slots. Ours does the
   same.
-- **`Magic114_DrawTriangle` indexes the caller's eight keys by +0xB read
+- **`FireWhip_DrawTriangle` indexes the caller's eight keys by +0xB read
   after its projection**: an index of 8 or more writes past the ring's frame
   array. The ring sets +0xB to 0..7 just before, and nothing between moves it
   in play.
-- **`Magic114_DrawRays` passes `MapView_LinkPrimAt` a dword whose upper three
+- **`FireWhip_DrawRays` passes `MapView_LinkPrimAt` a dword whose upper three
   bytes are stack garbage** (only its low byte, 0 or 0xFE, is set). The callee
   reads the low byte signed, so nothing follows from it.
 - **The tint record indices** (+0xA in MAGIC115, +0xB in MAGIC117) are the

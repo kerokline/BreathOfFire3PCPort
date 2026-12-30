@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s26.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_114.h"
+#include "game/magic/fire_whip.h"
 
 #include <cstdint>
 
@@ -162,21 +162,21 @@ void VertexOffset(unsigned k, const unsigned char* s) {
 #define S26_EXPORT extern "C" __attribute__((disable_tail_calls))
 
 // original 0x4D7960: the kind-2 task. A draw mode (tpage 0x35) committed to
-// slot 3; while +0 and +1 are set, the ring (Magic114_DrawRing); a
+// slot 3; while +0 and +1 are set, the ring (FireWhip_DrawRing); a
 // seven-entry stack table by +1, unchecked; the draw mode again.
-S26_EXPORT void __cdecl Magic114_Task(void) {
-    static constexpr std::uint32_t kPhases[7] = {addr::Magic114_Start, addr::Magic114_Grow,   addr::Magic114_Hold,
-                                                 addr::Magic114_Launch, addr::Magic114_Rays,  addr::Magic114_Shrink,
-                                                 addr::Magic114_End};
+S26_EXPORT void __cdecl FireWhip_Task(void) {
+    static constexpr std::uint32_t kPhases[7] = {addr::FireWhip_Start, addr::FireWhip_Grow,   addr::FireWhip_Hold,
+                                                 addr::FireWhip_Launch, addr::FireWhip_Rays,  addr::FireWhip_Shrink,
+                                                 addr::FireWhip_End};
     DrawMode(0x35);
     MH_CALL(Gfx_CommitPrim)(3, 0xC);
     unsigned char* s = Sc();
     if (s[0] != 0 && s[1] != 0) {
-        Call0(addr::Magic114_DrawRing);
+        Call0(addr::FireWhip_DrawRing);
         s = Sc();
     }
     const unsigned phase = s[1];
-    if (phase >= 7) PastTable("Magic114_Task", phase, 7);
+    if (phase >= 7) PastTable("FireWhip_Task", phase, 7);
     magic_harness::Phase(kPhases[phase])();
     DrawMode(0x35);
     MH_CALL(Gfx_CommitPrim)(3, 0xC);
@@ -185,7 +185,7 @@ S26_EXPORT void __cdecl Magic114_Task(void) {
 // original 0x4D7A00: CLUT row 2 from its source with the STP bit, row 26 from
 // its source as it is, Gfx_ClutStripDirty; sound 0x100; the owner's direction
 // byte and position; +0xA 0, +1 on.
-S26_EXPORT void __cdecl Magic114_Start(void) {
+S26_EXPORT void __cdecl FireWhip_Start(void) {
     for (unsigned k = 0; k < 0x100; ++k) {
         Gfx_ClutStrip[0x200 + k] = static_cast<unsigned short>(Gfx_ClutStripSource[0x200 + k] | 0x8000);
         Gfx_ClutStrip[0x1A00 + k] = Gfx_ClutStripSource[0x1A00 + k];
@@ -201,7 +201,7 @@ S26_EXPORT void __cdecl Magic114_Start(void) {
 }
 
 // original 0x4D7AA0: the ring's size +0xA up; past 0x20 +1 on and +9 0.
-S26_EXPORT void __cdecl Magic114_Grow(void) {
+S26_EXPORT void __cdecl FireWhip_Grow(void) {
     Inc(Sc()[0xA]);
     unsigned char* const s = Sc();
     if (s[0xA] > 0x20) {
@@ -211,7 +211,7 @@ S26_EXPORT void __cdecl Magic114_Grow(void) {
 }
 
 // original 0x4D7AD0: +9 up; past 0x20 +1 on and +9 0.
-S26_EXPORT void __cdecl Magic114_Hold(void) {
+S26_EXPORT void __cdecl FireWhip_Hold(void) {
     Inc(Sc()[9]);
     unsigned char* const s = Sc();
     if (s[9] > 0x20) {
@@ -223,7 +223,7 @@ S26_EXPORT void __cdecl Magic114_Hold(void) {
 // original 0x4D7B00: +9 up; from 0x20 on: +1 on, sound 0x101, and a kind-1
 // child (task 7) with +1 0, the owner's direction byte and the owner as its
 // owner.
-S26_EXPORT void __cdecl Magic114_Launch(void) {
+S26_EXPORT void __cdecl FireWhip_Launch(void) {
     Inc(Sc()[9]);
     unsigned char* const s = Sc();
     if (s[9] < 0x20) return;
@@ -238,18 +238,18 @@ S26_EXPORT void __cdecl Magic114_Launch(void) {
 }
 
 // original 0x4D7B70: +9 down; at 0 +1 on; else the rays (a tail jmp).
-S26_EXPORT void __cdecl Magic114_Rays(void) {
+S26_EXPORT void __cdecl FireWhip_Rays(void) {
     Dec(Sc()[9]);
     unsigned char* const s = Sc();
     if (s[9] == 0) {
         Inc(s[1]);
         return;
     }
-    Call0(addr::Magic114_DrawRays);
+    Call0(addr::FireWhip_DrawRays);
 }
 
 // original 0x4D7BA0: the ring's size +0xA down; at 0 +1 on and +9 0x40.
-S26_EXPORT void __cdecl Magic114_Shrink(void) {
+S26_EXPORT void __cdecl FireWhip_Shrink(void) {
     Dec(Sc()[0xA]);
     unsigned char* const s = Sc();
     if (s[0xA] == 0) {
@@ -260,7 +260,7 @@ S26_EXPORT void __cdecl Magic114_Shrink(void) {
 
 // original 0x4D7BD0 (also MAGIC054's and MAGIC113's): +9 down; at 0 the
 // target's flag 0x40, the done flag, and the task freed (a tail jmp).
-S26_EXPORT void __cdecl Magic114_End(void) {
+S26_EXPORT void __cdecl FireWhip_End(void) {
     Dec(Sc()[9]);
     if (Sc()[9] != 0) return;
     MH_CALL(Battle_SetTargetFlag40)(TargetByte());
@@ -269,28 +269,28 @@ S26_EXPORT void __cdecl Magic114_End(void) {
 }
 
 // original 0x4D7C10: the ring - under the owner's matrix, eight triangles
-// (Magic114_DrawTriangle, +0xB its index), each from two points of
-// Magic114_RingOffsets (by index & 3) scaled by the size +0xA and turned by
+// (FireWhip_DrawTriangle, +0xB its index), each from two points of
+// FireWhip_RingOffsets (by index & 3) scaled by the size +0xA and turned by
 // the direction byte; then linked by their depths at the owner's position
 // (MagicFx_LinkByDepth: eight of 0x34 bytes, bias 2), the matrix popped.
-S26_EXPORT void __cdecl Magic114_DrawRing(void) {
-    Call0(addr::Magic114_PushMatrix);
+S26_EXPORT void __cdecl FireWhip_DrawRing(void) {
+    Call0(addr::FireWhip_PushMatrix);
     const std::uint32_t prims = Key(Gfx_PacketNext);
     int keys[8] = {};
     for (unsigned i = 0; i < 8; ++i) {
         const unsigned row = (i & 3) * 2;
         unsigned char* s = Sc();
-        rv::Store(rv::As<records::BattleTask>(s)->step_x, MulL(Magic114_RingOffsets[row], s[0xA]));
-        rv::Store(rv::As<records::BattleTask>(s)->step_z, MulL(Magic114_RingOffsets[row + 1], s[0xA]));
+        rv::Store(rv::As<records::BattleTask>(s)->step_x, MulL(FireWhip_RingOffsets[row], s[0xA]));
+        rv::Store(rv::As<records::BattleTask>(s)->step_z, MulL(FireWhip_RingOffsets[row + 1], s[0xA]));
         Turn();
         s = Sc();
         rv::Store(rv::As<records::BattleTask>(s)->x, rv::As<records::BattleTask>(s)->step_x);
         rv::Store(rv::As<records::BattleTask>(s)->z, rv::As<records::BattleTask>(s)->step_z);
-        rv::Store(rv::As<records::BattleTask>(s)->step_x, MulL(Magic114_RingOffsets[row + 2], s[0xA]));
-        rv::Store(rv::As<records::BattleTask>(s)->step_z, MulL(Magic114_RingOffsets[row + 3], s[0xA]));
+        rv::Store(rv::As<records::BattleTask>(s)->step_x, MulL(FireWhip_RingOffsets[row + 2], s[0xA]));
+        rv::Store(rv::As<records::BattleTask>(s)->step_z, MulL(FireWhip_RingOffsets[row + 3], s[0xA]));
         Turn();
         Sc()[0xB] = static_cast<unsigned char>(i);
-        MH_AT(void (__cdecl*)(int*), addr::Magic114_DrawTriangle)(keys);
+        MH_AT(void (__cdecl*)(int*), addr::FireWhip_DrawTriangle)(keys);
     }
     const unsigned char* const owner = Owner();
     MH_CALL(MagicFx_LinkByDepth)(static_cast<unsigned>(rv::As<records::SpriteHead>(owner)->x), static_cast<unsigned>(rv::As<records::SpriteHead>(owner)->z), keys,
@@ -306,7 +306,7 @@ S26_EXPORT void __cdecl Magic114_DrawRing(void) {
 // is 0 and (Frame_Counter >> 1 ^ index) & 3 is 0 for index 4..7 in phase 2;
 // in phases 3 and 4 indices 1, 2, 5 and 6 fade one vertex by +9; then
 // Gfx_PacketNext on by 0x34.
-S26_EXPORT void __cdecl Magic114_DrawTriangle(int* keys) {
+S26_EXPORT void __cdecl FireWhip_DrawTriangle(int* keys) {
     unsigned char* const p = Gfx_PacketNext;
     MH_CALL(Gpu_SetPolyG3)(p);
     unsigned char* s = Sc();
@@ -382,7 +382,7 @@ S26_EXPORT void __cdecl Magic114_DrawTriangle(int* keys) {
 
 // original 0x4D8000: the matrix pushed at the owner's position (height word
 // +0x3E + 0x200 halved), turned about z by ((+0xA & 0x1F) - 2) << 7.
-S26_EXPORT void __cdecl Magic114_PushMatrix(void) {
+S26_EXPORT void __cdecl FireWhip_PushMatrix(void) {
     MH_CALL(Gte_PushMatrix)();
     const unsigned size = Sc()[0xA];
     const unsigned char* const owner = Owner();
@@ -396,33 +396,33 @@ S26_EXPORT void __cdecl Magic114_PushMatrix(void) {
 }
 
 // original 0x4D80C0: the child's kind-1 task (parameter 7), a jmp through
-// Magic114_ChildKinds (three entries) by +1, unchecked.
-S26_EXPORT void __cdecl Magic114_ChildTask(void) {
-    static constexpr std::uint32_t kKinds[3] = {addr::Magic114_TrailRun, addr::Magic114_BeamRun, addr::Magic114_SpriteRun};
+// FireWhip_ChildKinds (three entries) by +1, unchecked.
+S26_EXPORT void __cdecl FireWhip_ChildTask(void) {
+    static constexpr std::uint32_t kKinds[3] = {addr::FireWhip_TrailRun, addr::FireWhip_BeamRun, addr::FireWhip_SpriteRun};
     const unsigned kind = Sc()[1];
-    if (kind >= 3) PastTable("Magic114_ChildTask", kind, 3);
+    if (kind >= 3) PastTable("FireWhip_ChildTask", kind, 3);
     magic_harness::Phase(kKinds[kind])();
 }
 
-// original 0x4D80E0: the trail child, a jmp through Magic114_TrailPhases (two
+// original 0x4D80E0: the trail child, a jmp through FireWhip_TrailPhases (two
 // entries) by +2, unchecked.
-S26_EXPORT void __cdecl Magic114_TrailRun(void) {
-    static constexpr std::uint32_t kPhases[2] = {addr::Magic114_TrailAim, addr::Magic114_TrailSpawn};
+S26_EXPORT void __cdecl FireWhip_TrailRun(void) {
+    static constexpr std::uint32_t kPhases[2] = {addr::FireWhip_TrailAim, addr::FireWhip_TrailSpawn};
     const unsigned phase = Sc()[2];
-    if (phase >= 2) PastTable("Magic114_TrailRun", phase, 2);
+    if (phase >= 2) PastTable("FireWhip_TrailRun", phase, 2);
     magic_harness::Phase(kPhases[phase])();
 }
 
 // original 0x4D8100: the task at the centre of the target's side
 // (MagicFx_CenterOnSide), its height word into +0x14; +0xC / +0x10
-// Magic114_RingOffsets[4] and [5] << 5, turned; the position the owner's
+// FireWhip_RingOffsets[4] and [5] << 5, turned; the position the owner's
 // moved by them, the height the owner's + 0x200; +0xA and +9 0, +2 on.
-S26_EXPORT void __cdecl Magic114_TrailAim(void) {
+S26_EXPORT void __cdecl FireWhip_TrailAim(void) {
     MH_CALL(MagicFx_CenterOnSide)();
     unsigned char* s = Sc();
     rv::Store(rv::As<records::BattleTask>(s)->step_y, S16(s + 0x3E));
-    rv::Store(rv::As<records::BattleTask>(s)->step_x, Shl(Magic114_RingOffsets[4], 5));
-    rv::Store(rv::As<records::BattleTask>(s)->step_z, Shl(Magic114_RingOffsets[5], 5));
+    rv::Store(rv::As<records::BattleTask>(s)->step_x, Shl(FireWhip_RingOffsets[4], 5));
+    rv::Store(rv::As<records::BattleTask>(s)->step_z, Shl(FireWhip_RingOffsets[5], 5));
     Turn();
     unsigned char* owner = Owner();
     s = Sc();
@@ -438,13 +438,13 @@ S26_EXPORT void __cdecl Magic114_TrailAim(void) {
     Inc(Sc()[2]);
 }
 
-// original 0x4D81A0: the trail drawn (Magic114_DrawTrail); a sprite child
+// original 0x4D81A0: the trail drawn (FireWhip_DrawTrail); a sprite child
 // (task 7, +1 2) at the trail's end (+0xC / +0x10 plus Field_Kind2X / Z,
 // height +0x14); on the first frame (+9 0) the beam child too (task 7, +1 1,
 // with this task's direction, offsets and height, +9 0x10, +0xB 0); +9 up, and
 // past 0xC the task freed.
-S26_EXPORT void __cdecl Magic114_TrailSpawn(void) {
-    Call0(addr::Magic114_DrawTrail);
+S26_EXPORT void __cdecl FireWhip_TrailSpawn(void) {
+    Call0(addr::FireWhip_DrawTrail);
     {
         const unsigned slot = NewTask(7);
         const std::int32_t kx = Field_Kind2X;
@@ -484,7 +484,7 @@ S26_EXPORT void __cdecl Magic114_TrailSpawn(void) {
 // transparent) from the task's position turned by (0, -0x1000) and (0,
 // 0x1000) to the far end (0x28000, (5 - +9) << 17) and ((7 - +9) x 3 << 15)
 // past Field_Kind2X / Z; dark red to orange; linked at the end point.
-S26_EXPORT void __cdecl Magic114_DrawTrail(void) {
+S26_EXPORT void __cdecl FireWhip_DrawTrail(void) {
     unsigned char* s = Sc();
     SetL(s + 0x10, (5u - s[9]) << 0x11);
     SetL(Sc() + 0xC, 0x28000);
@@ -533,26 +533,26 @@ S26_EXPORT void __cdecl Magic114_DrawTrail(void) {
     MH_CALL(MapView_LinkPrimAt)(static_cast<std::uint32_t>(x), static_cast<std::uint32_t>(z), 0, 0x44);
 }
 
-// original 0x4D8530: the beam child, a call through Magic114_BeamPhases (three
+// original 0x4D8530: the beam child, a call through FireWhip_BeamPhases (three
 // entries) by +2, unchecked; then while +0 and +2 are set its glow, its
 // textured strip (semi-transparency mode +0xB) and its core (a tail jmp).
-S26_EXPORT void __cdecl Magic114_BeamRun(void) {
-    static constexpr std::uint32_t kPhases[3] = {addr::Magic114_BeamWait, addr::Magic114_BeamGrow, addr::Magic114_BeamFade};
+S26_EXPORT void __cdecl FireWhip_BeamRun(void) {
+    static constexpr std::uint32_t kPhases[3] = {addr::FireWhip_BeamWait, addr::FireWhip_BeamGrow, addr::FireWhip_BeamFade};
     const unsigned phase = Sc()[2];
-    if (phase >= 3) PastTable("Magic114_BeamRun", phase, 3);
+    if (phase >= 3) PastTable("FireWhip_BeamRun", phase, 3);
     magic_harness::Phase(kPhases[phase])();
     const unsigned char* const s = Sc();
     if (s[0] == 0 || s[2] == 0) return;
-    Call0(addr::Magic114_DrawBeamGlow);
+    Call0(addr::FireWhip_DrawBeamGlow);
     const unsigned abr = Sc()[0xB];
-    MH_AT(void (__cdecl*)(unsigned), addr::Magic114_DrawBeamStrip)(abr);
-    Call0(addr::Magic114_DrawBeamCore);
+    MH_AT(void (__cdecl*)(unsigned), addr::FireWhip_DrawBeamStrip)(abr);
+    Call0(addr::FireWhip_DrawBeamCore);
 }
 
 // original 0x4D8570: +9 down; at 0 sound 0x102, the position the offsets past
 // Field_Kind2X / Z, +0xB 0, +9 0x10, the length +0x14 and the scroll +0x20 0,
 // +2 on.
-S26_EXPORT void __cdecl Magic114_BeamWait(void) {
+S26_EXPORT void __cdecl FireWhip_BeamWait(void) {
     Dec(Sc()[9]);
     if (Sc()[9] != 0) return;
     MH_CALL(Sound_PlayById)(0x102);
@@ -569,7 +569,7 @@ S26_EXPORT void __cdecl Magic114_BeamWait(void) {
 
 // original 0x4D8600: the scroll +0x20 down 5; at length 0x30 the target's flag
 // 0x10; the length +0x14 up 2, and at 0xC0 +0xB 1 (additive) and +2 on.
-S26_EXPORT void __cdecl Magic114_BeamGrow(void) {
+S26_EXPORT void __cdecl FireWhip_BeamGrow(void) {
     unsigned char* s = Sc();
     rv::Store(rv::As<records::BattleTask>(s)->work_20, AddL(rv::As<records::BattleTask>(s)->work_20, -5));
     s = Sc();
@@ -587,7 +587,7 @@ S26_EXPORT void __cdecl Magic114_BeamGrow(void) {
 
 // original 0x4D8660: the scroll down 5, the length up 2, +9 down; at 0 the
 // task freed (a tail jmp).
-S26_EXPORT void __cdecl Magic114_BeamFade(void) {
+S26_EXPORT void __cdecl FireWhip_BeamFade(void) {
     unsigned char* s = Sc();
     rv::Store(rv::As<records::BattleTask>(s)->work_20, AddL(rv::As<records::BattleTask>(s)->work_20, -5));
     s = Sc();
@@ -603,7 +603,7 @@ S26_EXPORT void __cdecl Magic114_BeamFade(void) {
 // the next - each turned from (width, depth) - v scrolling with +0x20 over
 // 0xBC rows, grey pulsing with Frame_Counter (while +2 is below 2) or +9 x 10;
 // committed to slot 3.
-S26_EXPORT void __cdecl Magic114_DrawBeamCore(void) {
+S26_EXPORT void __cdecl FireWhip_DrawBeamCore(void) {
     DrawMode(0xB5);
     MH_CALL(Gfx_CommitPrim)(3, 0xC);
     SetL(Sc() + 0xC, 0x80000);
@@ -681,7 +681,7 @@ S26_EXPORT void __cdecl Magic114_DrawBeamCore(void) {
 // original 0x4D8A60: the beam's strip, as the core with tpage 0x95 |
 // (abr & 3) << 5 and semi-transparency mode abr (a byte) to slot 5, u from
 // the step (i & 0xF) x 12 + 0x40 on a strip 0xC4 wide, v 0 .. 0xB, grey +9 x 8.
-S26_EXPORT void __cdecl Magic114_DrawBeamStrip(unsigned abr_arg) {
+S26_EXPORT void __cdecl FireWhip_DrawBeamStrip(unsigned abr_arg) {
     const unsigned abr = abr_arg & 0xFF;
     DrawMode(((abr & 3) << 5) | 0x95);
     MH_CALL(Gfx_CommitPrim)(5, 0xC);
@@ -753,7 +753,7 @@ S26_EXPORT void __cdecl Magic114_DrawBeamStrip(unsigned abr_arg) {
 // points turned from (-0x30000, depth) and (-0x50000, depth) - narrowing over
 // the last eight steps - grey +9 x 4 at the inner edge, black at the outer;
 // committed to slot 5.
-S26_EXPORT void __cdecl Magic114_DrawBeamGlow(void) {
+S26_EXPORT void __cdecl FireWhip_DrawBeamGlow(void) {
     DrawMode(0x55);
     MH_CALL(Gfx_CommitPrim)(5, 0xC);
     SetL(Sc() + 0xC, 0xFFFD0000u);
@@ -827,12 +827,12 @@ S26_EXPORT void __cdecl Magic114_DrawBeamGlow(void) {
 }
 
 // original 0x4D90D0: the sprite child, with the effects' frame-offset table:
-// a call through Magic114_SpritePhases (two entries) by +2, unchecked.
-S26_EXPORT void __cdecl Magic114_SpriteRun(void) {
-    static constexpr std::uint32_t kPhases[2] = {addr::Magic114_SpriteStart, addr::Magic114_SpriteTick};
+// a call through FireWhip_SpritePhases (two entries) by +2, unchecked.
+S26_EXPORT void __cdecl FireWhip_SpriteRun(void) {
+    static constexpr std::uint32_t kPhases[2] = {addr::FireWhip_SpriteStart, addr::FireWhip_SpriteTick};
     SetL(Mem(::bof3::Img(BattleE2_AnimSet_addr)), ::bof3::Img(0x8E3580));
     const unsigned phase = Sc()[2];
-    if (phase >= 2) PastTable("Magic114_SpriteRun", phase, 2);
+    if (phase >= 2) PastTable("FireWhip_SpriteRun", phase, 2);
     magic_harness::Phase(kPhases[phase])();
     SetL(Mem(::bof3::Img(BattleE2_AnimSet_addr)), ::bof3::Img(0x8B3580));
 }
@@ -840,7 +840,7 @@ S26_EXPORT void __cdecl Magic114_SpriteRun(void) {
 // original 0x4D9100: the sprite set up (texture slot 0x1D, CLUT row 0x1A,
 // flip from the direction byte), +9 0, +2 on, animation 0, and its screen
 // point (a tail jmp to Sprite_UpdateScreen).
-S26_EXPORT void __cdecl Magic114_SpriteStart(void) {
+S26_EXPORT void __cdecl FireWhip_SpriteStart(void) {
     unsigned char* const s = Sc();
     s[0x25] = 0x1D;
     Sc()[0x26] = 0;
@@ -862,7 +862,7 @@ S26_EXPORT void __cdecl Magic114_SpriteStart(void) {
 
 // original 0x4D9180: the sprite's script ticked; at its end the task freed,
 // else its screen point (both tail jmps).
-S26_EXPORT void __cdecl Magic114_SpriteTick(void) {
+S26_EXPORT void __cdecl FireWhip_SpriteTick(void) {
     if (MH_CALL(Sprite_ScriptTickOnce)() != 0)
         MH_CALL(BattleTask_FreeCurrent)();
     else
@@ -870,12 +870,12 @@ S26_EXPORT void __cdecl Magic114_SpriteTick(void) {
 }
 
 // original 0x4D91A0: with +9 above 0x18, the rays - under a matrix at the
-// owner (Magic114_PushRayMatrix), 64 lines round a circle of radius
+// owner (FireWhip_PushRayMatrix), 64 lines round a circle of radius
 // (~+9 & 0x1F) x 16, grey 0x80 - radius x 16, semi-transparent, each linked at
 // the task's position one row nearer (-2) when the direction byte is above 1.
-S26_EXPORT void __cdecl Magic114_DrawRays(void) {
+S26_EXPORT void __cdecl FireWhip_DrawRays(void) {
     if (Sc()[9] <= 0x18) return;
-    Call0(addr::Magic114_PushRayMatrix);
+    Call0(addr::FireWhip_PushRayMatrix);
     const unsigned char* const s = Sc();
     const records::BattleTask* const ts = rv::AsConst<records::BattleTask>(s);
     const unsigned radius = static_cast<unsigned char>(~s[9]) & 0x1Fu;
@@ -912,7 +912,7 @@ S26_EXPORT void __cdecl Magic114_DrawRays(void) {
 // original 0x4D9320: the rays' matrix - the task's offset (0xC000, 0) turned,
 // its position the owner's moved by it, the height the owner's + 0x200; the
 // matrix pushed there, turned 0x400 about x (direction byte odd) or y.
-S26_EXPORT void __cdecl Magic114_PushRayMatrix(void) {
+S26_EXPORT void __cdecl FireWhip_PushRayMatrix(void) {
     MH_CALL(Gte_PushMatrix)();
     unsigned char* s = Sc();
     const bool odd = (s[8] & 1) != 0;
@@ -938,33 +938,33 @@ S26_EXPORT void __cdecl Magic114_PushRayMatrix(void) {
     PushMatrixAt(rot, v);
 }
 
-void Magic114_Inject() {
-    BOF3_INJECT(Magic114_Task);
-    BOF3_INJECT(Magic114_Start);
-    BOF3_INJECT(Magic114_Grow);
-    BOF3_INJECT(Magic114_Hold);
-    BOF3_INJECT(Magic114_Launch);
-    BOF3_INJECT(Magic114_Rays);
-    BOF3_INJECT(Magic114_Shrink);
-    BOF3_INJECT(Magic114_End);
-    BOF3_INJECT(Magic114_DrawRing);
-    BOF3_INJECT(Magic114_DrawTriangle);
-    BOF3_INJECT(Magic114_PushMatrix);
-    BOF3_INJECT(Magic114_ChildTask);
-    BOF3_INJECT(Magic114_TrailRun);
-    BOF3_INJECT(Magic114_TrailAim);
-    BOF3_INJECT(Magic114_TrailSpawn);
-    BOF3_INJECT(Magic114_DrawTrail);
-    BOF3_INJECT(Magic114_BeamRun);
-    BOF3_INJECT(Magic114_BeamWait);
-    BOF3_INJECT(Magic114_BeamGrow);
-    BOF3_INJECT(Magic114_BeamFade);
-    BOF3_INJECT(Magic114_DrawBeamCore);
-    BOF3_INJECT(Magic114_DrawBeamStrip);
-    BOF3_INJECT(Magic114_DrawBeamGlow);
-    BOF3_INJECT(Magic114_SpriteRun);
-    BOF3_INJECT(Magic114_SpriteStart);
-    BOF3_INJECT(Magic114_SpriteTick);
-    BOF3_INJECT(Magic114_DrawRays);
-    BOF3_INJECT(Magic114_PushRayMatrix);
+void FireWhip_Inject() {
+    BOF3_INJECT(FireWhip_Task);
+    BOF3_INJECT(FireWhip_Start);
+    BOF3_INJECT(FireWhip_Grow);
+    BOF3_INJECT(FireWhip_Hold);
+    BOF3_INJECT(FireWhip_Launch);
+    BOF3_INJECT(FireWhip_Rays);
+    BOF3_INJECT(FireWhip_Shrink);
+    BOF3_INJECT(FireWhip_End);
+    BOF3_INJECT(FireWhip_DrawRing);
+    BOF3_INJECT(FireWhip_DrawTriangle);
+    BOF3_INJECT(FireWhip_PushMatrix);
+    BOF3_INJECT(FireWhip_ChildTask);
+    BOF3_INJECT(FireWhip_TrailRun);
+    BOF3_INJECT(FireWhip_TrailAim);
+    BOF3_INJECT(FireWhip_TrailSpawn);
+    BOF3_INJECT(FireWhip_DrawTrail);
+    BOF3_INJECT(FireWhip_BeamRun);
+    BOF3_INJECT(FireWhip_BeamWait);
+    BOF3_INJECT(FireWhip_BeamGrow);
+    BOF3_INJECT(FireWhip_BeamFade);
+    BOF3_INJECT(FireWhip_DrawBeamCore);
+    BOF3_INJECT(FireWhip_DrawBeamStrip);
+    BOF3_INJECT(FireWhip_DrawBeamGlow);
+    BOF3_INJECT(FireWhip_SpriteRun);
+    BOF3_INJECT(FireWhip_SpriteStart);
+    BOF3_INJECT(FireWhip_SpriteTick);
+    BOF3_INJECT(FireWhip_DrawRays);
+    BOF3_INJECT(FireWhip_PushRayMatrix);
 }

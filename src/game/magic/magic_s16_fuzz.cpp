@@ -8,7 +8,7 @@
 // the packet pointer and a buffer of the fuzz's own, the scratch words, the
 // three records past the enemies that 0x4BBCE0 reads), a seed per role and a
 // disturbance of the group's cells. Then a check the harness cannot make: the
-// answers (al) of the four allocs and of Magic073_CountReacting.
+// answers (al) of the four allocs and of Vitalize_CountReacting.
 #include <cstdint>
 #include <cstring>
 
@@ -153,54 +153,54 @@ const mh::Clone kClones[] = {
     {"Magic071_SparkleDisc", 0x4BA1B0, 0x22F, kCalls4BA1B0, MH_N(kCalls4BA1B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic071_SparkleDisc)},
     {"Magic071_SparkleAlloc", 0x4BA3E0, 0x4A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic071_SparkleAlloc)},
     {"Magic071_SparkleFree", 0x4BA430, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic071_SparkleFree)},
-    {"Magic072_Task", 0x4BA460, 0x81, kCalls4BA460, MH_N(kCalls4BA460), kImms4BA460, MH_N(kImms4BA460), nullptr, 0, reinterpret_cast<const void*>(&::Magic072_Task)},
-    {"Magic072_Spawn", 0x4BA4F0, 0x14E, kCalls4BA4F0, MH_N(kCalls4BA4F0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_Spawn)},
-    {"Magic072_SparkleDispatch", 0x4BA640, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleDispatch)},
-    {"Magic072_SparkleUpdate", 0x4BA660, 0x8F, kCalls4BA660, MH_N(kCalls4BA660), kImms4BA660, MH_N(kImms4BA660), nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleUpdate)},
-    {"Magic072_SparkleLaunch", 0x4BA6F0, 0x161, kCalls4BA6F0, MH_N(kCalls4BA6F0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleLaunch)},
-    {"Magic072_SparkleRise", 0x4BA860, 0x6C, kCalls4BA860, MH_N(kCalls4BA860), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleRise)},
-    {"Magic072_SparkleFade", 0x4BA8D0, 0x85, kCalls4BA8D0, MH_N(kCalls4BA8D0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleFade)},
-    {"Magic072_SparkleRaysG2", 0x4BA960, 0x185, kCalls4BA960, MH_N(kCalls4BA960), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleRaysG2)},
-    {"Magic072_SparkleRaysG3", 0x4BAAF0, 0x1ED, kCalls4BAAF0, MH_N(kCalls4BAAF0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleRaysG3)},
-    {"Magic072_SparkleDisc", 0x4BACE0, 0x22F, kCalls4BACE0, MH_N(kCalls4BACE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleDisc)},
-    {"Magic072_SparkleAlloc", 0x4BAF10, 0x4A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleAlloc)},
-    {"Magic072_SparkleFree", 0x4BAF60, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic072_SparkleFree)},
-    {"Magic073_Task", 0x4BAF90, 0x61, kCalls4BAF90, MH_N(kCalls4BAF90), kImms4BAF90, MH_N(kImms4BAF90), nullptr, 0, reinterpret_cast<const void*>(&::Magic073_Task)},
-    {"Magic073_Spawn", 0x4BB000, 0x162, kCalls4BB000, MH_N(kCalls4BB000), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_Spawn)},
-    {"Magic073_Wait", 0x4BB170, 0x22, kCalls4BB170, MH_N(kCalls4BB170), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_Wait)},
-    {"Magic073_ActorDispatch", 0x4BB1A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_ActorDispatch)},
-    {"Magic073_ActorTask", 0x4BB1C0, 0x46, nullptr, 0, kImms4BB1C0, MH_N(kImms4BB1C0), nullptr, 0, reinterpret_cast<const void*>(&::Magic073_ActorTask)},
-    {"Magic073_ActorStart", 0x4BB210, 0x15F, kCalls4BB210, MH_N(kCalls4BB210), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_ActorStart)},
+    {"SpellRestore_Task", 0x4BA460, 0x81, kCalls4BA460, MH_N(kCalls4BA460), kImms4BA460, MH_N(kImms4BA460), nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_Task)},
+    {"SpellRestore_Spawn", 0x4BA4F0, 0x14E, kCalls4BA4F0, MH_N(kCalls4BA4F0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_Spawn)},
+    {"SpellRestore_SparkleDispatch", 0x4BA640, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleDispatch)},
+    {"SpellRestore_SparkleUpdate", 0x4BA660, 0x8F, kCalls4BA660, MH_N(kCalls4BA660), kImms4BA660, MH_N(kImms4BA660), nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleUpdate)},
+    {"SpellRestore_SparkleLaunch", 0x4BA6F0, 0x161, kCalls4BA6F0, MH_N(kCalls4BA6F0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleLaunch)},
+    {"SpellRestore_SparkleRise", 0x4BA860, 0x6C, kCalls4BA860, MH_N(kCalls4BA860), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleRise)},
+    {"SpellRestore_SparkleFade", 0x4BA8D0, 0x85, kCalls4BA8D0, MH_N(kCalls4BA8D0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleFade)},
+    {"SpellRestore_SparkleRaysG2", 0x4BA960, 0x185, kCalls4BA960, MH_N(kCalls4BA960), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleRaysG2)},
+    {"SpellRestore_SparkleRaysG3", 0x4BAAF0, 0x1ED, kCalls4BAAF0, MH_N(kCalls4BAAF0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleRaysG3)},
+    {"SpellRestore_SparkleDisc", 0x4BACE0, 0x22F, kCalls4BACE0, MH_N(kCalls4BACE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleDisc)},
+    {"SpellRestore_SparkleAlloc", 0x4BAF10, 0x4A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleAlloc)},
+    {"SpellRestore_SparkleFree", 0x4BAF60, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::SpellRestore_SparkleFree)},
+    {"Vitalize_Task", 0x4BAF90, 0x61, kCalls4BAF90, MH_N(kCalls4BAF90), kImms4BAF90, MH_N(kImms4BAF90), nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_Task)},
+    {"Vitalize_Spawn", 0x4BB000, 0x162, kCalls4BB000, MH_N(kCalls4BB000), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_Spawn)},
+    {"Vitalize_Wait", 0x4BB170, 0x22, kCalls4BB170, MH_N(kCalls4BB170), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_Wait)},
+    {"Vitalize_ActorDispatch", 0x4BB1A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_ActorDispatch)},
+    {"Vitalize_ActorTask", 0x4BB1C0, 0x46, nullptr, 0, kImms4BB1C0, MH_N(kImms4BB1C0), nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_ActorTask)},
+    {"Vitalize_ActorStart", 0x4BB210, 0x15F, kCalls4BB210, MH_N(kCalls4BB210), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_ActorStart)},
     {"ActorFx_WaitStep4", 0x4BB370, 0x18, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::ActorFx_WaitStep4)},
-    {"Magic073_SparkleDispatch", 0x4BB390, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleDispatch)},
-    {"Magic073_SparkleUpdate", 0x4BB3B0, 0x8F, kCalls4BB3B0, MH_N(kCalls4BB3B0), kImms4BB3B0, MH_N(kImms4BB3B0), nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleUpdate)},
-    {"Magic073_SparkleLaunch", 0x4BB440, 0x161, kCalls4BB440, MH_N(kCalls4BB440), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleLaunch)},
-    {"Magic073_SparkleRise", 0x4BB5B0, 0x6C, kCalls4BB5B0, MH_N(kCalls4BB5B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleRise)},
-    {"Magic073_SparkleFade", 0x4BB620, 0x85, kCalls4BB620, MH_N(kCalls4BB620), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleFade)},
-    {"Magic073_SparkleRaysG2", 0x4BB6B0, 0x185, kCalls4BB6B0, MH_N(kCalls4BB6B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleRaysG2)},
-    {"Magic073_SparkleRaysG3", 0x4BB840, 0x1ED, kCalls4BB840, MH_N(kCalls4BB840), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleRaysG3)},
-    {"Magic073_SparkleDisc", 0x4BBA30, 0x22F, kCalls4BBA30, MH_N(kCalls4BBA30), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleDisc)},
-    {"Magic073_SparkleAlloc", 0x4BBC60, 0x4A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleAlloc)},
-    {"Magic073_SparkleFree", 0x4BBCB0, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_SparkleFree)},
-    {"Magic073_CountReacting", 0x4BBCE0, 0x78, kCalls4BBCE0, MH_N(kCalls4BBCE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic073_CountReacting)},
-    {"Magic074_Task", 0x4BBD60, 0x61, kCalls4BBD60, MH_N(kCalls4BBD60), kImms4BBD60, MH_N(kImms4BBD60), nullptr, 0, reinterpret_cast<const void*>(&::Magic074_Task)},
-    {"Magic074_Spawn", 0x4BBDD0, 0x162, kCalls4BBDD0, MH_N(kCalls4BBDD0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_Spawn)},
-    {"Magic074_ActorDispatch", 0x4BBF40, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_ActorDispatch)},
-    {"Magic074_ActorTask", 0x4BBF60, 0x46, nullptr, 0, kImms4BBF60, MH_N(kImms4BBF60), nullptr, 0, reinterpret_cast<const void*>(&::Magic074_ActorTask)},
-    {"Magic074_ActorStart", 0x4BBFB0, 0x15F, kCalls4BBFB0, MH_N(kCalls4BBFB0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_ActorStart)},
+    {"Vitalize_SparkleDispatch", 0x4BB390, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleDispatch)},
+    {"Vitalize_SparkleUpdate", 0x4BB3B0, 0x8F, kCalls4BB3B0, MH_N(kCalls4BB3B0), kImms4BB3B0, MH_N(kImms4BB3B0), nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleUpdate)},
+    {"Vitalize_SparkleLaunch", 0x4BB440, 0x161, kCalls4BB440, MH_N(kCalls4BB440), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleLaunch)},
+    {"Vitalize_SparkleRise", 0x4BB5B0, 0x6C, kCalls4BB5B0, MH_N(kCalls4BB5B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleRise)},
+    {"Vitalize_SparkleFade", 0x4BB620, 0x85, kCalls4BB620, MH_N(kCalls4BB620), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleFade)},
+    {"Vitalize_SparkleRaysG2", 0x4BB6B0, 0x185, kCalls4BB6B0, MH_N(kCalls4BB6B0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleRaysG2)},
+    {"Vitalize_SparkleRaysG3", 0x4BB840, 0x1ED, kCalls4BB840, MH_N(kCalls4BB840), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleRaysG3)},
+    {"Vitalize_SparkleDisc", 0x4BBA30, 0x22F, kCalls4BBA30, MH_N(kCalls4BBA30), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleDisc)},
+    {"Vitalize_SparkleAlloc", 0x4BBC60, 0x4A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleAlloc)},
+    {"Vitalize_SparkleFree", 0x4BBCB0, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_SparkleFree)},
+    {"Vitalize_CountReacting", 0x4BBCE0, 0x78, kCalls4BBCE0, MH_N(kCalls4BBCE0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vitalize_CountReacting)},
+    {"Vigor_Task", 0x4BBD60, 0x61, kCalls4BBD60, MH_N(kCalls4BBD60), kImms4BBD60, MH_N(kImms4BBD60), nullptr, 0, reinterpret_cast<const void*>(&::Vigor_Task)},
+    {"Vigor_Spawn", 0x4BBDD0, 0x162, kCalls4BBDD0, MH_N(kCalls4BBDD0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_Spawn)},
+    {"Vigor_ActorDispatch", 0x4BBF40, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_ActorDispatch)},
+    {"Vigor_ActorTask", 0x4BBF60, 0x46, nullptr, 0, kImms4BBF60, MH_N(kImms4BBF60), nullptr, 0, reinterpret_cast<const void*>(&::Vigor_ActorTask)},
+    {"Vigor_ActorStart", 0x4BBFB0, 0x15F, kCalls4BBFB0, MH_N(kCalls4BBFB0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_ActorStart)},
     {"ActorFx_Tint", 0x4BC110, 0x82, kCalls4BC110, MH_N(kCalls4BC110), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::ActorFx_Tint)},
     {"ActorFx_Untint", 0x4BC1A0, 0xBA, kCalls4BC1A0, MH_N(kCalls4BC1A0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::ActorFx_Untint)},
     {"ActorFx_End", 0x4BC260, 0x31, kCalls4BC260, MH_N(kCalls4BC260), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::ActorFx_End)},
-    {"Magic074_SparkleDispatch", 0x4BC2A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleDispatch)},
-    {"Magic074_SparkleUpdate", 0x4BC2C0, 0x8F, kCalls4BC2C0, MH_N(kCalls4BC2C0), kImms4BC2C0, MH_N(kImms4BC2C0), nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleUpdate)},
-    {"Magic074_SparkleLaunch", 0x4BC350, 0x161, kCalls4BC350, MH_N(kCalls4BC350), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleLaunch)},
-    {"Magic074_SparkleRise", 0x4BC4C0, 0x6C, kCalls4BC4C0, MH_N(kCalls4BC4C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleRise)},
-    {"Magic074_SparkleFade", 0x4BC530, 0x85, kCalls4BC530, MH_N(kCalls4BC530), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleFade)},
-    {"Magic074_SparkleRaysG2", 0x4BC5C0, 0x185, kCalls4BC5C0, MH_N(kCalls4BC5C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleRaysG2)},
-    {"Magic074_SparkleRaysG3", 0x4BC750, 0x1ED, kCalls4BC750, MH_N(kCalls4BC750), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleRaysG3)},
-    {"Magic074_SparkleDisc", 0x4BC940, 0x22F, kCalls4BC940, MH_N(kCalls4BC940), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleDisc)},
-    {"Magic074_SparkleAlloc", 0x4BCB70, 0x4A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleAlloc)},
-    {"Magic074_SparkleFree", 0x4BCBC0, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Magic074_SparkleFree)},
+    {"Vigor_SparkleDispatch", 0x4BC2A0, 0x12, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleDispatch)},
+    {"Vigor_SparkleUpdate", 0x4BC2C0, 0x8F, kCalls4BC2C0, MH_N(kCalls4BC2C0), kImms4BC2C0, MH_N(kImms4BC2C0), nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleUpdate)},
+    {"Vigor_SparkleLaunch", 0x4BC350, 0x161, kCalls4BC350, MH_N(kCalls4BC350), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleLaunch)},
+    {"Vigor_SparkleRise", 0x4BC4C0, 0x6C, kCalls4BC4C0, MH_N(kCalls4BC4C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleRise)},
+    {"Vigor_SparkleFade", 0x4BC530, 0x85, kCalls4BC530, MH_N(kCalls4BC530), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleFade)},
+    {"Vigor_SparkleRaysG2", 0x4BC5C0, 0x185, kCalls4BC5C0, MH_N(kCalls4BC5C0), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleRaysG2)},
+    {"Vigor_SparkleRaysG3", 0x4BC750, 0x1ED, kCalls4BC750, MH_N(kCalls4BC750), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleRaysG3)},
+    {"Vigor_SparkleDisc", 0x4BC940, 0x22F, kCalls4BC940, MH_N(kCalls4BC940), nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleDisc)},
+    {"Vigor_SparkleAlloc", 0x4BCB70, 0x4A, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleAlloc)},
+    {"Vigor_SparkleFree", 0x4BCBC0, 0x2F, nullptr, 0, nullptr, 0, nullptr, 0, reinterpret_cast<const void*>(&::Vigor_SparkleFree)},
 };
 #undef MH_N
 enum : unsigned {
@@ -216,54 +216,54 @@ enum : unsigned {
     kMagic071_SparkleDisc,
     kMagic071_SparkleAlloc,
     kMagic071_SparkleFree,
-    kMagic072_Task,
-    kMagic072_Spawn,
-    kMagic072_SparkleDispatch,
-    kMagic072_SparkleUpdate,
-    kMagic072_SparkleLaunch,
-    kMagic072_SparkleRise,
-    kMagic072_SparkleFade,
-    kMagic072_SparkleRaysG2,
-    kMagic072_SparkleRaysG3,
-    kMagic072_SparkleDisc,
-    kMagic072_SparkleAlloc,
-    kMagic072_SparkleFree,
-    kMagic073_Task,
-    kMagic073_Spawn,
-    kMagic073_Wait,
-    kMagic073_ActorDispatch,
-    kMagic073_ActorTask,
-    kMagic073_ActorStart,
+    kSpellRestore_Task,
+    kSpellRestore_Spawn,
+    kSpellRestore_SparkleDispatch,
+    kSpellRestore_SparkleUpdate,
+    kSpellRestore_SparkleLaunch,
+    kSpellRestore_SparkleRise,
+    kSpellRestore_SparkleFade,
+    kSpellRestore_SparkleRaysG2,
+    kSpellRestore_SparkleRaysG3,
+    kSpellRestore_SparkleDisc,
+    kSpellRestore_SparkleAlloc,
+    kSpellRestore_SparkleFree,
+    kVitalize_Task,
+    kVitalize_Spawn,
+    kVitalize_Wait,
+    kVitalize_ActorDispatch,
+    kVitalize_ActorTask,
+    kVitalize_ActorStart,
     kActorFx_WaitStep4,
-    kMagic073_SparkleDispatch,
-    kMagic073_SparkleUpdate,
-    kMagic073_SparkleLaunch,
-    kMagic073_SparkleRise,
-    kMagic073_SparkleFade,
-    kMagic073_SparkleRaysG2,
-    kMagic073_SparkleRaysG3,
-    kMagic073_SparkleDisc,
-    kMagic073_SparkleAlloc,
-    kMagic073_SparkleFree,
-    kMagic073_CountReacting,
-    kMagic074_Task,
-    kMagic074_Spawn,
-    kMagic074_ActorDispatch,
-    kMagic074_ActorTask,
-    kMagic074_ActorStart,
+    kVitalize_SparkleDispatch,
+    kVitalize_SparkleUpdate,
+    kVitalize_SparkleLaunch,
+    kVitalize_SparkleRise,
+    kVitalize_SparkleFade,
+    kVitalize_SparkleRaysG2,
+    kVitalize_SparkleRaysG3,
+    kVitalize_SparkleDisc,
+    kVitalize_SparkleAlloc,
+    kVitalize_SparkleFree,
+    kVitalize_CountReacting,
+    kVigor_Task,
+    kVigor_Spawn,
+    kVigor_ActorDispatch,
+    kVigor_ActorTask,
+    kVigor_ActorStart,
     kActorFx_Tint,
     kActorFx_Untint,
     kActorFx_End,
-    kMagic074_SparkleDispatch,
-    kMagic074_SparkleUpdate,
-    kMagic074_SparkleLaunch,
-    kMagic074_SparkleRise,
-    kMagic074_SparkleFade,
-    kMagic074_SparkleRaysG2,
-    kMagic074_SparkleRaysG3,
-    kMagic074_SparkleDisc,
-    kMagic074_SparkleAlloc,
-    kMagic074_SparkleFree,
+    kVigor_SparkleDispatch,
+    kVigor_SparkleUpdate,
+    kVigor_SparkleLaunch,
+    kVigor_SparkleRise,
+    kVigor_SparkleFade,
+    kVigor_SparkleRaysG2,
+    kVigor_SparkleRaysG3,
+    kVigor_SparkleDisc,
+    kVigor_SparkleAlloc,
+    kVigor_SparkleFree,
 };
 
 std::uint32_t Key(const void* p) { return static_cast<std::uint32_t>(reinterpret_cast<std::uintptr_t>(p)); }
@@ -272,13 +272,13 @@ template <typename F> std::uint32_t KeyOf(F f) { return Key(reinterpret_cast<con
 // A callee ours reaches by its name (Capcom's address it displaced, our function).
 #define S16_OURS(name) #name, ::bof3::addr::name, KeyOf(&::name)
 constexpr std::uint32_t kAll = 0xFFFFFFFFu, kU8 = 0xFFu, kU16 = 0xFFFFu;
-#define S16_POOL_CALLEES(N)                                                                          \
-    {S16_OURS(Magic##N##_SparkleDispatch), 0, {}, mh::Answer::kGarbage, 0, 0},                        \
-    {S16_OURS(Magic##N##_SparkleDisc), 0, {}, mh::Answer::kGarbage, 0, 0},                            \
-    {S16_OURS(Magic##N##_SparkleRaysG2), 2, {kU16, kU16}, mh::Answer::kGarbage, 0, 0},                \
-    {S16_OURS(Magic##N##_SparkleRaysG3), 2, {kU16, kU16}, mh::Answer::kGarbage, 0, 0},                \
-    {S16_OURS(Magic##N##_SparkleAlloc), 0, {}, mh::Answer::kByte, 0, 0xFF},                           \
-    {S16_OURS(Magic##N##_SparkleFree), 0, {}, mh::Answer::kGarbage, 0, 0}
+#define S16_POOL_CALLEES(UNIT)                                                                         \
+    {S16_OURS(UNIT##_SparkleDispatch), 0, {}, mh::Answer::kGarbage, 0, 0},                            \
+    {S16_OURS(UNIT##_SparkleDisc), 0, {}, mh::Answer::kGarbage, 0, 0},                                \
+    {S16_OURS(UNIT##_SparkleRaysG2), 2, {kU16, kU16}, mh::Answer::kGarbage, 0, 0},                    \
+    {S16_OURS(UNIT##_SparkleRaysG3), 2, {kU16, kU16}, mh::Answer::kGarbage, 0, 0},                    \
+    {S16_OURS(UNIT##_SparkleAlloc), 0, {}, mh::Answer::kByte, 0, 0xFF},                               \
+    {S16_OURS(UNIT##_SparkleFree), 0, {}, mh::Answer::kGarbage, 0, 0}
 const mh::Callee kCallees[] = {
     // the draws' (round seven's and eight's)
     {S16_OURS(Gpu_SetDrawMode), 4, {kAll, kAll, kAll, kAll}, mh::Answer::kGarbage, 0, 0},   // the fifth (tw, 0) unlogged
@@ -293,11 +293,11 @@ const mh::Callee kCallees[] = {
     {S16_OURS(Battle_ActorIsOut), 1, {kU8}, mh::Answer::kFlag, 0, 0},
     {S16_OURS(Sprite_SetTint), 4, {kAll, kU8, kU8, kU8}, mh::Answer::kGarbage, 0, 0},   // the fifth (a, 1) unlogged
     // ours, called by the clones' E8 / E9
-    S16_POOL_CALLEES(071),
-    S16_POOL_CALLEES(072),
-    S16_POOL_CALLEES(073),
-    S16_POOL_CALLEES(074),
-    {S16_OURS(Magic073_CountReacting), 0, {}, mh::Answer::kFlag, 0, 0},
+    S16_POOL_CALLEES(Magic071),
+    S16_POOL_CALLEES(SpellRestore),
+    S16_POOL_CALLEES(Vitalize),
+    S16_POOL_CALLEES(Vigor),
+    {S16_OURS(Vitalize_CountReacting), 0, {}, mh::Answer::kFlag, 0, 0},
 };
 #undef S16_POOL_CALLEES
 
@@ -318,7 +318,7 @@ constexpr mh::Region kData[] = {{0x65AE2C, 0xF4}, {0x65AF24, 0xF4}, {0x65B01C, 0
 alignas(16) unsigned char g_prims[0x100];
 // kPacketNext: now Gfx_PacketNext (symbols.toml).
 constexpr std::uint32_t kScratch = SharedScratch_addr;
-constexpr std::uint32_t kEnemyState = 0x93BCD9;   // Magic073_CountReacting's (0x93B961 + 0x128 * 3)
+constexpr std::uint32_t kEnemyState = 0x93BCD9;   // Vitalize_CountReacting's (0x93B961 + 0x128 * 3)
 // kPastEnemies: now BattleWindows_MsgHead (symbols.toml).
 
 mh::Region g_regions[10];
@@ -469,10 +469,10 @@ void CheckAnswers() {
     struct Answering { const char* name; std::uint32_t base, size; unsigned char (__cdecl* ours)(); unsigned pool; };
     const Answering kAnswers[] = {
         {"Magic071_SparkleAlloc", 0x4BA3E0, 0x4A, &::Magic071_SparkleAlloc, 0},
-        {"Magic072_SparkleAlloc", 0x4BAF10, 0x4A, &::Magic072_SparkleAlloc, 1},
-        {"Magic073_SparkleAlloc", 0x4BBC60, 0x4A, &::Magic073_SparkleAlloc, 2},
-        {"Magic074_SparkleAlloc", 0x4BCB70, 0x4A, &::Magic074_SparkleAlloc, 3},
-        {"Magic073_CountReacting", 0x4BBCE0, 0x78, &::Magic073_CountReacting, 4},
+        {"SpellRestore_SparkleAlloc", 0x4BAF10, 0x4A, &::SpellRestore_SparkleAlloc, 1},
+        {"Vitalize_SparkleAlloc", 0x4BBC60, 0x4A, &::Vitalize_SparkleAlloc, 2},
+        {"Vigor_SparkleAlloc", 0x4BCB70, 0x4A, &::Vigor_SparkleAlloc, 3},
+        {"Vitalize_CountReacting", 0x4BBCE0, 0x78, &::Vitalize_CountReacting, 4},
     };
     const bof3::CloneCall count_calls[] = {{0x16, reinterpret_cast<const void*>(&::Battle_ActorIsOut), 0x4456C0},
                                            {0x48, reinterpret_cast<const void*>(&::Battle_ActorIsOut), 0x4456C0}};

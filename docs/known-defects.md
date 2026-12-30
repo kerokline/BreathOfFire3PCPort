@@ -2144,13 +2144,13 @@ Tables per group, as the docs count them (stack / `.data`):
   in all (a one-entry task table's index 1 reads the next overlay's table);
   S23 every stack table (not counted).
 - S24 ([`magic_s24.md`](magic_s24.md) §6): every table (not counted);
-  `Fx105_ChildPhases` has one entry (a `+1` of 1 jumps to the words of
-  `Fx105_OrbAngles`).
+  `Kyrie_ChildPhases` has one entry (a `+1` of 1 jumps to the words of
+  `Kyrie_OrbAngles`).
 - S25 ([`magic_s25.md`](magic_s25.md) §6): task tables of 2, 2, 4 and 6;
   child tables of 4 and 6; `SpellRagnarok_ChildKinds` (3; phase 3 jumps into
   `SpellRagnarok_SpritePhases`' first entry, MAGIC130's code); sprite, ring
   and spark tables of 5, 4 and 2.
-- S26 4 / 7 (back to back: `Magic115_MotePhases` runs on into MAGIC118's);
+- S26 4 / 7 (back to back: `Remedy_MotePhases` runs on into MAGIC118's);
   S27 every table (`DragonBreathChild_Kinds` has one entry; index 1 reaches
   `DragonBreathBeam_Aim`); S28 3 / 7 (`BreathBeam_Phases` index 1 runs
   `BreathBeam_Aim`); S29 sixteen tables; S30 2 / 11; S31 10 / 8; S32 2 / 5;
@@ -2187,7 +2187,7 @@ Creators per group, with the docs' call counts:
   `Chlorine_Start` (with its copy), `Chlorine_Release`, `Blitz_Start`. S04:
   `Snap_Start`, `Snap_Buff`, `Charge_Start` (5), `AirRaid_Start` (3),
   `FlyingKick_Start` (the images copy 0x80 bytes). S05: all six starts. S06:
-  `Magic008_Start`, `Magic008_Apply`, `Magic020_Start` (5), `Magic020_Darken`
+  `Magic008_Start`, `Magic008_Apply`, `Disembowel_Start` (5), `Disembowel_Darken`
   (8). S07: `Bonebreak_Start`, `WarShout_Start` and `_Rally`, `Focus_Start`,
   `Enlighten_Start` and `_Apply`. S08: `Berserk_Start` (9), `Counter_Start`,
   `Ward_Fade`, `EvilEye_Start` (2) (`EvilEyeBeam_Trail` tests it).
@@ -2202,9 +2202,9 @@ Creators per group, with the docs' call counts:
   `Tsunami_Start`, `Tsunami_Rings`. S15: `Chill_Start` (3),
   `Chill_SpawnMarks`, `Foretell_Start`, `Influence_Start` (6),
   `Influence_SpawnMarks`.
-- S20: `Magic087_Start`, `Magic088_Start`, `Magic088_Apply`,
-  `Magic092_Start`. S23: the four starts. S26: `Magic114_Launch`,
-  `_TrailSpawn` (2), `Magic115_Start`, `Magic115_Orbit`. S27: `Burn_Start`,
+- S20: `Silence_Start`, `Magic088_Start`, `Magic088_Apply`,
+  `Fireblast_Start`. S23: the four starts. S26: `FireWhip_Launch`,
+  `_TrailSpawn` (2), `Remedy_Start`, `Remedy_Orbit`. S27: `Burn_Start`,
   `WhelpBreath_Start`, `WhelpBreath_WaitBeam`, `DragonBreath_Start`. S28:
   `FlameBreath_Start` `0x4DD8E0`. S29: `DivineBreath_Start`,
   `ShadowBreath_Start`, `ShadowSeeker_Burst` `0x4E28C0`.
@@ -2212,7 +2212,7 @@ Creators per group, with the docs' call counts:
   `ThunderClap_Start` (only `MainCannon_Fire` tests it). S32:
   `WallOfFire_Start` `0x4E91C0`. S33: `Accession_ActorScript`, the
   controller's three, `AccessionOrb_Emit`, `MightyChop_Start`,
-  `MightyChop_Throw`. S34: `Magic159_Start`, `TimedBlow_Start` `0x4EE310`.
+  `MightyChop_Throw`. S34: `Gloom_Start`, `TimedBlow_Start` `0x4EE310`.
   S35: `LastResort_Start` (9), `Benediction_Spawn`. S36: `MagicBall_Start`
   (9), `Intimidate_Start` (2), `IntimidateTrail_Fly`, `AuraBreath_Start`;
   `MagicBallOrb_Fly` then reads the slot its `+4` names, so every orb would
@@ -2318,11 +2318,11 @@ there. Ours writes the same bytes.
 - S07: `BonebreakChild_Burst` `0x4A3D00` with `BonebreakMote_Alloc`:
   `0x681F3C`; unreachable (12 of 64, the pool cleared first).
 - S11: both pools' callers: `0x688AFC`, `0x689D9C`; not reachable as written.
-- S20: `Magic087_ChildSpawn` `0x4C3740` and `_ChildRing` `0x4C3870`: pool A's
-  record 255 lies inside pool B (`Magic092_ChildSpawn` tests it).
+- S20: `Silence_ChildSpawn` `0x4C3740` and `_ChildRing` `0x4C3870`: pool A's
+  record 255 lies inside pool B (`Fireblast_ChildSpawn` tests it).
 - S21: `Inferno_Start` `0x4C6380` with `FlamePool_Alloc`: past the pool's 32;
   only a second flame effect at the same time could fill it.
-- S24: `Fx106_Start` `0x4D24C0` with `Fx106_SparkAlloc`: `0x1FE0` bytes past
+- S24: `SpellDeath_Start` `0x4D24C0` with `SpellDeath_SparkAlloc`: `0x1FE0` bytes past
   the pool's start, beyond its `0xC00`; the start empties the pool and takes
   exactly 96.
 - S28: `FrostBreath_Start` `0x4DE980` (90 of 90) and `Thunderbreath_Start`
@@ -2415,14 +2415,14 @@ slot. Ours reads and writes the same addresses.
   forward, as `rep movsd` does) - these two reached only in an event battle.
 - **Actor - 3 unchecked above 10:** `Magic111_Start` (C3); S01's starts;
   S02's actor and target copies; `Chlorine_Start`, `Blitz_End` (S03); S04's
-  images; S05's actor record; `Magic008_Start`, `Magic020_Start` and the
+  images; S05's actor record; `Magic008_Start`, `Disembowel_Start` and the
   reactions' state reads (S06); `Bonebreak_Start` (S07); `EvilEyeBeam_Start`
   (S08); `Sacrifice_Start` / `_Wait` (S10); `MainCannonShell_Aim` / `_Fly`
   (S31); `MightyChop_Start` `0x4ED100` (S33, with the overlapping copy).
 - **By a child's byte:** S03's bolts by +4; `HowlingChild_Start` / `_End`
   by +0xB (S10); `SanctuaryMote_Wait` by +0xB - 3 (S11);
   `SuddenDeathChild_Start` by +4 - 3 (S13); `InfluenceMark_Start` by +0xB
-  (S15); `Magic092_ChildTint` / `_ChildEnd` and `Magic088_Apply` (S20);
+  (S15); `Fireblast_ChildTint` / `_ChildEnd` and `Magic088_Apply` (S20);
   `BenedictionChild_*` by +4 into the party records (S35: below the party
   count `0x904AB0`); `MagicFx_ApplyBuff` and `BuffPopupAt_Start` past 10 (L).
 
@@ -2460,7 +2460,7 @@ reads the same bytes (where a group aborts instead, it is said).
   `+4`. S21: `IceShard_Draw`'s jitter bytes by `+0xB >> 1` (+ k). S22:
   `BlizzardShard_Launch` / `_Grow` / `Blizzard_Start` by +4.
 - S23: `FxSpiral_Turns[+4]`, `FxSpiral_Tilts[2 * +8]`,
-  `SimoonDust_Offsets[+0xB]`. S24: `Fx105_OrbAngles` / `_OrbColours` by +4.
+  `SimoonDust_Offsets[+0xB]`. S24: `Kyrie_OrbAngles` / `_OrbColours` by +4.
   S25: `SpellDepress_Start`'s corner (`0x904AAC` xor 2),
   `SpellRagnarok_SparkInit`'s row by +0xB.
 - S27: `WhelpBreath_GlowAngles` (4 bytes) by the direction. S29:
@@ -2557,7 +2557,7 @@ original's own frame) or dispatch another phase.
   aborts.** `BarrierRing_Draw` `0x4C2E30` (S19): "stands up" (`+2`) tested
   twice a segment; a change before any standing segment would link an
   uninitialised stack dword. **Ours aborts.**
-- `Magic114_DrawTriangle` `0x4D7D00` (S26): the eight keys by +0xB read
+- `FireWhip_DrawTriangle` `0x4D7D00` (S26): the eight keys by +0xB read
   after the projection; 8 or more writes past the ring's frame array.
 - `Identify_DrawMember` `0x4B1090` (S12): restores the name byte through the
   target read again after two calls.
@@ -2575,7 +2575,7 @@ original's own frame) or dispatch another phase.
 **Established:** `Shield_Start` `0x4C14F0` passes `Battle_ActorIsOut` a stack
 dword whose upper bytes are uninitialised, and `ShieldAura_Fade` `0x4C1940`
 passes register garbage above the bytes to `BattleActor_Flash` and
-`0x4FB790` (S19); `Magic114_DrawRays` `0x4D91A0` passes `MapView_LinkPrimAt`
+`0x4FB790` (S19); `FireWhip_DrawRays` `0x4D91A0` passes `MapView_LinkPrimAt`
 a dword with three garbage bytes (S26); `SpellConfuse_ChildFly` `0x4D4080`
 passes a VECTOR by value with its pad word unset (S25);
 `MagmaBreathRecord_Fly` `0x4F5E40` passes an uninitialised stack word as
@@ -3001,12 +3001,12 @@ record's step `+1`, relying on the previous streak's end
 
 **Status:** latent.
 
-## D125 — `Magic073_CountReacting` reads the wrong enemies' state (latent)
+## D125 — `Vitalize_CountReacting` reads the wrong enemies' state (latent)
 
 **Seen:** not seen in play; found by reading the code while taking it over,
 2026-09-26, group S16 ([`magic_s16.md`](magic_s16.md) §6).
 
-**Established:** `Magic073_CountReacting` `0x4BBCE0` asks
+**Established:** `Vitalize_CountReacting` `0x4BBCE0` asks
 `Battle_ActorIsOut(i + 3)` for i 0..7 and then reads the state byte at
 `0x93BCD9 + 0x128 i` - enemy 0's state byte `0x93B961` plus three records.
 So enemy i's liveness gates enemy i + 3's reaction state, and for i 5..7 the
@@ -3054,16 +3054,16 @@ was not checked. Ours keeps it.
 
 **Status:** latent.
 
-## D129 — Fx104's whirl 0 outlives its parent and writes into a freed slot (candidate)
+## D129 — Sirocco's whirl 0 outlives its parent and writes into a freed slot (candidate)
 
 **Seen:** not seen in play; found by reading the code while taking it over,
 2026-09-26, group S24 ([`magic_s24.md`](magic_s24.md) §6), which calls it a
 defect candidate.
 
-**Established:** `Fx104_WhirlEnd` `0x4D0850` and `Fx104_BurstShrink`
+**Established:** `Sirocco_WhirlEnd` `0x4D0850` and `Sirocco_BurstShrink`
 `0x4D1320` signal by index, not by count: each writes its own index into the
 parent's `+0xB`, and the parent moves on at 7. Whirl i's delay starts at 2i;
-whirl 0's at 0, and `Fx104_WhirlDelay` `0x4D0790` decrements before it
+whirl 0's at 0, and `Sirocco_WhirlDelay` `0x4D0790` decrements before it
 tests, so it wraps to 255 frames. Whirl 7 ends first (about 38 frames), the
 parent goes on, burst 7 ends the parent at about 170 frames, and whirl 0
 draws until about 280 and then writes its `+0xB` through its owner pointer,

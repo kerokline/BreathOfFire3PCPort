@@ -126,15 +126,15 @@ void ScaleStep() {
 
 // original 0x4ACAB0: the kind-2 task. A four-entry stack table by +1:
 // Howling_Start, group S23's Simoon_Wait, MagicFx_DoneAndFree, group S26's
-// Magic114_End.
+// FireWhip_End.
 S10_EXPORT void __cdecl Howling_Task(void) {
     static constexpr std::uint32_t kPhases[4] = {addr::Howling_Start, addr::Simoon_Wait, addr::MagicFx_DoneAndFree,
-                                                 addr::Magic114_End};
+                                                 addr::FireWhip_End};
     Dispatch(kPhases, 4, Sc()[1], "Howling_Task");
 }
 
 // original 0x4ACAF0: in an event battle of kind 0x37 only the target flags
-// 0x10, +1 3 (Magic114_End) and +9 0x1E. Else +0xB 0, +1 on, and every live
+// 0x10, +1 3 (FireWhip_End) and +9 0x1E. Else +0xB 0, +1 on, and every live
 // actor of the target's side (the enemies when its 0x40 bit is set, else the
 // party) given an animation - an enemy 4 through the engine's 0x435A20, a
 // member its +8 + 0x10 - and copied into a child; sound 0x100.

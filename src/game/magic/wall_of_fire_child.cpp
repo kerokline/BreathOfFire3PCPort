@@ -404,7 +404,7 @@ S32_EXPORT void __cdecl WallOfFireChild_Tint(void) {
 }
 
 // original 0x4E93C0: +2 on once +0xB has bit 7 (the flame sets it,
-// Magic092_FlameGrow).
+// Fireblast_FlameGrow).
 S32_EXPORT void __cdecl WallOfFireChild_WaitFlame(void) {
     unsigned char* const s = Sc();
     if (s[0xB] & 0x80) Inc(s[2]);
@@ -482,15 +482,15 @@ S32_EXPORT void __cdecl WallOfFire_DrawDisc(void) {
 S32_EXPORT void __cdecl WallOfFireMote_Run(void) { CellCall(::bof3::Img(WallOfFireMote_Kinds_addr), 2, Sc()[1], "WallOfFireMote_Run"); }
 
 // original 0x4E9600: the flame. A call through WallOfFireFlame_Steps (four:
-// _Start, _Rise, Magic092_FlameGrow, _Fade) by +2; then while +0 and +2 are
+// _Start, _Rise, Fireblast_FlameGrow, _Fade) by +2; then while +0 and +2 are
 // set the screen point (BattleActor_UpdateScreenXY) and MAGIC092's flame
-// (Magic092_DrawFlame, a tail jmp).
+// (Fireblast_DrawFlame, a tail jmp).
 S32_EXPORT void __cdecl WallOfFireFlame_Run(void) {
     CellCall(::bof3::Img(WallOfFireFlame_Steps_addr), 4, Sc()[2], "WallOfFireFlame_Run");
     const unsigned char* const sc = Sprite_Current;
     if (sc[0] == 0 || sc[2] == 0) return;
     MH_CALL(BattleActor_UpdateScreenXY)();
-    MH_CALL(Magic092_DrawFlame)();
+    MH_CALL(Fireblast_DrawFlame)();
 }
 
 // original 0x4E9630: +0 bit 6 cleared; the owner's position; +9 and +0xA 1;

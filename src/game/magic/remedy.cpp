@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s26.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_115.h"
+#include "game/magic/remedy.h"
 
 #include <cstdint>
 
@@ -75,7 +75,7 @@ unsigned NewTask(unsigned parameter) { return MH_CALL(BattleTask_Create)(1, para
 
 // The sprite set-up both MAGIC115 children share (texture slot 0x1D, CLUT row
 // 0xA0, scale 0x10000 both ways, colour 0), all but the animation.
-static void Magic115_SpriteSetUp() {
+static void Remedy_SpriteSetUp() {
     Sc()[0x25] = 0x1D;
     Sc()[0x26] = 0;
     SetL(Sc() + 0x40, 0x10000);
@@ -97,7 +97,7 @@ static void Magic115_SpriteSetUp() {
 // The orbit step both circling phases share: +9 up, the angle (+9 & 0x3F) <<
 // 6 kept in SharedScratch's dword, the position the owner's plus 3 x (sin,
 // cos) << 2.
-static void Magic115_Circle() {
+static void Remedy_Circle() {
     Inc(Sc()[9]);
     const std::uint32_t angle = (Sc()[9] & 0x3Fu) << 6;
     SetL(Mem(::bof3::Img(kS.v)), angle);
@@ -116,12 +116,12 @@ static void Magic115_Circle() {
 }
 
 // original 0x4D9440: the kind-2 task. A four-entry stack table by +1:
-// Magic115_Start, Magic115_TintUp, Magic115_TintDown, BattleFx_Finish.
-S26_EXPORT void __cdecl Magic115_Task(void) {
-    static constexpr std::uint32_t kPhases[4] = {addr::Magic115_Start, addr::Magic115_TintUp, addr::Magic115_TintDown,
+// Remedy_Start, Remedy_TintUp, Remedy_TintDown, BattleFx_Finish.
+S26_EXPORT void __cdecl Remedy_Task(void) {
+    static constexpr std::uint32_t kPhases[4] = {addr::Remedy_Start, addr::Remedy_TintUp, addr::Remedy_TintDown,
                                                  addr::BattleFx_Finish};
     const unsigned phase = Sc()[1];
-    if (phase >= 4) PastTable("Magic115_Task", phase, 4);
+    if (phase >= 4) PastTable("Remedy_Task", phase, 4);
     magic_harness::Phase(kPhases[phase])();
 }
 
@@ -130,7 +130,7 @@ S26_EXPORT void __cdecl Magic115_Task(void) {
 // 0, 0, 1) set, kept in +0xA; CLUT row 26's first sixteen from its source with
 // the STP bit, its first again without; Gfx_ClutStripDirty; sound 0x100; +0xB
 // 1, +9 0, +1 on.
-S26_EXPORT void __cdecl Magic115_Start(void) {
+S26_EXPORT void __cdecl Remedy_Start(void) {
     unsigned char* const source = Source();
     rv::Store(rv::Current<records::BattleTask>()->x, rv::As<records::SpriteHead>(source)->x);
     rv::Store(rv::Current<records::BattleTask>()->z, rv::As<records::SpriteHead>(source)->z);
@@ -154,7 +154,7 @@ S26_EXPORT void __cdecl Magic115_Start(void) {
 
 // original 0x4D9560: the tint record +0xA's colour bytes +2..+4 = +9 x 2 (the
 // child counts +9 up); from 6 on, +1 on.
-S26_EXPORT void __cdecl Magic115_TintUp(void) {
+S26_EXPORT void __cdecl Remedy_TintUp(void) {
     unsigned char* const s = Sc();
     TintRecord(s[0xA])[2] = static_cast<unsigned char>(s[9] << 1);
     TintRecord(s[0xA])[3] = static_cast<unsigned char>(s[9] << 1);
@@ -164,7 +164,7 @@ S26_EXPORT void __cdecl Magic115_TintUp(void) {
 
 // original 0x4D95B0: on odd frames the tint record's colour down one; at red 0
 // the record released (Tint_Release) and +1 on.
-S26_EXPORT void __cdecl Magic115_TintDown(void) {
+S26_EXPORT void __cdecl Remedy_TintDown(void) {
     unsigned char* const s = Sc();
     if ((Frame_Counter & 1) != 0) {
         Dec(TintRecord(s[0xA])[2]);
@@ -178,23 +178,23 @@ S26_EXPORT void __cdecl Magic115_TintDown(void) {
 }
 
 // original 0x4D9630: the child's kind-1 task (parameter 0x30), a jmp through
-// Magic115_ChildKinds (two entries) by +1, unchecked.
-S26_EXPORT void __cdecl Magic115_ChildTask(void) {
-    static constexpr std::uint32_t kKinds[2] = {addr::Magic115_OrbitRun, addr::Magic115_MoteRun};
+// Remedy_ChildKinds (two entries) by +1, unchecked.
+S26_EXPORT void __cdecl Remedy_ChildTask(void) {
+    static constexpr std::uint32_t kKinds[2] = {addr::Remedy_OrbitRun, addr::Remedy_MoteRun};
     const unsigned kind = Sc()[1];
-    if (kind >= 2) PastTable("Magic115_ChildTask", kind, 2);
+    if (kind >= 2) PastTable("Remedy_ChildTask", kind, 2);
     magic_harness::Phase(kKinds[kind])();
 }
 
 // original 0x4D9650: with the effects' frame-offset table, a call through
-// Magic115_OrbitPhases (four entries, the last MAGIC058's 0x4AF490) by +2,
+// Remedy_OrbitPhases (four entries, the last MAGIC058's 0x4AF490) by +2,
 // unchecked; while +0 and +2 are set, the sprite's screen point.
-S26_EXPORT void __cdecl Magic115_OrbitRun(void) {
-    static constexpr std::uint32_t kPhases[4] = {addr::Magic115_OrbitStart, addr::Magic115_Orbit,
-                                                 addr::Magic115_OrbitFade, addr::MagicFx_UncountAndFree};
+S26_EXPORT void __cdecl Remedy_OrbitRun(void) {
+    static constexpr std::uint32_t kPhases[4] = {addr::Remedy_OrbitStart, addr::Remedy_Orbit,
+                                                 addr::Remedy_OrbitFade, addr::MagicFx_UncountAndFree};
     SetL(Mem(::bof3::Img(BattleE2_AnimSet_addr)), ::bof3::Img(0x8E3580));
     const unsigned phase = Sc()[2];
-    if (phase >= 4) PastTable("Magic115_OrbitRun", phase, 4);
+    if (phase >= 4) PastTable("Remedy_OrbitRun", phase, 4);
     magic_harness::Phase(kPhases[phase])();
     const unsigned char* const s = Sc();
     if (s[0] != 0 && s[2] != 0) MH_CALL(Sprite_UpdateScreen)();
@@ -203,11 +203,11 @@ S26_EXPORT void __cdecl Magic115_OrbitRun(void) {
 
 // original 0x4D9690: at the owner (height + 0x2C0), the sprite set up,
 // animation 0, +9 0xFF, +2 on.
-S26_EXPORT void __cdecl Magic115_OrbitStart(void) {
+S26_EXPORT void __cdecl Remedy_OrbitStart(void) {
     rv::Store(rv::Current<records::BattleTask>()->x, rv::As<records::SpriteHead>(Owner())->x);
     rv::Store(rv::Current<records::BattleTask>()->z, rv::As<records::SpriteHead>(Owner())->z);
     rv::Store<unsigned>(rv::Current<records::BattleTask>()->height_whole, (rv::As<records::SpriteHead>(Owner())->height_whole + 0x2C0) & 0xFFFF);
-    Magic115_SpriteSetUp();
+    Remedy_SpriteSetUp();
     MH_CALL(Sprite_SetAnimation)(0);
     Sc()[9] = 0xFF;
     Inc(Sc()[2]);
@@ -217,9 +217,9 @@ S26_EXPORT void __cdecl Magic115_OrbitStart(void) {
 // step a mote (kind 1, task 0x30, +1 1, owned by the owner, its delay +9 from
 // the step) at the sprite, the owner's +9 and +0xB counting it; at step 0x40
 // the sprite's bit 0x20, its colour (1, 0xC0, 0xC0, 0xC0), +2 on.
-S26_EXPORT void __cdecl Magic115_Orbit(void) {
+S26_EXPORT void __cdecl Remedy_Orbit(void) {
     MH_CALL(Sprite_ScriptTick)();
-    Magic115_Circle();
+    Remedy_Circle();
     unsigned char* s = Sc();
     if ((s[9] & 7) == 0) {
         const unsigned slot = NewTask(0x30);
@@ -248,25 +248,25 @@ S26_EXPORT void __cdecl Magic115_Orbit(void) {
 
 // original 0x4D98E0: the colour down 4; the script ticked; the orbit step;
 // red 0x80, +2 on.
-S26_EXPORT void __cdecl Magic115_OrbitFade(void) {
+S26_EXPORT void __cdecl Remedy_OrbitFade(void) {
     AddB(Sc()[0x5D], 0xFC);
     AddB(Sc()[0x5E], 0xFC);
     AddB(Sc()[0x5F], 0xFC);
     MH_CALL(Sprite_ScriptTick)();
-    Magic115_Circle();
+    Remedy_Circle();
     Sc()[0x5D] = 0x80;
     Inc(Sc()[2]);
 }
 
 // original 0x4D9990: the mote, with the effects' frame-offset table: a call
-// through Magic115_MotePhases (four entries, the last MAGIC058's 0x4AF490) by
+// through Remedy_MotePhases (four entries, the last MAGIC058's 0x4AF490) by
 // +2, unchecked; while +0 and +2 are set, its screen point.
-S26_EXPORT void __cdecl Magic115_MoteRun(void) {
-    static constexpr std::uint32_t kPhases[4] = {addr::Magic115_MoteStart, addr::Magic115_MoteTick,
-                                                 addr::Magic115_MoteFade, addr::MagicFx_UncountAndFree};
+S26_EXPORT void __cdecl Remedy_MoteRun(void) {
+    static constexpr std::uint32_t kPhases[4] = {addr::Remedy_MoteStart, addr::Remedy_MoteTick,
+                                                 addr::Remedy_MoteFade, addr::MagicFx_UncountAndFree};
     SetL(Mem(::bof3::Img(BattleE2_AnimSet_addr)), ::bof3::Img(0x8E3580));
     const unsigned phase = Sc()[2];
-    if (phase >= 4) PastTable("Magic115_MoteRun", phase, 4);
+    if (phase >= 4) PastTable("Remedy_MoteRun", phase, 4);
     magic_harness::Phase(kPhases[phase])();
     const unsigned char* const s = Sc();
     if (s[0] != 0 && s[2] != 0) MH_CALL(Sprite_UpdateScreen)();
@@ -274,21 +274,21 @@ S26_EXPORT void __cdecl Magic115_MoteRun(void) {
 }
 
 // original 0x4D99D0: the sprite set up, animation 1, +2 on.
-S26_EXPORT void __cdecl Magic115_MoteStart(void) {
-    Magic115_SpriteSetUp();
+S26_EXPORT void __cdecl Remedy_MoteStart(void) {
+    Remedy_SpriteSetUp();
     MH_CALL(Sprite_SetAnimation)(1);
     Inc(Sc()[2]);
 }
 
 // original 0x4D9A80: the script ticked twice; at its end (the second) +2 on by
 // two (past the fade).
-S26_EXPORT void __cdecl Magic115_MoteTick(void) {
+S26_EXPORT void __cdecl Remedy_MoteTick(void) {
     MH_CALL(Sprite_ScriptTickOnce)();
     if (MH_CALL(Sprite_ScriptTickOnce)() != 0) AddB(Sc()[2], 2);
 }
 
 // original 0x4D9AA0: the colour down 4, the script ticked, red 0x80, +2 on.
-S26_EXPORT void __cdecl Magic115_MoteFade(void) {
+S26_EXPORT void __cdecl Remedy_MoteFade(void) {
     AddB(Sc()[0x5D], 0xFC);
     AddB(Sc()[0x5E], 0xFC);
     AddB(Sc()[0x5F], 0xFC);
@@ -297,18 +297,18 @@ S26_EXPORT void __cdecl Magic115_MoteFade(void) {
     Inc(Sc()[2]);
 }
 
-void Magic115_Inject() {
-    BOF3_INJECT(Magic115_Task);
-    BOF3_INJECT(Magic115_Start);
-    BOF3_INJECT(Magic115_TintUp);
-    BOF3_INJECT(Magic115_TintDown);
-    BOF3_INJECT(Magic115_ChildTask);
-    BOF3_INJECT(Magic115_OrbitRun);
-    BOF3_INJECT(Magic115_OrbitStart);
-    BOF3_INJECT(Magic115_Orbit);
-    BOF3_INJECT(Magic115_OrbitFade);
-    BOF3_INJECT(Magic115_MoteRun);
-    BOF3_INJECT(Magic115_MoteStart);
-    BOF3_INJECT(Magic115_MoteTick);
-    BOF3_INJECT(Magic115_MoteFade);
+void Remedy_Inject() {
+    BOF3_INJECT(Remedy_Task);
+    BOF3_INJECT(Remedy_Start);
+    BOF3_INJECT(Remedy_TintUp);
+    BOF3_INJECT(Remedy_TintDown);
+    BOF3_INJECT(Remedy_ChildTask);
+    BOF3_INJECT(Remedy_OrbitRun);
+    BOF3_INJECT(Remedy_OrbitStart);
+    BOF3_INJECT(Remedy_Orbit);
+    BOF3_INJECT(Remedy_OrbitFade);
+    BOF3_INJECT(Remedy_MoteRun);
+    BOF3_INJECT(Remedy_MoteStart);
+    BOF3_INJECT(Remedy_MoteTick);
+    BOF3_INJECT(Remedy_MoteFade);
 }

@@ -103,7 +103,7 @@ addresses the pool by displacement. The rest were read:
 - Not sprite byte 0: text lead bytes (`Text_*`, `MsgBox_Step`, `Commu*`,
   `EffectKind0F_*`), `BattleObj_IdleTint*` (`[0x939FA0]`'s byte),
   `BattleWin_MemberGaugeWait` (a target byte), `EffectKind7D_Input`
-  (`[+0x4C]`'s byte), `FishingPanel_EffectsStep`, and `Fx105_MoteDraw`
+  (`[+0x4C]`'s byte), `FishingPanel_EffectsStep`, and `Kyrie_MoteDraw`
   (a frame piece's flag).
 - `Field_ObjectUpdate` `0x517D47` reads the object's `+0x80` context byte.
   `MoveCmd_Move` `0x578CB1` reads the move-script object `MoveScript_Object`
@@ -211,8 +211,8 @@ already moved (UC's rows 1..7), none of their functions calls `Rand`
 (`grep Rand` over their files: none in `map_field_objects.cpp`,
 `map_layers.cpp`, `rest_3g.cpp` or `sprite_draw.cpp`. In `map_cells.cpp`
 the calls are `MapCell_DrawRising`'s, not `MapCell_DrawQuads`'s. In
-`magic_s24.cpp` they are `Fx105_MoteStart`'s and `Fx106_*`'s, not
-`Fx105_MoteDraw`'s).
+`magic_s24.cpp` they are `Kyrie_MoteStart`'s and `SpellDeath_*`'s, not
+`Kyrie_MoteDraw`'s).
 
 **The two sweeps** (`EffectKind0D`, `Area172_EffectA5Grow`) are ST's and were
 not touched.

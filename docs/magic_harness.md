@@ -324,20 +324,20 @@ function short):
 | `magic_s02` | 11 | `ElemStrikeCopy_Play`, `ElemStrikeFx_Play`, `ElemStrike_End`, `SuperComboDash_Hit`, `SuperComboDash_Leap`, `SuperComboDash_Return`, `SuperComboDash_Start`, `SuperComboHit_Play`, `SuperComboImage_Leap`, `SuperComboImage_Return`, `SuperComboImage_Turn` |
 | `magic_s03` | 5 | `BlitzBolt_Next`, `BlitzBolt_Seek`, `Blitz_Start`, `ChlorineCopy_Play`, `MindSwordBlade_Fly` |
 | `magic_s04` | 8 | `AirRaidImage_Bounce`, `ChargeImage_Dash`, `ChargeTrail_Dash`, `FlyingKickImage_Bounce`, `FlyingKickImage_Dive`, `KickImage_Settle`, `KickImage_Tick`, `Snap_Buff` |
-| `magic_s06` | 22 | `Magic008Blow_ReactThree`, `Magic008Blow_ReactTwo`, `Magic008Blow_Strike`, `Magic008Blow_WaitThree`, `Magic008Blow_WaitTwo`, `Magic008Dash_Follow`, `Magic008Dash_Start`, `Magic008Glow_Brighten`, `Magic008Glow_Strike`, `Magic008Glow_Wait`, `Magic008Grow_Grow`, `Magic008Grow_Strike`, `Magic008Grow_Wait`, `Magic008Mirror_Hit`, `Magic008Mirror_Size`, `Magic008Mirror_Strike`, `Magic008_Apply`, `Magic020Lead_Approach`, `Magic020Lead_Tick`, `Magic020Lead_WaitSlashes`, `Magic020Shadow_Approach`, `Magic020Slash_Play` |
+| `magic_s06` | 22 | `Magic008Blow_ReactThree`, `Magic008Blow_ReactTwo`, `Magic008Blow_Strike`, `Magic008Blow_WaitThree`, `Magic008Blow_WaitTwo`, `Magic008Dash_Follow`, `Magic008Dash_Start`, `Magic008Glow_Brighten`, `Magic008Glow_Strike`, `Magic008Glow_Wait`, `Magic008Grow_Grow`, `Magic008Grow_Strike`, `Magic008Grow_Wait`, `Magic008Mirror_Hit`, `Magic008Mirror_Size`, `Magic008Mirror_Strike`, `Magic008_Apply`, `DisembowelLead_Approach`, `DisembowelLead_Tick`, `DisembowelLead_WaitSlashes`, `DisembowelShadow_Approach`, `DisembowelSlash_Play` |
 | `magic_s07` | 7 | `BonebreakChild_Burst`, `BonebreakChild_WaitScript`, `Enlighten_Apply`, `WarShoutMote_Circle`, `WarShoutMote_Fade`, `WarShoutMote_Rise`, `WarShout_Rally` |
 | `magic_s08` | 1 | `Ward_Fade` |
-| `magic_s16` | 4 | `Magic073_CountReacting`, `Magic073_Spawn`, `Magic073_Wait`, `Magic074_Spawn` |
+| `magic_s16` | 4 | `Vitalize_CountReacting`, `Vitalize_Spawn`, `Vitalize_Wait`, `Vigor_Spawn` |
 | `magic_s17` | 1 | `PurifyMote_End` |
 | `magic_s18` | 1 | `Buff_Fade` |
 | `magic_s19` | 1 | `Shield_Start` |
-| `magic_s20` | 3 | `Magic087_Start`, `Magic088_Apply`, `Magic092_Start` |
+| `magic_s20` | 3 | `Silence_Start`, `Magic088_Apply`, `Fireblast_Start` |
 | `magic_s21` | 2 | `Inferno_Start`, `Inferno_TargetCentre` |
 | `magic_s22` | 3 | `Blizzard_CenterOnTargets`, `Jolt_Start`, `Lightning_Start` |
 | `magic_s23` | 3 | `FxFunnel_Orbit`, `Quake_Heave`, `Quake_Start` |
-| `magic_s24` | 1 | `Fx105_MoteDrift` |
+| `magic_s24` | 1 | `Kyrie_MoteDrift` |
 | `magic_s25` | 1 | `SpellConfuse_ChildFly` |
-| `magic_s26` | 5 | `Magic114_SpriteTick`, `Magic115_MoteFade`, `Magic115_MoteTick`, `Magic115_Orbit`, `Magic115_OrbitFade` |
+| `magic_s26` | 5 | `FireWhip_SpriteTick`, `Remedy_MoteFade`, `Remedy_MoteTick`, `Remedy_Orbit`, `Remedy_OrbitFade` |
 | `magic_s27` | 4 | `WhelpBreathFlames_Draw`, `WhelpBreathGlow_Draw`, `WhelpBreathSprite_Hold`, `WhelpBreathSprite_Play` |
 | `magic_s29` | 1 | `ShadowSeeker_Home` |
 | `magic_s30` | 7 | `KaiserFlash_WaitLoad`, `KaiserSprite_Breathe`, `KaiserSprite_Tick`, `KaiserSprite_WaitScript`, `Kaiser_HideParty`, `Kaiser_LoadSetFile`, `Kaiser_ShowParty` |

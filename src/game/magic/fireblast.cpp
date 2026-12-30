@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s20.cpp, magic_s21.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_092.h"
+#include "game/magic/fireblast.h"
 
 #include <cstddef>
 #include <cstdint>
@@ -216,12 +216,12 @@ static void ColumnPlace() {
 }
 
 // original 0x4C5680: the kind-2 task. Its phase +1 through a two-entry table
-// on its stack (Magic092_Start, 0x4E5200 - MAGIC131's end); then every
-// pool-B mote with +0 bit 0 run (Magic092_MoteRun) as MAGIC087's are.
-S20_EXPORT void __cdecl Magic092_Task(void) {
-    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Magic092_Start, bof3::addr::MagicFx_EndWhenChildrenDone};
+// on its stack (Fireblast_Start, 0x4E5200 - MAGIC131's end); then every
+// pool-B mote with +0 bit 0 run (Fireblast_MoteRun) as MAGIC087's are.
+S20_EXPORT void __cdecl Fireblast_Task(void) {
+    static constexpr std::uint32_t kPhases[2] = {bof3::addr::Fireblast_Start, bof3::addr::MagicFx_EndWhenChildrenDone};
     const unsigned phase = Sprite_Current[1];
-    if (phase >= 2) bof3::Fatal("Magic092_Task: phase %u, past the two-entry table", phase);
+    if (phase >= 2) bof3::Fatal("Fireblast_Task: phase %u, past the two-entry table", phase);
     magic_harness::Phase(kPhases[phase])();
     unsigned char* const sc = Sprite_Current;
     const std::int32_t owner = Long(Mem(::bof3::Img(BattleE2_Owner_addr)));
@@ -232,7 +232,7 @@ S20_EXPORT void __cdecl Magic092_Task(void) {
         const std::int32_t its = static_cast<std::int32_t>(tm->owner);
         Sprite_Current = m;
         SetLong(Mem(::bof3::Img(BattleE2_Owner_addr)), its);
-        MH_CALL(Magic092_MoteRun)();
+        MH_CALL(Fireblast_MoteRun)();
         SetLong(Mem(::bof3::Img(BattleE2_Owner_addr)), owner);
         Sprite_Current = sc;
     }
@@ -245,7 +245,7 @@ S20_EXPORT void __cdecl Magic092_Task(void) {
 // count n made so far; the count +0xB up. Then CLUT strip row 26: cell 0
 // cleared, cells 1..15 from 0x4000 below with bit 15; dirty; on. The index
 // untested; Sprite_Current read again after each create.
-S20_EXPORT void __cdecl Magic092_Start(void) {
+S20_EXPORT void __cdecl Fireblast_Start(void) {
     for (unsigned i = 0; i < kPoolBCount; ++i) {
         unsigned char* const m = PoolB(i);
         m[0] = 0;
@@ -277,14 +277,14 @@ S20_EXPORT void __cdecl Magic092_Start(void) {
 }
 
 // original 0x4C58A0: the child (kind 1, parameter 0x28): a jmp through
-// 0x65B5C8 by +1 (one entry, Magic092_ChildRun; unchecked).
-S20_EXPORT void __cdecl Magic092_Child(void) { Entry(::bof3::Img(kM092ChildTypes.v), Sprite_Current[1])(); }
+// 0x65B5C8 by +1 (one entry, Fireblast_ChildRun; unchecked).
+S20_EXPORT void __cdecl Fireblast_Child(void) { Entry(::bof3::Img(kM092ChildTypes.v), Sprite_Current[1])(); }
 
 // original 0x4C58C0: its phase +2 through 0x65B5CC (four - _ChildSpawn,
 // _ChildTint, 0x4E93C0 (MAGIC144's: on at +0xB bit 7), _ChildEnd -
 // unchecked); then while it lives, past phase 0, 0x4E9420 (MAGIC144's draw)
 // under the actor's matrix.
-S20_EXPORT void __cdecl Magic092_ChildRun(void) {
+S20_EXPORT void __cdecl Fireblast_ChildRun(void) {
     Entry(::bof3::Img(kM092ChildPhases.v), Sprite_Current[2])();
     const unsigned char* const sc = Sprite_Current;
     if (sc[0] == 0 || sc[2] == 0) return;
@@ -297,12 +297,12 @@ S20_EXPORT void __cdecl Magic092_ChildRun(void) {
 // three pool-B motes, each (when the pool answers one) owned by the child,
 // +0 |= 0x41, +1 = type (0 for the first, 1 after), +2 0, +0xB = n, and
 // counted; sound 0x100; on.
-S20_EXPORT void __cdecl Magic092_ChildSpawn(void) {
+S20_EXPORT void __cdecl Fireblast_ChildSpawn(void) {
     Bump(Sprite_Current[9], -1);
     if (Sprite_Current[9] != 0) return;
     Sprite_Current[0xB] = 0;
     for (unsigned n = 0; n < 3; ++n) {
-        const unsigned char index = MH_CALL(Magic092_PoolAlloc)();
+        const unsigned char index = MH_CALL(Fireblast_PoolAlloc)();
         if (index == 0xFF) continue;
         unsigned char* const sc = Sprite_Current;
         unsigned char* const m = PoolB(index);
@@ -322,7 +322,7 @@ S20_EXPORT void __cdecl Magic092_ChildSpawn(void) {
 // enemy when 0x904B44 has bit 0x40, else a member; unchecked) has its tints
 // released and a new one set (-8, -8, -8, 1), and the target flags 0x10 (by
 // its battle index); on.
-S20_EXPORT void __cdecl Magic092_ChildTint(void) {
+S20_EXPORT void __cdecl Fireblast_ChildTint(void) {
     Bump(Sprite_Current[9], 2);
     const unsigned char* sc = Sprite_Current;
     if (sc[9] != 0x10) return;
@@ -338,7 +338,7 @@ S20_EXPORT void __cdecl Magic092_ChildTint(void) {
 // original 0x4C5A60: child phase 3. +9 down to 0; once +0xB is 0x80 (the
 // motes gone): the actor's tints released, it flashed and its flag 0x40 set,
 // the owner's count down, the child freed (a tail jmp).
-S20_EXPORT void __cdecl Magic092_ChildEnd(void) {
+S20_EXPORT void __cdecl Fireblast_ChildEnd(void) {
     unsigned char* sc = Sprite_Current;
     if (sc[9] != 0) {
         Bump(sc[9], -1);
@@ -360,22 +360,22 @@ S20_EXPORT void __cdecl Magic092_ChildEnd(void) {
 
 // original 0x4C5B10: a pool-B mote: a jmp through 0x65B5DC by +1 (two: the
 // flame, the spark; unchecked).
-S20_EXPORT void __cdecl Magic092_MoteRun(void) { Entry(::bof3::Img(kM092MoteTypes.v), Sprite_Current[1])(); }
+S20_EXPORT void __cdecl Fireblast_MoteRun(void) { Entry(::bof3::Img(kM092MoteTypes.v), Sprite_Current[1])(); }
 
 // original 0x4C5B30: the flame. Its phase +2 through 0x65B5E4 (four - MAGIC144's
 // 0x4E9630 and 0x4E9690, _FlameGrow, MAGIC144's 0x4E96B0 - unchecked); then
 // while it lives, past phase 0, the screen point and the flame (a tail jmp).
-S20_EXPORT void __cdecl Magic092_FlameRun(void) {
+S20_EXPORT void __cdecl Fireblast_FlameRun(void) {
     Entry(::bof3::Img(kM092FlamePhases.v), Sprite_Current[2])();
     const unsigned char* const sc = Sprite_Current;
     if (sc[0] == 0 || sc[2] == 0) return;
     MH_CALL(BattleActor_UpdateScreenXY)();
-    MH_CALL(Magic092_DrawFlame)();
+    MH_CALL(Fireblast_DrawFlame)();
 }
 
 // original 0x4C5B60: flame phase 2: +9 and +0xA up; at +9 0x19 the owner's
 // +0xB gets bit 7, on.
-S20_EXPORT void __cdecl Magic092_FlameGrow(void) {
+S20_EXPORT void __cdecl Fireblast_FlameGrow(void) {
     Bump(Sprite_Current[9], 1);
     Bump(Sprite_Current[0xA], 1);
     if (Sprite_Current[9] != 0x19) return;
@@ -391,7 +391,7 @@ S20_EXPORT void __cdecl Magic092_FlameGrow(void) {
 // +0xA high. The two inner quads orange-red (0xA0 / 0x80, 0x20), the two outer
 // fading to 1; the texture rows from the row number and +0xA (the stack bytes
 // the original reuses across quads, kept as it keeps them).
-S20_EXPORT void __cdecl Magic092_DrawFlame(void) {
+S20_EXPORT void __cdecl Fireblast_DrawFlame(void) {
     const unsigned char* sc = Sprite_Current;
     SetWord(Scr(4), static_cast<std::uint16_t>(rv::As<records::BattleTask>(sc)->screen_x));
     SetWord(Scr(6), static_cast<std::uint16_t>(rv::As<records::BattleTask>(sc)->screen_y));
@@ -497,7 +497,7 @@ S20_EXPORT void __cdecl Magic092_DrawFlame(void) {
 // and MAGIC131's; unchecked); then while it lives, past phase 0, the screen
 // point moved 16 left (type +0xB 1) or right and 12 up, and 0x4E9850
 // (MAGIC144's draw; a tail jmp).
-S20_EXPORT void __cdecl Magic092_SparkRun(void) {
+S20_EXPORT void __cdecl Fireblast_SparkRun(void) {
     Entry(::bof3::Img(kM092SparkPhases.v), Sprite_Current[2])();
     const unsigned char* const sc = Sprite_Current;
     if (sc[0] == 0 || sc[2] == 0) return;
@@ -508,8 +508,8 @@ S20_EXPORT void __cdecl Magic092_SparkRun(void) {
     MH_AT(VoidFn, bof3::addr::WallOfFireSpark_Draw)();
 }
 
-// original 0x4C62A0: pool B's alloc, as Magic087_PoolAlloc over 48 motes.
-S20_EXPORT unsigned char __cdecl Magic092_PoolAlloc(void) {
+// original 0x4C62A0: pool B's alloc, as Silence_PoolAlloc over 48 motes.
+S20_EXPORT unsigned char __cdecl Fireblast_PoolAlloc(void) {
     for (unsigned i = 0; i < kPoolBCount; ++i) {
         unsigned char* const m = PoolB(i);
         if ((m[0] & 1) == 0) {
@@ -994,20 +994,20 @@ MS21_EXPORT void __cdecl Inferno_TargetCentre(void) {
     rv::Store<unsigned>(rv::Current<records::BattleTask>()->height_whole, static_cast<unsigned>(y / n));
 }
 
-void Magic092_Inject() {
-    BOF3_INJECT(Magic092_Task);
-    BOF3_INJECT(Magic092_Start);
-    BOF3_INJECT(Magic092_Child);
-    BOF3_INJECT(Magic092_ChildRun);
-    BOF3_INJECT(Magic092_ChildSpawn);
-    BOF3_INJECT(Magic092_ChildTint);
-    BOF3_INJECT(Magic092_ChildEnd);
-    BOF3_INJECT(Magic092_MoteRun);
-    BOF3_INJECT(Magic092_FlameRun);
-    BOF3_INJECT(Magic092_FlameGrow);
-    BOF3_INJECT(Magic092_DrawFlame);
-    BOF3_INJECT(Magic092_SparkRun);
-    BOF3_INJECT(Magic092_PoolAlloc);
+void Fireblast_Inject() {
+    BOF3_INJECT(Fireblast_Task);
+    BOF3_INJECT(Fireblast_Start);
+    BOF3_INJECT(Fireblast_Child);
+    BOF3_INJECT(Fireblast_ChildRun);
+    BOF3_INJECT(Fireblast_ChildSpawn);
+    BOF3_INJECT(Fireblast_ChildTint);
+    BOF3_INJECT(Fireblast_ChildEnd);
+    BOF3_INJECT(Fireblast_MoteRun);
+    BOF3_INJECT(Fireblast_FlameRun);
+    BOF3_INJECT(Fireblast_FlameGrow);
+    BOF3_INJECT(Fireblast_DrawFlame);
+    BOF3_INJECT(Fireblast_SparkRun);
+    BOF3_INJECT(Fireblast_PoolAlloc);
     BOF3_INJECT(Inferno_Task);
     BOF3_INJECT(Inferno_Start);
     BOF3_INJECT(Inferno_End);

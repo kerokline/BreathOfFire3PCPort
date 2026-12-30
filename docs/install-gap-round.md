@@ -81,7 +81,7 @@ by byte search"), one segment each unless said:
 
 - `Area115_Sprites` (10 of 10 windows) and `Area115_Buttons` (2 of 2): world
   map 115's legend frame;
-- `EffectKind99_States` (3 of 3), `Fx106_ShardTables` (3 of 3);
+- `EffectKind99_States` (3 of 3), `SpellDeath_ShardTables` (3 of 3);
 - `EffectKind33_SignX`, `_SignZ`, `EffectKindA0_States`,
   `MagicBallOrb_Shades`, `AuraBreathDome_V`;
 - `BossDolphin_Anims`, `BossGaist_Sounds`;
@@ -252,9 +252,9 @@ the two groups' `symbols.toml` entries never share a function:
   `45`, `64`; where one disc holds a twin, EU for `2E` / `2F`, US / FR for
   `30`, FR for `32`, that disc's row is TW's shape and the rest this),
   `ChlorineCloud_Offsets`, `SnapWave_FacingPhase`, `AirRaidImage_ShadeSteps`,
-  `Magic020Slash_Animations`, `WardMote_Tilts`, `BoneDanceShake_Counts`,
+  `DisembowelSlash_Animations`, `WardMote_Tilts`, `BoneDanceShake_Counts`,
   `TornadoMote_Phases` (the remainder after D278), `ReviveHalo_MoteCounts`,
-  `Magic087_RisePhases`, `WhelpBreath_GlowAngles`, `InkPuff_Offsets`,
+  `Silence_RisePhases`, `WhelpBreath_GlowAngles`, `InkPuff_Offsets`,
   `InkInkPuff_Offsets`, `AuraBreathDome_Height`, `BreathMote_Angles`,
   `BossDolphin_Sounds`, `BossGaist_Anims`, `BossTorch_Sounds`,
   `CommuMusic_CloseSteps`' game-value part (or, for `EffectKind0D_States`, a

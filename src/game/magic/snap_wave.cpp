@@ -115,7 +115,7 @@ using ByteFn = unsigned char (__cdecl*)();
 void Call0(std::uint32_t address) { MH_WORD(Fn0, address)(); }
 
 // Capcom's code this group calls (docs/magic_s04.md section 3); other groups'
-// phase handlers (S35's LastResort_WaitChildren, S05's Magic018Row53_Wait,
+// phase handlers (S35's LastResort_WaitChildren, S05's SpiritBlast_Wait,
 // S11's MagicFx_UncountAndFree) are ours now and named in the tables.
 constexpr ::bof3::image::CodeVa kTurnOffset{bof3::addr::Battle_TurnVectorC};       // engine: +0xC / +0x10 of a task turned by its +8
 

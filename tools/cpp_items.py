@@ -249,7 +249,7 @@ class FileItems:
 
     # ---- functions made under another name -----------------------------------
     # Three shapes in our tree make a function the scanner does not see by its symbol name:
-    #  - a function-like macro invoked at file scope (`MS16_SPARKLES(071, k071)`): an item of kind
+    #  - a function-like macro invoked at file scope (`MS16_SPARKLES(Magic071, k071)`): an item of kind
     #    `macro` whose names are the functions its expansion defines (the macro's body read from the
     #    #define above it in the same file, its arguments substituted, `#` and `##` applied);
     #  - a definition under an assembler name (`extern "C" int F_Eax(...) BOF3_ASM_NAME(F);` and

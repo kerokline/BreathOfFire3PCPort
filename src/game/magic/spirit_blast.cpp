@@ -1,5 +1,5 @@
 // Moved here by tools/move_funcs.py from magic_s05.cpp (docs/source-layout-round.md).
-#include "game/magic/magic_019.h"
+#include "game/magic/spirit_blast.h"
 
 #include <cstdint>
 
@@ -51,6 +51,12 @@ unsigned char* ActorRecord(unsigned char actor) {
     bof3::Fatal("%s: phase %u, past the %u-entry table", who, phase, entries);
 }
 
+// The step handlers of other groups the tables hold, by their addresses (a
+// phase is always called through the address its table holds): group E's
+// done flag and free (0x43FE80) and target flag 0x40 with the done flag and
+// free (0x43F460), round eight's task free (0x4AEE90).
+constexpr ::bof3::image::CodeVa kDoneAndFree{bof3::addr::MagicFx_DoneAndFree};
+
 constexpr ::bof3::image::CodeVa kFlagTargetEnd{bof3::addr::MagicFx_FlagTargetEnd};
 
 constexpr unsigned kImage008 = 0x1F;   // MAGIC008's (group S06's)
@@ -85,16 +91,6 @@ unsigned char* SpawnImage(unsigned parameter) {
     return t;
 }
 
-// The fields each image of MAGIC018/019 gets: +0x80 this task, +1 its type,
-// +2 0, +6 1, +5 the parameter.
-void SetImage008(unsigned char* t, unsigned char type) {
-    rv::Store<std::int32_t>(rv::As<records::BattleTask>(t)->owner, static_cast<std::int32_t>(Key(Sc())));
-    t[1] = type;
-    t[2] = 0;
-    t[6] = 1;
-    t[5] = static_cast<unsigned char>(kImage008);
-}
-
 // The owner's sprite into the fx CLUT row: +0x27 the row CopyToFxRow
 // answers, +0x28 / +0x24 the owner's, then the row's STP bits.
 void OwnerClutToFxRow() {
@@ -109,39 +105,50 @@ void OwnerClutToFxRow() {
 
 #define S05_EXPORT extern "C" __attribute__((disable_tail_calls))
 
-// original 0x4A1B20 (row 6, MAGIC019): a three-entry stack table by +1:
-// Magic019_Start, Magic019_End, MagicFx_FlagTargetEnd (never reached:
-// Magic019_End frees the task).
-S05_EXPORT void __cdecl Magic019_Task(void) {
-    static constexpr std::uint32_t kPhases[3] = {bof3::addr::Magic019_Start, bof3::addr::Magic019_End, kFlagTargetEnd.v};
+// original 0x4A1CF0 (row 53): a four-entry stack table by +1:
+// SpiritBlast_Start, SpiritBlast_Wait, MagicFx_DoneAndFree,
+// MagicFx_FlagTargetEnd (never reached).
+S05_EXPORT void __cdecl SpiritBlast_Task(void) {
+    static constexpr std::uint32_t kPhases[4] = {bof3::addr::SpiritBlast_Start, bof3::addr::SpiritBlast_Wait,
+                                                 kDoneAndFree.v, kFlagTargetEnd.v};
     const unsigned phase = Sc()[1];
-    if (phase >= 3) PastTable("Magic019_Task", phase, 3);
+    if (phase >= 4) PastTable("SpiritBlast_Task", phase, 4);
     magic_harness::Phase(kPhases[phase])();
 }
 
-// original 0x4A1B50: the shared start with animation (0xC, 2); one image of
-// type 1; the owner's CLUT to the fx row with its STP bits, and entry 31 of
-// the task's cell cleared (SpriteClut_ClearEntry31). No sound, no bit 0x40.
-S05_EXPORT void __cdecl Magic019_Start(void) {
+// original 0x4A1D30: the shared start with animation (0xC, 2); three images
+// of type 3 with +0xB their number, the task's +0xB up for each; the owner's
+// CLUT to the fx row with its STP bits; the owner's +0 bit 0x40.
+S05_EXPORT void __cdecl SpiritBlast_Start(void) {
     TakeOwnerAndAnimate(2);
-    SetImage008(SpawnImage(kImage008), 1);
+    for (unsigned i = 0; i < 3; ++i) {
+        unsigned char* const t = SpawnImage(kImage008);
+        unsigned char* const s = Sc();
+        SetLong(t + 0x80, static_cast<std::int32_t>(Key(s)));
+        t[1] = 3;
+        t[2] = 0;
+        t[6] = 1;
+        t[5] = static_cast<unsigned char>(kImage008);
+        t[0xB] = static_cast<unsigned char>(i);
+        Inc(s[0xB]);
+    }
     OwnerClutToFxRow();
-    MH_CALL(SpriteClut_ClearEntry31)(Sc());
+    Owner()[0] |= 0x40;
 }
 
-// original 0x4A1CC0: once the image has counted +0xB down to 0xFF: the fx
-// CLUT row restored, the actor's animation (4, 0), the done flag, the task
-// freed (a tail jmp).
-S05_EXPORT void __cdecl Magic019_End(void) {
-    if (Sc()[0xB] != 0xFF) return;
+// original 0x4A1EC0 (also reached from MAGIC015 / 016, group S04's): once
+// the images have counted +0xB down to 0: the fx CLUT row restored, the
+// actor's animation (4, 0), the owner's bit 0x40 off, +1 on.
+S05_EXPORT void __cdecl SpiritBlast_Wait(void) {
+    if (Sc()[0xB] != 0) return;
     MH_CALL(SpriteClut_RestoreFxRow)();
     MH_CALL(BattleActor_SetAnimation)(4, 0);
-    Mem(::bof3::Img(at::kFlags))[0] |= 4;
-    MH_CALL(BattleTask_FreeCurrent)();
+    Owner()[0] &= 0xBF;
+    Inc(Sc()[1]);
 }
 
-void Magic019_Inject() {
-    BOF3_INJECT(Magic019_Task);
-    BOF3_INJECT(Magic019_Start);
-    BOF3_INJECT(Magic019_End);
+void SpiritBlast_Inject() {
+    BOF3_INJECT(SpiritBlast_Task);
+    BOF3_INJECT(SpiritBlast_Start);
+    BOF3_INJECT(SpiritBlast_Wait);
 }
