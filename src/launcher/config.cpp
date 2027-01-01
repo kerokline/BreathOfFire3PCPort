@@ -316,6 +316,9 @@ void ConfigLoad(const std::string& text, Config& cfg, std::string& error) {
         } else if (key == "interp") {
             if (value == "0") cfg.interp = false;
             else if (value == "1") cfg.interp = true;
+        } else if (key == "fast_transparency") {   // DIV-0279
+            if (value == "0") cfg.fast_transparency = false;
+            else if (value == "1") cfg.fast_transparency = true;
         } else if (key == "api") {
 #if defined(__APPLE__)
             for (Api a : {Api::kD3d11, Api::kD3d12, Api::kVulkan, Api::kMetal})
@@ -582,6 +585,9 @@ std::string ConfigText(const Config& cfg) {
     out += "# 1: smooth motion, a frame between each two of the game's frames (DIV-0230, experimental)\r\n";
     out += "# | 0 the game's frames only, the original's\r\n";
     out += std::string("interp=") + (cfg.interp ? "1" : "0") + "\r\n";
+    out += "# 1: transparent effects with less work for the graphics chip; some colors can change by a very small\r\n";
+    out += "# amount (DIV-0279; not with d3d11, which does not need it) | 0 the exact colors\r\n";
+    out += std::string("fast_transparency=") + (cfg.fast_transparency ? "1" : "0") + "\r\n";
 #if defined(__APPLE__)
     out += "# the graphics API: metal, the one API on a Mac. A d3d11, d3d12 or vulkan from another system\r\n";
     out += "# is not used: the game starts with metal\r\n";
@@ -1020,6 +1026,10 @@ void ConfigApplyEnvironment(const std::wstring& game_dir, const Config& cfg, boo
 
     if (bof3::os::GetEnvW(L"BOF3X_INTERP", existing, 64) == 0 && cfg.interp)
         SetEnvW(L"BOF3X_INTERP", L"1");
+
+    // DIV-0279: exact is the game's own default; Direct3D 11 does not read the variable.
+    if (bof3::os::GetEnvW(L"BOF3X_SDLGPU_TEXEL", existing, 64) == 0 && cfg.fast_transparency)
+        SetEnvW(L"BOF3X_SDLGPU_TEXEL", L"single");
 
     // The graphics API: the two variables together, and only when the
     // environment has neither - one of them alone there is a developer's run.
@@ -2355,7 +2365,7 @@ const char* IniVariable(std::string_view key) {
         {"auto_text", "BOF3X_AUTO_TEXT"}, {"auto_text_speed", "BOF3X_AUTO_TEXT_SPEED"},
         {"unlearned_blue", "BOF3X_UNLEARNED_BLUE"}, {"snap", "BOF3X_SNAP"}, {"wide", "BOF3X_WIDE"},
         {"present", "BOF3X_PRESENT_MODE"},
-        {"interp", "BOF3X_INTERP"},       {"api", "BOF3X_RENDER_API"},
+        {"interp", "BOF3X_INTERP"},       {"fast_transparency", "BOF3X_SDLGPU_TEXEL"}, {"api", "BOF3X_RENDER_API"},
         {"scale", "BOF3X_SCALE"},         {"cheat.exp", "BOF3X_EXP"}, {"cheat.zenny", "BOF3X_ZENNY"},
         {"cheat.steal", "BOF3X_STEAL"},   {"cheat.enemy_info", "BOF3X_ENEMY_INFO"},
         {"cheat.no_fail", "BOF3X_NO_FAIL"}, {"cheat.zig", "BOF3X_ZIG"}, {"cheat.tide", "BOF3X_TIDE"},

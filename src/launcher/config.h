@@ -306,6 +306,16 @@ struct Config {
     // when on; any other value is dropped to the default (0, the original's
     // pace of pictures), as snap= is.
     bool interp = false;
+    // DIV-0279: the transparent effects in fewer render passes on the SDL GPU
+    // backend (Direct3D 12, Vulkan, Metal), a color at most a step or so
+    // apart. fast_transparency=0|1 -> BOF3X_SDLGPU_TEXEL=single when on; any
+    // other value is dropped to the default: on for Android, whose graphics
+    // chips pay most for a pass, off elsewhere. Direct3D 11 does not read it.
+#if defined(__ANDROID__)
+    bool fast_transparency = true;
+#else
+    bool fast_transparency = false;
+#endif
     // The graphics API: api=d3d11|d3d12|vulkan. d3d11 sends nothing (the
     // game's default); d3d12 and vulkan send BOF3X_RENDER_API=sdlgpu with
     // BOF3X_SDLGPU_DRIVER=direct3d12 or vulkan, when the environment has

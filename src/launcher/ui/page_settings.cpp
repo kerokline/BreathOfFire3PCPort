@@ -22,7 +22,7 @@ namespace {
 
 struct Boxes {
     int look = 0, display = 0, wide = 0, present = 0;
-    bool snap = false, interp = false, background = false, show = true;
+    bool snap = false, interp = false, fast_transparency = false, background = false, show = true;
     // The row above the text (docs/mods.md 5): the box's entries as last
     // made, the entry shown, and the player's pick - written as ruby= only
     // once the box was used, so an untouched page writes ruby= as it was read.
@@ -279,6 +279,7 @@ void SettingsOpen(Pages& p) {
     b.present = cfg.present >= 0 && cfg.present <= 2 ? cfg.present : 0;   // DIV-0266
     b.snap = cfg.snap;
     b.interp = cfg.interp;   // DIV-0230
+    b.fast_transparency = cfg.fast_transparency;   // DIV-0279
 #if defined(__APPLE__)
     b.api = 0;   // the box's index of cfg.api; an API not in the box shows the first entry
     for (std::size_t i = 0; i < std::size(kApis); ++i)
@@ -306,6 +307,7 @@ void SettingsApply(Pages& p) {
     cfg.display = b.display == 1 ? Display::kWindowed : Display::kFullscreen;
     cfg.snap = b.snap;
     cfg.interp = b.interp;
+    cfg.fast_transparency = b.fast_transparency;
     cfg.api = kApis[b.api >= 0 && static_cast<std::size_t>(b.api) < std::size(kApis) ? b.api : 0];
     cfg.background = b.background;
     cfg.wide = b.wide >= 1 && b.wide <= 3 ? b.wide : 0;
@@ -427,7 +429,7 @@ void SettingsPage(Pages& p) {
 void GraphicsPage(Pages& p) {
     Boxes& b = g_boxes;
     ApiRefresh();
-    GroupBegin("Graphics API", 0, 0, Dx(336), Dy(96));
+    GroupBegin("Graphics API", 0, 0, Dx(336), Dy(132));
     Place(Dx(9), Dy(17));
     Label("Graphics API:");
     Place(Dx(77), Dy(15));
@@ -471,9 +473,18 @@ void GraphicsPage(Pages& p) {
         Label(("The game uses " + def + ". " + b.api_why[sel]).c_str());
         y += 12;
     }
+    // DIV-0279: for the SDL GPU backend's APIs; grey when the game draws with Direct3D 11.
+    const Api played = b.api_why[sel].empty() ? kApis[sel] : b.api_default;
+    Place(Dx(7), Dy(95));
+    if (played == Api::kD3d11) Grey("Direct3D 11 does not need this setting.");
+    Check("Fast transparency", &b.fast_transparency);
+    Place(Dx(19), Dy(106));
+    Size(Dx(310));
+    Label("Draws transparent effects with less work for the graphics chip.\n"
+          "Some colors can change by a very small amount. Direct3D 11 does not need this setting.");
     GroupEnd();
     if (PagesPresetSets(p, "api")) {
-        Place(0, Dy(98));
+        Place(0, Dy(134));
         Label("A gray setting: the preset (Preset page) sets it when the game starts.");
     }
 }

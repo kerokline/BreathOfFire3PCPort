@@ -192,6 +192,10 @@ SRCALPHA / INVSRCALPHA draws this way too. The switch as built now was run
 once on the Radeon, the short recipe: exit 0, 940 passes and 113 runs in 600
 presents; not on llvmpipe.) Kept as a measured option for call 5 of section 6.
 
+**Since 2027-01-01 the player's "Fast transparency" (DIV-0279)**, on by
+default in the Android app and off elsewhere: on a chip that draws in tiles
+the passes do show in the frame time (a Raspberry Pi 4, the entry's numbers).
+
 **One difference, in a channel nothing reads:** where a draw by texel
 writes a texel it does not blend, the target's alpha is the cover, where
 Direct3D 11 writes the colour's alpha. The

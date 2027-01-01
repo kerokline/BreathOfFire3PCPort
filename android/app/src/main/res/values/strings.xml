@@ -122,6 +122,8 @@
     <string name="settings_title">Settings</string>
     <string name="settings_bars">Show the system bars</string>
     <string name="settings_bars_help">When this switch is on, the status bar and the navigation bar stay on the screen, and the game is smaller to fit between them. When this switch is off, the game uses all of the screen. To show the bars for a short time, swipe from the edge of the screen.</string>
+    <string name="settings_fast">Fast transparency</string>
+    <string name="settings_fast_help">Draws transparent effects with less work for the graphics chip. Some colors can change by a very small amount. Turn off this switch to see the exact colors.</string>
     <string name="settings_start">Start the game</string>
     <string name="settings_back">Back</string>
     <!-- %1$s is the settings file. -->

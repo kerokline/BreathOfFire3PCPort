@@ -2653,6 +2653,44 @@ void TestInterp() {
     Remove(a);
 }
 
+// DIV-0279: fast_transparency= 0 or 1 reads, writes back the same, and goes
+// out as BOF3X_SDLGPU_TEXEL=single (nothing for 0); an ini without the line,
+// or with another value, is the platform's default (off but on Android); a
+// variable already set wins over the ini.
+void TestFastTransparency() {
+    const std::wstring a = Temp(L"bof3x_config_tests_fast.ini"), game = Temp(L"bof3x_fast_game");
+    MakeDirs(game + P(L"\\DAT"));
+    std::string err;
+    const bool def = bof3x::Config{}.fast_transparency;
+#if !defined(__ANDROID__)
+    Check(!def, "fast_transparency is off by default off Android");
+#endif
+    for (int v = 0; v <= 1; ++v) {
+        WriteAll(a, "[bof3x]\r\nfast_transparency=" + std::to_string(v) + "\r\n");
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && err.empty() && c.fast_transparency == (v == 1), "fast_transparency= read",
+              std::to_string(c.fast_transparency));
+        Check(bof3x::ConfigSave(a, c), "save");
+        Check(ReadAll(a).find("\r\nfast_transparency=" + std::to_string(v) + "\r\n") != std::string::npos,
+              "the fast_transparency= line written");
+        bof3::os::SetEnv("BOF3X_SDLGPU_TEXEL", nullptr);
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_SDLGPU_TEXEL") == (v == 0 ? "" : "single"), "BOF3X_SDLGPU_TEXEL from fast_transparency=",
+              Env("BOF3X_SDLGPU_TEXEL"));
+        bof3::os::SetEnv("BOF3X_SDLGPU_TEXEL", "exact");
+        bof3x::ConfigApplyEnvironment(game, c, false);
+        Check(Env("BOF3X_SDLGPU_TEXEL") == "exact", "a BOF3X_SDLGPU_TEXEL already set is kept", Env("BOF3X_SDLGPU_TEXEL"));
+    }
+    for (const char* line : {"", "fast_transparency=2\r\n", "fast_transparency=on\r\n"}) {
+        WriteAll(a, std::string("[bof3x]\r\n") + line);
+        bof3x::Config c;
+        Check(bof3x::ConfigLoad(a, c, err) && c.fast_transparency == def, "no usable fast_transparency= is the default", line);
+    }
+    bof3::os::SetEnv("BOF3X_SDLGPU_TEXEL", nullptr);
+    ClearEnv();
+    Remove(a);
+}
+
 // Finding 7: psp= checked up front by the DLL's rule, as opt= is.
 void TestPspValid() {
     std::string why;
@@ -3807,6 +3845,8 @@ int main() {
     TestWide();
     std::printf("interp= (DIV-0230: the in-between frame)\n");
     TestInterp();
+    std::printf("fast_transparency= (DIV-0279: transparent effects in fewer passes)\n");
+    TestFastTransparency();
     std::printf("api= (the graphics API)\n");
     TestApi();
     std::printf("the default API (Direct3D 11 where it can start)\n");

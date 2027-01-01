@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 278 entries, DIV-0001..0278, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 279 entries, DIV-0001..0279, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -21187,3 +21187,61 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - no field added; a quicksave holds the map as it stands, and a save's load reads the area again
+
+### Fast transparency: transparent effects in fewer render passes
+
+- **ID:** DIV-0279
+- **Date:** 2027-01-01
+- **Subsystem:** the SDL GPU render backend (`render/render_sdlgpu.cpp`
+  `Draw`, `BOF3X_SDLGPU_TEXEL`; [`sdl-gpu-round.md`](sdl-gpu-round.md) 4.1);
+  the launcher's Graphics API page and `fast_transparency=`
+  (`src/launcher/config.cpp`, `src/launcher/ui/page_settings.cpp`); the
+  Android app's settings screen (`Bof3xSettings.java`)
+- **Tier:** Extension - a player's option the original does not have
+- **Original behaviour:** Capcom's DirectDraw port has no render passes. Ours
+  before this entry: on the SDL GPU backend each run of primitives of most
+  draws by texel (DIV-0160) whose blend pair is not SRCALPHA / INVSRCALPHA is
+  two draws with a new render pass between them (`sdl-gpu-round.md` 5.3).
+  `BOF3X_SDLGPU_TEXEL=single` made most of them one draw and was a
+  developer's switch.
+- **New behaviour:** `fast_transparency=1` in `bof3x.ini` sends
+  `BOF3X_SDLGPU_TEXEL=single`. The Graphics API page has a "Fast
+  transparency" box, grey when the game draws with Direct3D 11, which makes
+  these draws in one pass already. The Android app's settings screen has a
+  switch. The default is on in the Android app and off everywhere else.
+- **Rationale:** a graphics chip that draws in tiles loads and stores the
+  whole picture for each pass. A player's phone (Adreno, 2772 x 1272, so a
+  2556 x 1440 target) froze at the first dialogue and at the first Whelp
+  Breath; the breath is the scene with the most passes, 107 in one present.
+  That the passes cause the freeze is **not shown**. The owner's call,
+  2027-01-01.
+- **Also in the PSX version?** No such option.
+- **Verification:** passes, the owner's Switch, New Game to the end of the
+  first battle: at most 107 a present before, 24 with the setting; 27.5 and
+  1.8 on average. Speed, a Raspberry Pi 4 (V3DV) on the same route: at scale
+  2 the chip's render load fell from 80-88 % to 37-41 % and no picture was
+  dropped (381 were before); at scale 6 the breath went from 2.05 to 8.9
+  pictures a second. Picture, the Switch, 600 frames of that route: 584 equal
+  to the byte, 16 with at most 207 pixels one step of 255 apart, where two
+  runs without the setting were equal in all 600.
+  Seven recorded routes more on the Switch, 2027-01-01 (`textureglitch`,
+  `dragonTransform`, `combat`, `worldMapAndAreaTransition`, `shop`,
+  `eldritchGene`, `whelpBoss`, a frame every 15 and the recipes' shots):
+  2,415 frames, 1,882 equal to the byte; the rest at most two steps apart but
+  for six. Those six are a letter more typed or a step more of the inn's
+  fade: with both routes run twice, two runs with the same setting differ in
+  the same way, so they are the run's timing. `combat` had 197 passes in one
+  present without the setting and 22 with it. The switch on, off and with no
+  ini checked in the app on the emulator; the page captured with Vulkan and
+  Direct3D 11. **Not checked:** an Adreno chip, and the page on Linux and a Mac.
+- **Known and accepted:** the product of colour and source factor is rounded
+  to 8 bits before the blend adds it, so a pixel can differ by a step; on
+  llvmpipe one pixel differed by more (`sdl-gpu-round.md` 4.1).
+- **Reversible?** Yes: the box or the switch off.
+- **Switch:** ini:fast_transparency=0
+- **Default:** off - the launcher's default (`src/launcher/config.h`); on in the Android app
+- **Player:** yes
+- **Toward:** none - a renderer's cost, not a release's behaviour
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - the draws are the renderer's
