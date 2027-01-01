@@ -1,6 +1,6 @@
 # Angel Tower skip (DIV-0278, docs/angel-tower-ledge.md 11): the room before the pit room, a fight, an escape, the
-# door, the corridor behind the ledge. Play it with BOF3X_ON=AngelTowerSkip (a fight starts in the corridor) and
-# without (none does). The formation, the battle order and the step counter are pokes: a harness run, not a route.
+# door, the corridor behind the ledge. By default a fight starts in the corridor; under
+# BOF3X_OFF=AngelTowerSkip none does. The formation, the battle order and the step counter are pokes: a harness run, not a route.
 # save angelTowerNatural
 wait 480
 press start

@@ -21129,7 +21129,7 @@ designed in rather than bolted on.
 - **State:** active
 - **Saved state:** unchanged - the launcher's start only; nothing in the game's memory or a save
 
-### Angel Tower's skip can be turned on, as the Western PlayStation discs have it
+### Angel Tower's skip works, as on the Western PlayStation discs
 
 - **ID:** DIV-0278
 - **Date:** 2026-12-31
@@ -21138,8 +21138,8 @@ designed in rather than bolted on.
   (`src/game/field/angel_tower_skip.cpp`), over the placement map `0x8C3D80`
   that `AreaMap_CellNibble` `0x592890` reads; the launcher's Release
   Differences page; [`angel-tower-ledge.md`](angel-tower-ledge.md) 11
-- **Tier:** Extension - a trick the PC port never had, for the players who
-  want it
+- **Tier:** Extension - a trick the PC port never had, which players of the
+  PlayStation release expect
 - **Original behaviour:** in area 83 the corridor behind the ledge (row 49 of
   the placement map) has a zero nibble end to end, so no random battle can be
   placed there, and the PC has no decompressor to write over the map
@@ -21157,7 +21157,11 @@ designed in rather than bolted on.
   data unpacked). They stay until the area's file is loaded again, as on the
   PlayStation. The other areas, where the PlayStation's state lies over the
   map in the same way, are left alone. Off, nothing is written.
-- **Rationale:** the owner, 2026-12-31: a choice on Release Differences. The
+- **Rationale:** the owner, 2026-12-31: a choice on Release Differences, and
+  the same day on by default - the skip is well known on the game's forums and
+  speedrunners use it, so players mostly expect it. Of the presets,
+  Recommended and PlayStation keep it on; PSP, As shipped and Repaired turn it
+  off (the owner). The
   bytes and not a made-up "battles allowed" value, because the nibbles also
   say who can stand where: the formation, the battle order and the leader
   matter as they do on the PlayStation.
@@ -21171,11 +21175,14 @@ designed in rather than bolted on.
   story's scene begins; off, the same route has no battle in the corridor.
   The formation, the battle order and the step counter were poked.
   The same with Nina leading, in both battle orders with Garr first.
-  `config_tests` holds the launcher's side. **Not run:** the 32-bit build, Linux, macOS; the Android app has no row for it.
-- **Reversible?** Yes: Disabled, which is the default.
+  `config_tests` holds the launcher's side. The
+  32-bit build, by default: the same end, area 85. **Not run:** Linux, macOS;
+  the Android app has no row for it, so it has the skip on.
+- **Reversible?** Yes: Disabled on Release Differences, or
+  `BOF3X_OFF=AngelTowerSkip` (the ini's `off=`).
 - **Switch:** AngelTowerSkip
-- **Default:** off - the launcher's Release Differences page or on= turns it on
-- **Player:** yes - BOF3X_ON, on=
+- **Default:** on
+- **Player:** yes - BOF3X_OFF=AngelTowerSkip (ini off=)
 - **Toward:** psx - the US and European discs
 - **Languages:** any
 - **State:** active

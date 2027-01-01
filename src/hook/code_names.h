@@ -10,8 +10,9 @@
 
 namespace bof3::code_names {
 
-constexpr int kCount = 109;
+constexpr int kCount = 110;
 constexpr const char* kNames[kCount] = {
+    "AngelTowerSkip",
     "ApplyMatrixLVExact",
     "Area135MarkerPlaced",
     "AreaDataReload",
@@ -135,7 +136,6 @@ namespace bof3::behaviours {
 
 enum class Id : int {
     AllyAnywhere,
-    AngelTowerSkip,
     CampMasters,
     DemoSkipButtons,
     DoubleHitSwords,
@@ -150,10 +150,9 @@ enum class Id : int {
     TownWarp,
     VillageCountPlural,
 };
-constexpr int kCount = 15;
+constexpr int kCount = 14;
 constexpr const char* kNames[kCount + 1] = {
     "AllyAnywhere",
-    "AngelTowerSkip",
     "CampMasters",
     "DemoSkipButtons",
     "DoubleHitSwords",

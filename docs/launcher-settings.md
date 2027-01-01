@@ -165,7 +165,7 @@ From the owner's two mock-ups. One `DIALOGEX` (`IDD_CONFIG`) with two faces:
   the PSP version changes (`list` in `recipes/suites.toml`, the owner's
   words), in place of a line for each item; since 2026-12-31 a
   second group there, "PlayStation tricks", has Angel Tower Skip, Enabled or
-  Disabled: the behaviour `AngelTowerSkip` in `on=`, DIV-0278; the Achievements page's
+  Disabled: the code name `AngelTowerSkip` in `off=`, on by default, DIV-0278; the Achievements page's
   Account... button is "Configure...", and its screen has the account and
   the notices' list); Data the cache
   folder and Sources.... **Mods** lists the player's mods - each a `.zip`

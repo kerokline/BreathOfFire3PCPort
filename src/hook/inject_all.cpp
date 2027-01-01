@@ -96,6 +96,7 @@
 #include "game/mode_flow.h"
 #include "game/core/transition.h"
 #include "game/area_data_reload.h"
+#include "game/field/angel_tower_skip.h"
 #include "game/glyph_draw.h"
 #include "game/yes_no_layout.h"
 #include "game/text/msg_box.h"
@@ -2814,6 +2815,7 @@ void InjectAll() {
                                 // before FishingText_Arm; no module patches bytes inside its 14 (DIVERGENCE.md,
                                 // cheats.cpp, widescreen.cpp)
     TransitionFromModeRest_Inject();
+    AngelTowerSkip_Inject();    // DIV-0278: after mode_rest's self-test, which runs GameMode5_Leave against the original
     if (bof3::WantsShadow("game_last")) game_last::SelfTest();          // platform round step 3, group TWO (Item_UseFlags 0x591810, ItemTrade_Dispatch 0x593950; docs/game-last.md): no calls, one .data table swapped for the fuzz only; last of the takeovers
     ItemTrade_Inject();
     MenuChar_Inject();

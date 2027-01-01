@@ -35,7 +35,7 @@ struct Boxes {
     unsigned stamp = 0;
 };
 Boxes g_boxes;
-int g_skip = 1;   // Angel Tower Skip (DIV-0278): 0 Enabled, 1 Disabled
+int g_skip = 0;   // Angel Tower Skip (DIV-0278): 0 Enabled, 1 Disabled
 
 std::wstring WideAscii(const std::string& s) {
     std::wstring w;
@@ -179,10 +179,12 @@ float SuiteRows(Pages& p, std::size_t i, float y) {
     return y + kSuiteGap;
 }
 
-// Angel Tower Skip (DIV-0278; the owner, 2026-12-31): a behaviour in on=, not
-// a suite - no disc's data is needed, so it does not follow the install.
+// Angel Tower Skip (DIV-0278; the owner, 2026-12-31): a code name in off=,
+// on by default, not a suite - no disc's data is needed, so it does not follow the install.
 void SkipRows(Pages& p, float y) {
-    const std::string why = PagesText(ConfigBehaviourWhyGrey(*p.cfg, kAngelTowerSkipBehaviour));
+    const std::string why = PagesText(ConfigCodeWhyGrey(kAngelTowerSkipCode, PagesPresetPlan(p).off));
+    int off = 1;   // grey is off in the game: shown as Disabled, the player's own choice kept
+    int* const shown = why.empty() ? &g_skip : &off;
     const char* const text =
         "Enabled: After a battle in the room before, a battle can start behind the ledge and put the party on it. "
         "The US and European PlayStation versions do this. Disabled: No battle starts there.";
@@ -193,10 +195,10 @@ void SkipRows(Pages& p, float y) {
     Label("Angel Tower Skip:");
     Place(Dx(84), Dy(11));
     if (!why.empty()) Grey(why.c_str());
-    Radio("Enabled##angel-tower-skip", &g_skip, 0);
+    Radio("Enabled##angel-tower-skip", shown, 0);
     Place(Dx(156), Dy(11));
     if (!why.empty()) Grey(why.c_str());
-    Radio("Disabled##angel-tower-skip", &g_skip, 1);
+    Radio("Disabled##angel-tower-skip", shown, 1);
     Place(Dx(kTextX), Dy(23));
     Size(Dx(kTextW));
     Label(text);
@@ -217,7 +219,7 @@ void VersionsOpen(Pages& p) {
     // Each suite's side as opt= plays it now (an empty opt= the default
     // layers, none of which is a suite's).
     SuitesRefresh(p);
-    g_skip = ConfigListTurnsOff(p.cfg->on, kAngelTowerSkipBehaviour) ? 0 : 1;
+    g_skip = ConfigListTurnsOff(p.cfg->off, kAngelTowerSkipCode) ? 1 : 0;
 }
 
 // The suites: a choice moves its layers in opt=; none chosen, opt= as read.
@@ -230,7 +232,7 @@ void VersionsApply(Pages& p) {
     if (p.chord >= 0) extra.emplace_back(kChordLayer, p.chord == 1);
     cfg.opt = SuitesOptEdit(cfg.opt, ConfigOptDefaultInstalled(p.game_dir, PagesDataRoot(p)), p.suites, p.choice, extra);
     cfg.psp = SuitesPspEdit(cfg.psp, p.suites, p.choice);   // DIV-0108: the code members
-    cfg.on = ConfigBehaviourEdit(cfg.on, kAngelTowerSkipBehaviour, g_skip == 0);
+    cfg.off = ConfigBehaviourEdit(cfg.off, kAngelTowerSkipCode, g_skip == 1);   // off= has on='s form
 }
 
 // The three suites, one under the other. The box is as high as its rows: the

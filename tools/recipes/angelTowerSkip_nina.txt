@@ -1,6 +1,6 @@
 # Angel Tower skip as the runner's recipe has it (docs/angel-tower-ledge.md 10, 12; DIV-0278): Garr first in battle,
-# Defense in the room before, then in the corridor Normal and Nina in front (L1). Play it with
-# BOF3X_ON=AngelTowerSkip. The formation, the battle order and the step counter are pokes: a harness run, not a route.
+# Defense in the room before, then in the corridor Normal and Nina in front (L1). The switch is
+# on by default. The formation, the battle order and the step counter are pokes: a harness run, not a route.
 # save angelTowerNatural
 wait 480
 press start

@@ -341,7 +341,7 @@ Kind g_kind[sizeof kClones / sizeof kClones[0]];
 
 bool Has(const char* name, const char* part) { return std::strstr(name, part) != nullptr; }
 Kind KindOf(const char* n) {
-    const unsigned pool = Has(n, "071") ? 0 : Has(n, "072") ? 1 : Has(n, "073") ? 2 : 3;
+    const unsigned pool = Has(n, "Magic071") ? 0 : Has(n, "SpellRestore") ? 1 : Has(n, "Vitalize") ? 2 : 3;
     if (Has(n, "_Task")) return {pool < 2 ? kTask6 : kTask2, pool};
     if (Has(n, "_Spawn")) return {pool < 2 ? kSpawn : kSpawnActors, pool};
     if (Has(n, "_Wait") && !Has(n, "Step")) return {kWait, pool};

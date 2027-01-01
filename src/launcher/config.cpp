@@ -1786,11 +1786,13 @@ SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector
     return s;
 }
 
-std::wstring ConfigBehaviourWhyGrey(const Config& cfg, const char* name, const std::vector<std::string>* known) {
-    const std::vector<std::string> release = known ? std::vector<std::string>() : ConfigBehavioursKnown();
-    if (!ConfigBehavioursMissing({name}, known ? *known : release).empty())
+std::wstring ConfigCodeWhyGrey(const char* name, const std::string& preset_off, const std::vector<std::string>* known) {
+    const std::vector<std::string> release = known ? std::vector<std::string>() : ConfigCodeNamesKnown();
+    const std::vector<std::string>& have = known ? *known : release;
+    if (std::find(have.begin(), have.end(), name) == have.end())
         return L"This version of the game does not have this option.";
-    if (ConfigListTurnsOff(cfg.off, name)) return L"off= in bof3x.ini turns off this option.";
+    if (ConfigListTurnsOff(preset_off, name))
+        return L"The preset (Settings, Preset) turns off this option when the game starts.";
     return std::wstring();
 }
 

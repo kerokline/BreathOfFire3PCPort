@@ -5,8 +5,18 @@
 #include "bof3/symbols.gen.h"
 #include "game/inventory_ops_callees.h"
 #include "game/move_script_bytes.h"
-#include "hook/behaviour.h"
+#include "hook/detour.h"
 #include "hook/log.h"
+
+namespace {
+std::uint8_t g_on = 0;   // 1 through PatchBytes("AngelTowerSkip") in AngelTowerSkip_Inject
+}  // namespace
+
+void AngelTowerSkip_Inject() {
+    const std::uint8_t was = 0, is = 1;
+    bof3::PatchBytes("AngelTowerSkip", &g_on, &was, &is, 1);
+    bof3::Log("DIV-0278    a fight in area 83 opens the corridor behind the ledge to fights (on unless the line above says OFF)");
+}
 
 // DIV-0278 AngelTowerSkip. On the US and European PlayStation discs the
 // decompressor keeps its state at a fixed address, 0x800327A0 (US 0x80164028),
@@ -26,7 +36,7 @@
 // fight can start, so another value would place the party elsewhere than the
 // PlayStation does.
 void AngelTowerSkip_BattleOver() {
-    if (!bof3::BehaviourOn(bof3::behaviours::Id::AngelTowerSkip)) return;
+    if (!g_on) return;
     constexpr unsigned kArea = 83;
     if (Game_AreaNumber != kArea) return;
     constexpr std::uint32_t kAt = 0x800327A0 - 0x80032000;

@@ -3,7 +3,7 @@
 **Status:** EXPLAINED AND REPRODUCED on the US PlayStation disc (Mednafen,
 2026-12-31): **section 11 is the answer** and overrules the "Short answer"
 below, sections 5, 6 and 8 and the hypotheses of section 10. Since the same
-day the port can have it: `AngelTowerSkip`, off by default (DIV-0278,
+day the port has it: `AngelTowerSkip`, on by default (DIV-0278,
 section 12). Sections 1-10 are the record of how it was found. The owner's
 question: on the PlayStation a random battle near a ledge in Angel Tower
 could put the party on top of the ledge and skip the puzzle; did the PC port
@@ -526,7 +526,10 @@ there writes over the map. A write through a computed address is not excluded.
 ## 12. The port's switch (DIV-0278, 2026-12-31)
 
 `AngelTowerSkip` (`src/game/field/angel_tower_skip.cpp`; the launcher's Game
-Options, Release Differences, "Angel Tower Skip"; off by default). When a
+Options, Release Differences, "Angel Tower Skip"; on by default since the
+same day, the owner's call: the skip is well known and speedrunners use it;
+the presets Recommended and PlayStation keep it on, and PSP, As shipped and
+Repaired turn it off). When a
 battle in area 83 gives the field back (`GameMode5_Leave`), it writes the 64
 bytes that the US disc's decompressor leaves over the map. They stay until
 the area's file is loaded again, as on the disc. No flag of our own is kept.
