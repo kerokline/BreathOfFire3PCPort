@@ -1387,7 +1387,7 @@ guess at where the difference would live, to be corrected by the measurement.
 
 | # | Claim | Where it would live | Status |
 |---|---|---|---|
-| P1 | Angel Tower's block-puzzle room: one passage is narrower, and random battles can no longer be used there to skip the puzzle | the area's map and encounter data | **data changes in 11 areas** (2026-10-06, [`region-diff.md`](region-diff.md)), none identifiable as Angel Tower by name; the code half unread |
+| P1 | Angel Tower's block-puzzle room: one passage is narrower, and random battles can no longer be used there to skip the puzzle | the area's map and encounter data | **explained, and a switch** (2026-12-31, [`angel-tower-ledge.md`](angel-tower-ledge.md) 11, 12; DIV-0278): the maps are the same on every release; on the US and European PlayStation discs a fight writes the decompressor's state over the corridor's row of the placement map. The PSP and the PC have no such write |
 | P2 | The Desert: a random encounter no longer turns Ryu to a random heading | field code, or the area's script | unmeasured |
 | P3 | The item duplication glitch no longer works | menu / inventory code | unmeasured; whether the PC port has the glitch is also unmeasured |
 | P4 | The Holy Mantle suppresses encounters better while walking straight, and a turn after a long walk brings one on | the encounter-step code | **refuted** (2026-10-06, [`psp-stallion.md`](psp-stallion.md)): the Mantle's record and every code path that reads it identical on PSX and both PSPs; the PSP's one encounter-path change (the render-load guard removed) applies to every encounter and the PC never trips it |

@@ -9415,85 +9415,85 @@ site	src/game/core/title.cpp	2240	global	At	kPlayClock	0x9040c8	-	none	-	-	0
 site	src/game/core/title.cpp	2407	record	Word	entry + 4	-	base=Title_Sprites;stride=0xa	-	-	-	0
 site	src/game/core/title.cpp	2408	record	Word	entry + 6	-	base=Title_Sprites;stride=0xa	-	-	-	0
 site	src/game/core/title.cpp	2409	record	Word	entry + 8	-	base=Title_Sprites;stride=0xa	-	-	-	0
-site	src/game/core/transition.cpp	74	global	At	ModeFlow_FadeHoldA_addr	0x90393d	-	exact	ModeFlow_FadeHoldA	unsigned char	0
-site	src/game/core/transition.cpp	75	global	At	ModeFlow_FadeHoldB_addr	0x9038ad	-	exact	ModeFlow_FadeHoldB	unsigned char	0
-site	src/game/core/transition.cpp	147	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	161	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	230	record	UL	table + 4 * step	-	-	-	-	-	0
-site	src/game/core/transition.cpp	317	record	At	table + 4u * static_cast<std::uint32_t>(index)	-	param	-	-	-	0
-site	src/game/core/transition.cpp	578	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	677	record	SetLong	tile + 8	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/core/transition.cpp	678	record	SetLong	tile + 0xC	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/core/transition.cpp	679	record	SetLong	tile + 0x14	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/core/transition.cpp	680	record	SetLong	tile + 0x18	-	base=Gfx_PacketNext	-	-	-	0
-site	src/game/core/transition.cpp	791	global	At	FieldModes_Pending_addr	0x903a04	-	exact	FieldModes_Pending	unsigned short	0
-site	src/game/core/transition.cpp	792	global	At	FieldModes_Pending_addr + 8	0x903a0c	-	none	-	-	0
-site	src/game/core/transition.cpp	793	global	At	FieldModes_Pending_addr + 4	0x903a08	-	none	-	-	0
-site	src/game/core/transition.cpp	796	raw	At	0x905B82	0x905b82	-	exact	EventOps_BlockByte	unsigned char	0
-site	src/game/core/transition.cpp	806	global	At	mode_flow::at::kClock	0x9040c8	-	none	-	-	0
-site	src/game/core/transition.cpp	842	global	At	mode_flow::at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/core/transition.cpp	842	global	At	mode_flow::at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/core/transition.cpp	950	global	At	kBattleBytes	0x904aa0	-	none	-	-	0
+site	src/game/core/transition.cpp	75	global	At	ModeFlow_FadeHoldA_addr	0x90393d	-	exact	ModeFlow_FadeHoldA	unsigned char	0
+site	src/game/core/transition.cpp	76	global	At	ModeFlow_FadeHoldB_addr	0x9038ad	-	exact	ModeFlow_FadeHoldB	unsigned char	0
+site	src/game/core/transition.cpp	148	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	162	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	231	record	UL	table + 4 * step	-	-	-	-	-	0
+site	src/game/core/transition.cpp	318	record	At	table + 4u * static_cast<std::uint32_t>(index)	-	param	-	-	-	0
+site	src/game/core/transition.cpp	579	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	678	record	SetLong	tile + 8	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/core/transition.cpp	679	record	SetLong	tile + 0xC	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/core/transition.cpp	680	record	SetLong	tile + 0x14	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/core/transition.cpp	681	record	SetLong	tile + 0x18	-	base=Gfx_PacketNext	-	-	-	0
+site	src/game/core/transition.cpp	792	global	At	FieldModes_Pending_addr	0x903a04	-	exact	FieldModes_Pending	unsigned short	0
+site	src/game/core/transition.cpp	793	global	At	FieldModes_Pending_addr + 8	0x903a0c	-	none	-	-	0
+site	src/game/core/transition.cpp	794	global	At	FieldModes_Pending_addr + 4	0x903a08	-	none	-	-	0
+site	src/game/core/transition.cpp	797	raw	At	0x905B82	0x905b82	-	exact	EventOps_BlockByte	unsigned char	0
+site	src/game/core/transition.cpp	807	global	At	mode_flow::at::kClock	0x9040c8	-	none	-	-	0
+site	src/game/core/transition.cpp	843	global	At	mode_flow::at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/core/transition.cpp	843	global	At	mode_flow::at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
 site	src/game/core/transition.cpp	951	global	At	kBattleBytes	0x904aa0	-	none	-	-	0
 site	src/game/core/transition.cpp	952	global	At	kBattleBytes	0x904aa0	-	none	-	-	0
-site	src/game/core/transition.cpp	953	record	Bytes	rv::Bytes(Party_Members)	-	base=Party_Members	-	-	-	0
-site	src/game/core/transition.cpp	954	record	Bytes	rv::Bytes(&Party_Members[1])	-	base=Party_Members	-	-	-	0
-site	src/game/core/transition.cpp	955	record	Bytes	rv::Bytes(&Party_Members[2])	-	base=Party_Members	-	-	-	0
-site	src/game/core/transition.cpp	965	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/core/transition.cpp	984	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
+site	src/game/core/transition.cpp	953	global	At	kBattleBytes	0x904aa0	-	none	-	-	0
+site	src/game/core/transition.cpp	954	record	Bytes	rv::Bytes(Party_Members)	-	base=Party_Members	-	-	-	0
+site	src/game/core/transition.cpp	955	record	Bytes	rv::Bytes(&Party_Members[1])	-	base=Party_Members	-	-	-	0
+site	src/game/core/transition.cpp	956	record	Bytes	rv::Bytes(&Party_Members[2])	-	base=Party_Members	-	-	-	0
+site	src/game/core/transition.cpp	966	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
 site	src/game/core/transition.cpp	985	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
-site	src/game/core/transition.cpp	987	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
-site	src/game/core/transition.cpp	995	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
+site	src/game/core/transition.cpp	986	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
+site	src/game/core/transition.cpp	988	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
 site	src/game/core/transition.cpp	996	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
-site	src/game/core/transition.cpp	1000	global	At	kMode11Bytes	0x905da0	-	exact	FieldEvent_Object905DA0	unsigned char	0
+site	src/game/core/transition.cpp	997	global	At	BattleE1_Mode_addr	0x929f00	-	exact	BattleE1_Mode	unsigned char	0
 site	src/game/core/transition.cpp	1001	global	At	kMode11Bytes	0x905da0	-	exact	FieldEvent_Object905DA0	unsigned char	0
 site	src/game/core/transition.cpp	1002	global	At	kMode11Bytes	0x905da0	-	exact	FieldEvent_Object905DA0	unsigned char	0
 site	src/game/core/transition.cpp	1003	global	At	kMode11Bytes	0x905da0	-	exact	FieldEvent_Object905DA0	unsigned char	0
-site	src/game/core/transition.cpp	1041	global	At	mode_rest::at::kMenuTimer	0x929f04	-	none	-	-	0
-site	src/game/core/transition.cpp	1098	global	At	mode_rest::at::kFacingJitter	0x656a80	-	none	-	-	0
-site	src/game/core/transition.cpp	1104	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
-site	src/game/core/transition.cpp	1163	global	At	mode_rest::at::kMessageBits	0x7dee44	-	none	-	-	0
-site	src/game/core/transition.cpp	1218	global	UL	mode_rest::at::kFormation	0x904aac	-	none	-	-	0
-site	src/game/core/transition.cpp	1223	global	At	mode_rest::at::kApproach	0x656aa4	-	none	-	-	0
+site	src/game/core/transition.cpp	1004	global	At	kMode11Bytes	0x905da0	-	exact	FieldEvent_Object905DA0	unsigned char	0
+site	src/game/core/transition.cpp	1042	global	At	mode_rest::at::kMenuTimer	0x929f04	-	none	-	-	0
+site	src/game/core/transition.cpp	1099	global	At	mode_rest::at::kFacingJitter	0x656a80	-	none	-	-	0
+site	src/game/core/transition.cpp	1105	global	At	Cond_Flags_addr + 0xa0	0x904030	-	inside	Cond_Flags+0xa0	unsigned char	0
+site	src/game/core/transition.cpp	1164	global	At	mode_rest::at::kMessageBits	0x7dee44	-	none	-	-	0
+site	src/game/core/transition.cpp	1219	global	UL	mode_rest::at::kFormation	0x904aac	-	none	-	-	0
 site	src/game/core/transition.cpp	1224	global	At	mode_rest::at::kApproach	0x656aa4	-	none	-	-	0
-site	src/game/core/transition.cpp	1225	global	At	mode_rest::at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/core/transition.cpp	1225	global	At	mode_rest::at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
-site	src/game/core/transition.cpp	1227	global	At	mode_rest::at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/core/transition.cpp	1227	global	At	mode_rest::at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
-site	src/game/core/transition.cpp	1239	global	UL	mode_rest::at::kFormation	0x904aac	-	none	-	-	0
-site	src/game/core/transition.cpp	1302	global	At	mode_rest::at::kEventAsset	0x64ddef	-	none	-	-	0
-site	src/game/core/transition.cpp	1303	global	At	mode_rest::at::kEventTrack	0x64dece	-	none	-	-	0
-site	src/game/core/transition.cpp	1309	global	At	mode_rest::at::kEventAsset	0x64ddef	-	none	-	-	0
-site	src/game/core/transition.cpp	1310	global	At	mode_rest::at::kEventFile	0x64decc	-	none	-	-	0
-site	src/game/core/transition.cpp	1311	global	At	mode_rest::at::kEventAsset	0x64ddef	-	none	-	-	0
-site	src/game/core/transition.cpp	1312	global	At	mode_rest::at::kEventTrack	0x64dece	-	none	-	-	0
-site	src/game/core/transition.cpp	1328	global	At	mode_rest::at::kBattleWord	0x904aa8	-	none	-	-	0
-site	src/game/core/transition.cpp	1329	global	At	mode_rest::at::kBattleBytes	0x904aa0	-	none	-	-	0
-site	src/game/core/transition.cpp	1354	global	At	mode_rest::at::kBattleBytes	0x904aa0	-	none	-	-	0
-site	src/game/core/transition.cpp	1357	global	At	mode_rest::at::kMemberCount	0x904ab0	-	none	-	-	0
-site	src/game/core/transition.cpp	1440	record	Bytes	rv::Bytes(Party_Members)	-	base=Party_Members	-	-	-	0
-site	src/game/core/transition.cpp	1440	record	Bytes	rv::Bytes(Party_Members)	-	base=Party_Members	-	-	-	0
-site	src/game/core/transition.cpp	1489	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	1519	record	Long	o + 0x18	-	base=Sprite_Objects;stride=0xa4	-	-	-	0
-site	src/game/core/transition.cpp	1596	record	SetWord	rect + 2	-	-	-	-	-	0
-site	src/game/core/transition.cpp	1597	record	SetWord	rect + 4	-	-	-	-	-	0
-site	src/game/core/transition.cpp	1598	record	SetWord	rect + 6	-	-	-	-	-	0
-site	src/game/core/transition.cpp	1630	global	ULRest3g	rest_3g::at::kReturnZ	0x7e0920	-	inside	MoveScript_TintRecords+0x220	unsigned char	0
-site	src/game/core/transition.cpp	1631	global	ULRest3g	rest_3g::at::kReturnX	0x7e091c	-	inside	MoveScript_TintRecords+0x21c	unsigned char	0
-site	src/game/core/transition.cpp	1644	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/core/transition.cpp	1644	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
-site	src/game/core/transition.cpp	1735	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	2030	global	At	mode_flow::at::kClock	0x9040c8	-	none	-	-	0
-site	src/game/core/transition.cpp	2072	global	At	Gfx_UnpackScratch_addr + 0x1f006	0x903586	-	inside	Gfx_UnpackScratch+0x1f006	unsigned char	0
-site	src/game/core/transition.cpp	2122	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	2127	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	2131	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	2136	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
-site	src/game/core/transition.cpp	2163	global	At	mode_flow::at::kBootClear	0x9039e0	-	none	-	-	0
-site	src/game/core/transition.cpp	2164	global	At	Gfx_UnpackScratch_addr + 0x1f000	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
-site	src/game/core/transition.cpp	2164	global	At	ModeFlow_ButtonDefaults_addr	0x656aec	-	exact	ModeFlow_ButtonDefaults	unsigned long	0
-site	src/game/core/transition.cpp	2172	global	At	Config_MessageSpeed_addr	0x903a58	-	exact	Config_MessageSpeed	signed char	0
-site	src/game/core/transition.cpp	2181	global	At	MoveScript_TintRecords_addr + 0x180	0x7e0880	-	inside	MoveScript_TintRecords+0x180	unsigned char	0
+site	src/game/core/transition.cpp	1225	global	At	mode_rest::at::kApproach	0x656aa4	-	none	-	-	0
+site	src/game/core/transition.cpp	1226	global	At	mode_rest::at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/core/transition.cpp	1226	global	At	mode_rest::at::kKind2ZHigh	0x905e62	-	inside	Field_Kind2Z+0x2	long	0
+site	src/game/core/transition.cpp	1228	global	At	mode_rest::at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/core/transition.cpp	1228	global	At	mode_rest::at::kKind2XHigh	0x905e66	-	inside	Field_Kind2X+0x2	long	0
+site	src/game/core/transition.cpp	1240	global	UL	mode_rest::at::kFormation	0x904aac	-	none	-	-	0
+site	src/game/core/transition.cpp	1303	global	At	mode_rest::at::kEventAsset	0x64ddef	-	none	-	-	0
+site	src/game/core/transition.cpp	1304	global	At	mode_rest::at::kEventTrack	0x64dece	-	none	-	-	0
+site	src/game/core/transition.cpp	1310	global	At	mode_rest::at::kEventAsset	0x64ddef	-	none	-	-	0
+site	src/game/core/transition.cpp	1311	global	At	mode_rest::at::kEventFile	0x64decc	-	none	-	-	0
+site	src/game/core/transition.cpp	1312	global	At	mode_rest::at::kEventAsset	0x64ddef	-	none	-	-	0
+site	src/game/core/transition.cpp	1313	global	At	mode_rest::at::kEventTrack	0x64dece	-	none	-	-	0
+site	src/game/core/transition.cpp	1329	global	At	mode_rest::at::kBattleWord	0x904aa8	-	none	-	-	0
+site	src/game/core/transition.cpp	1330	global	At	mode_rest::at::kBattleBytes	0x904aa0	-	none	-	-	0
+site	src/game/core/transition.cpp	1355	global	At	mode_rest::at::kBattleBytes	0x904aa0	-	none	-	-	0
+site	src/game/core/transition.cpp	1358	global	At	mode_rest::at::kMemberCount	0x904ab0	-	none	-	-	0
+site	src/game/core/transition.cpp	1441	record	Bytes	rv::Bytes(Party_Members)	-	base=Party_Members	-	-	-	0
+site	src/game/core/transition.cpp	1441	record	Bytes	rv::Bytes(Party_Members)	-	base=Party_Members	-	-	-	0
+site	src/game/core/transition.cpp	1491	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	1521	record	Long	o + 0x18	-	base=Sprite_Objects;stride=0xa4	-	-	-	0
+site	src/game/core/transition.cpp	1598	record	SetWord	rect + 2	-	-	-	-	-	0
+site	src/game/core/transition.cpp	1599	record	SetWord	rect + 4	-	-	-	-	-	0
+site	src/game/core/transition.cpp	1600	record	SetWord	rect + 6	-	-	-	-	-	0
+site	src/game/core/transition.cpp	1632	global	ULRest3g	rest_3g::at::kReturnZ	0x7e0920	-	inside	MoveScript_TintRecords+0x220	unsigned char	0
+site	src/game/core/transition.cpp	1633	global	ULRest3g	rest_3g::at::kReturnX	0x7e091c	-	inside	MoveScript_TintRecords+0x21c	unsigned char	0
+site	src/game/core/transition.cpp	1646	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
+site	src/game/core/transition.cpp	1646	global	At	Field_ScriptFlags2_addr	0x905ba4	-	exact	Field_ScriptFlags2	unsigned short	0
+site	src/game/core/transition.cpp	1737	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	2032	global	At	mode_flow::at::kClock	0x9040c8	-	none	-	-	0
+site	src/game/core/transition.cpp	2074	global	At	Gfx_UnpackScratch_addr + 0x1f006	0x903586	-	inside	Gfx_UnpackScratch+0x1f006	unsigned char	0
+site	src/game/core/transition.cpp	2124	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	2129	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	2133	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	2138	global	At	Camera_Yaw_addr	0x929ecc	-	exact	Camera_Yaw	unsigned long	0
+site	src/game/core/transition.cpp	2165	global	At	mode_flow::at::kBootClear	0x9039e0	-	none	-	-	0
+site	src/game/core/transition.cpp	2166	global	At	Gfx_UnpackScratch_addr + 0x1f000	0x903580	-	inside	Gfx_UnpackScratch+0x1f000	unsigned char	0
+site	src/game/core/transition.cpp	2166	global	At	ModeFlow_ButtonDefaults_addr	0x656aec	-	exact	ModeFlow_ButtonDefaults	unsigned long	0
+site	src/game/core/transition.cpp	2174	global	At	Config_MessageSpeed_addr	0x903a58	-	exact	Config_MessageSpeed	signed char	0
+site	src/game/core/transition.cpp	2183	global	At	MoveScript_TintRecords_addr + 0x180	0x7e0880	-	inside	MoveScript_TintRecords+0x180	unsigned char	0
 site	src/game/effect/effect.cpp	60	global	At	Party_Members_addr + 0x10 + (actor & 0xFF) * battle_damage::	0x802d40	-	exact	Party_Members	records::PartyMember	0
 site	src/game/effect/effect.cpp	62	global	At	Battle_Enemies_addr + 0x80 + ((actor & 0xFF) - 3) * battle_d	0x93b960	-	exact	Battle_Enemies	records::BattleEnemy	0
 site	src/game/effect/effect.cpp	99	global	At	Party_Members_addr + member * battle_e5::at::kPartyStride	0x802d40	-	exact	Party_Members	records::PartyMember	0
@@ -14707,6 +14707,7 @@ site	src/game/effect/rest_4f_fuzz.cpp	579	global	B	at::kChapterByte4A	0x90384a	-
 site	src/game/effect/world_map.cpp	57	record	L	slot + index * effect_1a::at::kRecordSize	-	-	-	-	-	0
 site	src/game/effect/world_map.cpp	106	global	-	worldmap_area::at::kRecordAreasEnd	0x653a5c	-	inside	EffectKind07_States+0x10	unsigned long	0
 site	src/game/effect/world_map.cpp	122	global	LRest4f	rest_4f::at::kExitRecords	0x653924	-	inside	WorldMap_Records+0x14	unsigned long	0
+site	src/game/field/angel_tower_skip.cpp	47	global	At	inventory_ops::at::kCellMap	0x8c3d80	-	none	-	-	0
 site	src/game/field/area_backdrop_fuzz.cpp	99	record	SetDword	prim + 4	-	-	-	-	-	1
 site	src/game/field/area_backdrop_fuzz.cpp	102	record	SetDword	prim + 8	-	-	-	-	-	1
 site	src/game/field/area_backdrop_fuzz.cpp	118	record	SetDword	prim + z	-	param	-	-	-	1
@@ -29545,8 +29546,8 @@ const	kObject2Turn	0x7deffa	data	1	src/game/effect_3d_callees.h:42(effect_3d::at
 const	kFieldObjectsEnd	0x7df3a0	data	1	src/game/worldmap_area_callees.h:35(worldmap_area::at)	-	-	inside	records::SpriteObject	at
 const	kRepeatLatch	0x7e01b8	data	7	src/game/battle_actor_copies_callees.h:46(battle_actor_copies::at);src/game/battle_e4_callees.h:74(battle_e4::at);src/game/battle_e5_callees.h:75(battle_e5::at);src/game/battle_menu_states_callees.h:57(battle_menu_states::at);src/game/item_use_callees.h:68(item_use::at);src/game/rest_3b_callees.h:64(rest_3b::at);src/game/shop_states_callees.h:64(shop_states::at)	-	-	none	-	at
 const	kPacketNext	0x7e0670	data	4	src/game/area_w2e_callees.h:94(area_w2e::at);src/game/boss_harness.h:124(boss_harness::at);src/game/rest_2c_callees.h:107(rest_2c::at);src/game/scenario_harness.h:81(scenario_harness::at)	Gfx_PacketNext	data	exact	unsigned char *	at
-const	kPitchCopy	0x7e0680	data	1	src/game/core/transition.cpp:322((anon))	Light_AnglesCopy	data	exact	short	module
-const	kYawCopy	0x7e0684	data	1	src/game/core/transition.cpp:322((anon))	-	-	inside	short	module
+const	kPitchCopy	0x7e0680	data	1	src/game/core/transition.cpp:323((anon))	Light_AnglesCopy	data	exact	short	module
+const	kYawCopy	0x7e0684	data	1	src/game/core/transition.cpp:323((anon))	-	-	inside	short	module
 const	kClutMap	0x7e06a0	data	1	src/game/battle_sprites_callees.h:56(battle_sprites::at)	-	-	none	-	at
 const	kTintMarks	0x7e06a0	data	1	src/game/mode_flow_callees.h:77(mode_flow::at)	-	-	none	-	at
 const	kMemberPos	0x7e06e0	data	2	src/game/field_hidden_callees.h:69(field_hidden::at);src/game/inventory_ops_callees.h:29(inventory_ops::at)	-	-	none	-	at
@@ -30143,7 +30144,7 @@ const	kSlotNames	0x9048f0	data	1	src/game/rest_4d_callees.h:72(rest_4d::at)	-	-	
 const	kSpawnCount	0x904a90	data	1	src/game/rest_4a_callees.h:69(rest_4a::at)	Commu_BornCount	data	exact	unsigned char	at
 const	kBattle	0x904aa0	data	4	src/game/area_harness.h:76(area_harness::at);src/game/boss_harness.h:65(boss_harness::at);src/game/magic_harness.h:44(magic_harness::at);src/game/scenario_harness.h:143(scenario_harness::at)	-	-	none	-	at
 const	kBattleBytes	0x904aa0	data	1	src/game/mode_rest_callees.h:70(mode_rest::at)	-	-	none	-	at
-const	kBattleBytes	0x904aa0	data	2	src/game/core/mode_tasks.cpp:32((anon));src/game/core/transition.cpp:339((anon))	-	-	none	-	module
+const	kBattleBytes	0x904aa0	data	2	src/game/core/mode_tasks.cpp:32((anon));src/game/core/transition.cpp:340((anon))	-	-	none	-	module
 const	kBattleKind	0x904aa0	data	1	src/game/battle_windows_callees.h:46(battle_windows::at)	-	-	none	-	at
 const	kPhase	0x904aa0	data	11	src/game/battle_actions_callees.h:38(battle_actions::at);src/game/battle_e4_callees.h:41(battle_e4::at);src/game/battle_flow_callees.h:49(battle_flow::at);src/game/battle_fx_tasks_callees.h:43(battle_fx_tasks::at);src/game/battle_obj_states_callees.h:40(battle_obj_states::at);src/game/battle_phases_callees.h:33(battle_phases::at);src/game/battle_turn_steps_callees.h:33(battle_turn_steps::at);src/game/boss_harness.h:67(boss_harness::at);src/game/boss_sb_callees.h:25(boss_sb::at);src/game/boss_se_callees.h:36(boss_se::at);src/game/boss_sf_callees.h:38(boss_sf::at)	-	-	none	-	at
 const	kState1	0x904aa1	data	1	src/game/battle_turn_steps_callees.h:34(battle_turn_steps::at)	BattleActions_Step	data	exact	unsigned char	at
@@ -30332,7 +30333,7 @@ const	kBannerText	0x904ea0	data	1	src/game/boss_sb_callees.h:69(boss_sb::at)	-	-
 const	kBannerText	0x904ea0	data	1	src/game/magic/accession.cpp:35((anon))	-	-	none	-	module
 const	kNameBuf	0x904ea0	data	1	src/game/battle_actions_callees.h:62(battle_actions::at)	-	-	none	-	at
 const	kBannerText	0x904ec0	data	1	src/game/battle_misc_callees.h:76(battle_misc)	-	-	none	-	module
-const	kind	0x904ee0	data	3	src/game/core/transition.cpp:508(-);src/game/core/transition.cpp:867(-);src/game/core/transition.cpp:970(-)	ModeFlow_AreaTransition	data	exact	unsigned char	module
+const	kind	0x904ee0	data	3	src/game/core/transition.cpp:509(-);src/game/core/transition.cpp:868(-);src/game/core/transition.cpp:971(-)	ModeFlow_AreaTransition	data	exact	unsigned char	module
 const	kTargetX	0x904ef4	data	1	src/game/field_c3_callees.h:43(field_c3::at)	EventLeader_PendingX	data	exact	unsigned long	at
 const	kTargetZ	0x904ef8	data	1	src/game/field_c3_callees.h:44(field_c3::at)	EventLeader_PendingZ	data	exact	unsigned long	at
 const	kArea	0x904efc	data	2	src/game/field_s_callees.h:67(field_s::at);src/game/scenario_harness.h:62(scenario_harness::at)	Game_AreaNumber	data	exact	unsigned short	at
@@ -30362,7 +30363,7 @@ const	kMapBytes	0x905d94	data	1	src/game/area_harness.h:57(area_harness::at)	Are
 const	kFieldState	0x905d98	data	3	src/game/area_harness.h:56(area_harness::at);src/game/save_menu_callees.h:66(save_menu::at);src/game/scenario_harness.h:71(scenario_harness::at)	Field_State	data	exact	unsigned char *	at
 const	kFieldStateNow	0x905d98	data	1	src/game/area_w3b_callees.h:87(area_w3b::at)	Field_State	data	exact	unsigned char *	at
 const	kMemberCurrent	0x905d98	data	1	src/game/boss_harness.h:158(boss_harness::at)	Field_State	data	exact	unsigned char *	at
-const	kMode11Bytes	0x905da0	data	2	src/game/core/mode_tasks.cpp:41((anon));src/game/core/transition.cpp:346((anon))	FieldEvent_Object905DA0	data	exact	unsigned char	module
+const	kMode11Bytes	0x905da0	data	2	src/game/core/mode_tasks.cpp:41((anon));src/game/core/transition.cpp:347((anon))	FieldEvent_Object905DA0	data	exact	unsigned char	module
 const	kObject	0x905da0	data	1	src/game/field_e2_callees.h:54(field_e2::at)	FieldEvent_Object905DA0	data	exact	unsigned char	at
 const	kCameraCells	0x905e20	data	1	src/game/scenario_harness.h:123(scenario_harness::at)	Cond_ByteFE	data	exact	unsigned char	at
 const	kCameraMatrix	0x905e40	data	1	src/game/field_e2_callees.h:71(field_e2::at)	Camera_Matrix	data	exact	short	at
@@ -30406,15 +30407,15 @@ const	kMemberCount2	0x929ec2	data	1	src/game/scena_sc3_callees.h:66(scena_sc3::a
 const	kShopByteC	0x929ec2	data	2	src/game/scena_sc1_callees.h:56(scena_sc1::at);src/game/scena_sc2_callees.h:57(scena_sc2::at)	-	-	none	-	at
 const	kShopKind	0x929ec2	data	1	src/game/shop_states_callees.h:32(shop_states::at)	-	-	none	-	at
 const	kShopNumber	0x929ec3	data	1	src/game/shop_states_callees.h:33(shop_states::at)	ShopStates_ShopNumber	data	exact	unsigned char	at
-const	kCameraPitch	0x929ec8	data	1	src/game/core/transition.cpp:83((anon))	Camera_Angles	data	exact	short	module
-const	kPitch	0x929ec8	data	1	src/game/core/transition.cpp:322((anon))	Camera_Angles	data	exact	short	module
+const	kCameraPitch	0x929ec8	data	1	src/game/core/transition.cpp:84((anon))	Camera_Angles	data	exact	short	module
+const	kPitch	0x929ec8	data	1	src/game/core/transition.cpp:323((anon))	Camera_Angles	data	exact	short	module
 const	kFzAngle1	0x929eca	data	1	src/game/area/area_w3g_fuzz.cpp:65(area_w3g::(anon))	-	-	inside	short	module
 const	kAngle2	0x929ecc	data	1	src/game/scena_sc6_callees.h:75(scena_sc6::at)	Camera_Yaw	data	exact	unsigned long	at
 const	kAngle2	0x929ecc	data	2	src/game/scenario/scena_15_2.cpp:89((anon));src/game/scenario/scena_17.cpp:86((anon))	Camera_Yaw	data	exact	unsigned long	module
 const	kAngleFB	0x929ecc	data	3	src/game/scena_sc13_callees.h:66(scena_sc13::at);src/game/scena_sc9a_callees.h:59(scena_sc9a::at);src/game/scena_sc9b_callees.h:57(scena_sc9b::at)	Camera_Yaw	data	exact	unsigned long	at
-const	kCameraYaw	0x929ecc	data	1	src/game/core/transition.cpp:85((anon))	Camera_Yaw	data	exact	unsigned long	module
+const	kCameraYaw	0x929ecc	data	1	src/game/core/transition.cpp:86((anon))	Camera_Yaw	data	exact	unsigned long	module
 const	kYaw	0x929ecc	data	2	src/game/scena_sc3_callees.h:57(scena_sc3::at);src/game/scena_sc7_callees.h:66(scena_sc7::at)	Camera_Yaw	data	exact	unsigned long	at
-const	kYaw	0x929ecc	data	1	src/game/core/transition.cpp:322((anon))	Camera_Yaw	data	exact	unsigned long	module
+const	kYaw	0x929ecc	data	1	src/game/core/transition.cpp:323((anon))	Camera_Yaw	data	exact	unsigned long	module
 const	kFlagBase	0x929ed0	data	1	src/game/area_w0b_callees.h:64(area_w0b::at)	Chapter_FlagRow	data	exact	unsigned long	at
 const	kFlagBits	0x929ed0	data	1	src/game/boss_harness.h:122(boss_harness::at)	Chapter_FlagRow	data	exact	unsigned long	at
 const	kFlagRow	0x929ed0	data	2	src/game/area_w4f_callees.h:57(area_w4f::at);src/game/scenario_harness.h:57(scenario_harness::at)	Chapter_FlagRow	data	exact	unsigned long	at
@@ -30652,14 +30653,14 @@ const	kEPresent	0xffffff80	value	1	src/game/battle_damage_callees.h:49(battle_da
 const	kECureId	0xffffff85	value	1	src/game/battle_damage_callees.h:50(battle_damage::at)	-	-	-	-	at
 const	kPPresent	0xfffffff0	value	1	src/game/battle_damage_callees.h:23(battle_damage::at)	-	-	-	-	at
 const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_damage::at)	-	-	-	-	at
-#count sites	27160
-#count sites_global	17627
-#count sites_global_at	7845
+#count sites	27161
+#count sites_global	17628
+#count sites_global_at	7846
 #count sites_global_module	9782
 #count sites_record	8962
 #count sites_raw	571
 #count sites_in_fuzz	8976
-#count files_with_sites	875
+#count files_with_sites	876
 #count files_with_record_sites	709
 #count record_sites_with_stride	634
 #count record_sites_with_table_or_base	3707
@@ -30672,7 +30673,7 @@ const	kPCureId	0xfffffff5	value	1	src/game/battle_damage_callees.h:24(battle_dam
 #count record_strides	0x28:186 0x4:73 0x14:51 0x8:45 0xa4:40 0x84:32 0x20:31 0x18:29 0xc:23 0x14c:19 0x3:15 0x10:13
 #count global_sites_covered_exact	9146
 #count global_sites_covered_inside	2377
-#count global_sites_uncovered	6102
+#count global_sites_uncovered	6103
 #count global_sites_ambiguous	2
 #count at_refs_struct_or_array	502
 #count at_constant_definitions	4104

@@ -14707,6 +14707,7 @@ src/game/effect/rest_4f_fuzz.cpp	Disturb	global	B	at::kChapterByte4A	0	0x90384a	
 src/game/effect/world_map.cpp	L	record	L	slot + index * effect_1a::at::kRecordSize	0	-	-	computed	L(slot + -): the offset is not a constant	b1-effect
 src/game/effect/world_map.cpp	WorldMap_RecordIndex	global	-	worldmap_area::at::kRecordAreasEnd	0	0x653a5c	-	name	at::kRecordAreasEnd 0x653a5c EffectKind07_States+0x10	b0
 src/game/effect/world_map.cpp	WorldMap_ExitRecords	global	LRest4f	rest_4f::at::kExitRecords	0	0x653924	-	index	at::kExitRecords 0x653924 WorldMap_Records+0x14	b0
+src/game/field/angel_tower_skip.cpp	AngelTowerSkip_BattleOver	global	At	inventory_ops::at::kCellMap	0	0x8c3d80	-	no-entry	at::kCellMap 0x8c3d80 -	hand
 src/game/field/area_backdrop_fuzz.cpp	alignas	record	SetDword	prim + 4	0	-	-	family	SetDword(prim + 4): prim: no local declaration with a known family	b1-area
 src/game/field/area_backdrop_fuzz.cpp	alignas	record	SetDword	prim + 8	0	-	-	family	SetDword(prim + 8): prim: no local declaration with a known family	b1-area
 src/game/field/area_backdrop_fuzz.cpp	StubSetPolyG4	record	SetDword	prim + z	0	-	param	computed	SetDword(prim + z): offset not a constant	b1-area

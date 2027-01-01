@@ -1,6 +1,6 @@
 # Divergence ledger
 
-**Status:** IN PROGRESS (opened 2026-09-18; 277 entries, DIV-0001..0277, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
+**Status:** IN PROGRESS (opened 2026-09-18; 278 entries, DIV-0001..0278, DIV-0037, DIV-0067 and DIV-0246 withdrawn)
 
 Every intentional behavioural difference between this project and the original
 Chinese PC port gets an entry here.
@@ -21128,3 +21128,55 @@ designed in rather than bolted on.
 - **Languages:** any
 - **State:** active
 - **Saved state:** unchanged - the launcher's start only; nothing in the game's memory or a save
+
+### Angel Tower's skip can be turned on, as the Western PlayStation discs have it
+
+- **ID:** DIV-0278
+- **Date:** 2026-12-31
+- **Subsystem:** the battle's way out - `GameMode5_Leave` `0x496150`
+  (`src/game/core/transition.cpp`), `AngelTowerSkip_BattleOver`
+  (`src/game/field/angel_tower_skip.cpp`), over the placement map `0x8C3D80`
+  that `AreaMap_CellNibble` `0x592890` reads; the launcher's Release
+  Differences page; [`angel-tower-ledge.md`](angel-tower-ledge.md) 11
+- **Tier:** Extension - a trick the PC port never had, for the players who
+  want it
+- **Original behaviour:** in area 83 the corridor behind the ledge (row 49 of
+  the placement map) has a zero nibble end to end, so no random battle can be
+  placed there, and the PC has no decompressor to write over the map
+  ([`type1-compression.md`](type1-compression.md) 1). The US and
+  European PlayStation discs hold their decompressor's state at `0x800327A0`,
+  inside the map's place in memory, so a battle anywhere in the area writes
+  over rows 48 to 50. The door from the room before stays in area 83 and
+  loads nothing; a battle then starts in the corridor and can put the party
+  on the ledge, past the block puzzle.
+- **New behaviour:** with `AngelTowerSkip` on, a battle that ends in area 83
+  leaves those 64 bytes of the map as the US disc leaves them: sixteen words,
+  addresses of that program and its counters, as one battle left them after
+  an escape (the corridor's first word was the same in every dump; its second
+  is a count seen from 1 to 4, and the block's first word follows the last
+  data unpacked). They stay until the area's file is loaded again, as on the
+  PlayStation. The other areas, where the PlayStation's state lies over the
+  map in the same way, are left alone. Off, nothing is written.
+- **Rationale:** the owner, 2026-12-31: a choice on Release Differences. The
+  bytes and not a made-up "battles allowed" value, because the nibbles also
+  say who can stand where: the formation, the battle order and the leader
+  matter as they do on the PlayStation.
+- **Also in the PSX version?** Yes on the US disc (run) and, by the same
+  addresses, the European one (read). No on the Japanese one, whose state
+  lies past the map's end.
+- **Verification:** 2026-12-31, the 64-bit build, `tools/recipes/angelTowerSkip.txt`
+  on the owner's save: on, a battle in the room before, an escape and the
+  door, then a battle in the corridor with all three members on the ledge
+  (height 40), an escape, and the walk into the pit to area 85, where the
+  story's scene begins; off, the same route has no battle in the corridor.
+  The formation, the battle order and the step counter were poked.
+  The same with Nina leading, in both battle orders with Garr first.
+  `config_tests` holds the launcher's side. **Not run:** the 32-bit build, Linux, macOS; the Android app has no row for it.
+- **Reversible?** Yes: Disabled, which is the default.
+- **Switch:** AngelTowerSkip
+- **Default:** off - the launcher's Release Differences page or on= turns it on
+- **Player:** yes - BOF3X_ON, on=
+- **Toward:** psx - the US and European discs
+- **Languages:** any
+- **State:** active
+- **Saved state:** unchanged - no field added; a quicksave holds the map as it stands, and a save's load reads the area again

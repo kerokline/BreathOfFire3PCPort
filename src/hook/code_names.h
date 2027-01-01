@@ -135,6 +135,7 @@ namespace bof3::behaviours {
 
 enum class Id : int {
     AllyAnywhere,
+    AngelTowerSkip,
     CampMasters,
     DemoSkipButtons,
     DoubleHitSwords,
@@ -149,9 +150,10 @@ enum class Id : int {
     TownWarp,
     VillageCountPlural,
 };
-constexpr int kCount = 14;
+constexpr int kCount = 15;
 constexpr const char* kNames[kCount + 1] = {
     "AllyAnywhere",
+    "AngelTowerSkip",
     "CampMasters",
     "DemoSkipButtons",
     "DoubleHitSwords",
