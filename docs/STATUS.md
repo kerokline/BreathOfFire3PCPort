@@ -10,7 +10,7 @@ true today. When they disagree, this one is right and `PLAN.md` needs updating.
 
 **`v0.6.5-beta.6`, 2026-12-30 (not tagged, not published).** A small release (the owner): the paragraph below, and what `main` took since `v0.6.4-beta.6` - PRs #415, #416 and #432 to #435 ([`releases/v0.6.5-beta.6.md`](releases/v0.6.5-beta.6.md)).
 
-**The Angel Tower skip, 2026-12-31 (branch `feat/angel-tower-skip`, not in `main`; DIV-0278; [`angel-tower-ledge.md`](angel-tower-ledge.md) 11, 12).** Explained on the US PlayStation disc, and a choice on Release Differences, on by default (the owner).
+**The Angel Tower skip, 2026-12-31 (PR #437; DIV-0278; [`angel-tower-ledge.md`](angel-tower-ledge.md) 11, 12).** Explained on the US PlayStation disc, and a choice on Release Differences, on by default (the owner).
 
 **Play in RecompLauncher goes straight to the game, 2026-12-30 (branch `feat/recomplauncher-straight-to-game`, in `v0.6.5-beta.6`, not merged; DIV-0277).** `recomplauncher.json` says `start.opens` = `game`, and under RecompLauncher our settings window opens only with the new `recomplauncher_window=1`, which its Settings window row sets. Nine starts checked on Windows with a stand-in for the game; not yet tried from RecompLauncher itself.
 
