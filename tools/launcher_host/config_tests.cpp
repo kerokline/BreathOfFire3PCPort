@@ -1157,6 +1157,21 @@ void TestSolo() {
         Check(bof3x::ConfigListTurnsOff(got, "SoloCharacter") == e.want, "  the result says what the box says", got);
     }
 
+    // the Release Differences page's Angel Tower Skip (DIV-0278): why it is grey
+    {
+        const std::vector<std::string> has = {bof3x::kAngelTowerSkipBehaviour}, lacks = {"SelfTestAlpha"};
+        bof3x::Config c;
+        Check(bof3x::ConfigBehaviourWhyGrey(c, bof3x::kAngelTowerSkipBehaviour, &has).empty(),
+              "Angel Tower Skip: it can be chosen");
+        Check(!bof3x::ConfigBehaviourWhyGrey(c, bof3x::kAngelTowerSkipBehaviour, &lacks).empty(),
+              "  a release without it: grey, the reason said");
+        c.off = "AngelTowerSkip";
+        Check(!bof3x::ConfigBehaviourWhyGrey(c, bof3x::kAngelTowerSkipBehaviour, &has).empty(),
+              "  off= names it: grey, the reason said");
+        Check(bof3x::ConfigBehavioursMissing({bof3x::kAngelTowerSkipBehaviour}, bof3x::ConfigBehavioursKnown()).empty(),
+              "  this release has it (src/hook/code_names.h)");
+    }
+
     // what the page greys
     const std::vector<std::string> both = {"SelfTestAlpha", "SoloCharacter", "SoloChampionIfPresent"};
     const std::vector<std::string> neither = {"SelfTestAlpha"};

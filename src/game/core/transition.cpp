@@ -13,6 +13,7 @@
 #include "game/cheats.h"
 #include "game/core/transition_callees.h"
 #include "game/draw_pool.h"
+#include "game/field/angel_tower_skip.h"
 #include "game/field/field_idle.h"
 #include "game/labels.h"
 #include "game/map_rim.h"
@@ -1451,6 +1452,7 @@ extern "C" void __cdecl GameMode5_Leave(void) {
         // IDEAS I76: the fight's id and the won bit, both still as the battle
         // left them (docs/achievements-recomp.md 3).
         bof3::Achievements_BattleOver(EventBattle_Id, Battle_EndFlags);
+        AngelTowerSkip_BattleOver();   // DIV-0278
         EventBattle_Flags = 0;
         EventBattle_Id = 0;
         SH_CALL(Field_EncounterThresholdRoll)(0);

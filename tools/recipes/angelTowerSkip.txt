@@ -1,0 +1,223 @@
+# Angel Tower skip (DIV-0278, docs/angel-tower-ledge.md 11): the room before the pit room, a fight, an escape, the
+# door, the corridor behind the ledge. Play it with BOF3X_ON=AngelTowerSkip (a fight starts in the corridor) and
+# without (none does). The formation, the battle order and the step counter are pokes: a harness run, not a route.
+# save angelTowerNatural
+wait 480
+press start
+wait 40
+press circle
+wait 120
+press circle
+wait 40
+press circle
+wait 60
+press circle
+until 0x66C7E8 u16 == 2 timeout 1200
+wait 120
+mark loaded
+peek 0x904060 u32 formation_and_order
+peek 0x802D74 u32 x0
+peek 0x802D78 u32 z0
+poke 0x904060 u8 0
+poke 0x904065 u8 2
+poke 0x904066 u8 0
+poke 0x904067 u8 1
+peek 0x8C4540 u32 corridor_before
+shot first_room 1
+poke 0x905B80 u16 250
+set hold 12
+set gap 2
+hold up 50
+until 0x66C7E8 u16 == 5 timeout 300
+mark first_fight
+wait 300
+shot fight1 1
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+until 0x66C7E8 u16 == 2 timeout 1200
+wait 90
+mark escaped
+peek 0x8C4540 u32 corridor_after_fight
+door 12 18
+wait 60
+until 0x66C7E8 u16 == 2 timeout 600
+wait 90
+peek 0x802D74 u32 x_pit_room
+peek 0x802D78 u32 z_pit_room
+peek 0x8C4540 u32 corridor_after_door
+shot pit_room 1
+set hold 4
+set gap 0
+seek right+down 0x802D76 u16 == 32 max 80
+seek up+right 0x802D7A u16 == 50 max 120
+seek right+down 0x802D76 u16 == 40 max 80
+set hold 2
+seek up+right 0x802D7A u16 == 49 max 20
+set hold 4
+seek right+down 0x802D76 u16 == 51 max 80
+peek 0x802D74 u32 x_corridor
+peek 0x802D78 u32 z_corridor
+mark corridor
+shot corridor 1
+poke 0x905B80 u16 250
+hold right+down 60
+hold up+left 60
+hold right+down 60
+hold up+left 60
+hold right+down 60
+hold up+left 60
+hold right+down 60
+hold up+left 60
+hold right+down 60
+hold up+left 60
+hold right+down 60
+hold up+left 60
+wait 240
+peek 0x66C7E8 u16 mode_after_pacing
+shot after_pacing 1
+until 0x66C7E8 u16 == 5 timeout 60
+mark corridor_fight
+peek 0x802d74 u32 x0
+peek 0x802d78 u32 z0
+peek 0x802d7e u16 height0
+peek 0x802ec0 u32 x1
+peek 0x802ec4 u32 z1
+peek 0x802eca u16 height1
+peek 0x80300c u32 x2
+peek 0x803010 u32 z2
+peek 0x803016 u16 height2
+wait 120
+shot corridor_fight 1
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+hold r1 15
+hold r1+circle 6
+hold r1 6
+wait 60
+until 0x66C7E8 u16 == 2 timeout 1200
+wait 90
+mark escaped_onto
+peek 0x802D74 u32 x_leader
+peek 0x802D78 u32 z_leader
+peek 0x802D7E u16 height_leader
+shot on_ledge 1
+seek right+down 0x802D76 u16 == 56 max 40
+hold down+left 120
+shot fall 1
+peek 0x66C7E8 u16 mode
+peek 0x66C7EA u16 step
+wait 240
+shot later 1
+peek 0x66C7E8 u16 mode
+peek 0x66C7EA u16 step
+press circle
+wait 120
+peek 0x904EFC u16 area
+peek 0x802D74 u32 x_end
+peek 0x802D78 u32 z_end
+shot pit 1
+end

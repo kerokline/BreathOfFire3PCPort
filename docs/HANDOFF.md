@@ -613,8 +613,7 @@ _Verified 2026-09-24; the disc-only, A/B/C, state-hash, WAV and save lines 2026-
 ## In flight / uncommitted
 
 - **Pull requests and branches (2026-12-30).** None was open before the naming scan's. Branches kept on purpose, not for
-  merge: `gameplay/angel-tower-skip` (local; the Angel Tower skip measured and unexplained, IDEAS I32 P1),
-  `docs/linux-laptop-catalog` (local; what only the Linux laptop can run, offered when Linux checks come up),
+  merge: `docs/linux-laptop-catalog` (local; what only the Linux laptop can run, offered when Linux checks come up),
   `render/vulkan-toggle-v0` (local; DXVK against Microsoft's Direct3D 11) and `arm64/pi-taskstack` (on `origin`; the Pi's
   own task-switch probe). `git cherry origin/main <branch>` tells whether another holds something: the DCO rewrite makes
   an ancestry check useless (Traps).

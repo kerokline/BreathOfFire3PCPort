@@ -1786,6 +1786,14 @@ SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector
     return s;
 }
 
+std::wstring ConfigBehaviourWhyGrey(const Config& cfg, const char* name, const std::vector<std::string>* known) {
+    const std::vector<std::string> release = known ? std::vector<std::string>() : ConfigBehavioursKnown();
+    if (!ConfigBehavioursMissing({name}, known ? *known : release).empty())
+        return L"This version of the game does not have this option.";
+    if (ConfigListTurnsOff(cfg.off, name)) return L"off= in bof3x.ini turns off this option.";
+    return std::wstring();
+}
+
 bool ConfigSourcesHaveUsPlayStation(const std::vector<std::string>& sources) {
     for (const std::string& b : sources)
         if (b == "psx-us") return true;

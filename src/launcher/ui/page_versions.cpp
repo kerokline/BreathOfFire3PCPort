@@ -35,6 +35,7 @@ struct Boxes {
     unsigned stamp = 0;
 };
 Boxes g_boxes;
+int g_skip = 1;   // Angel Tower Skip (DIV-0278): 0 Enabled, 1 Disabled
 
 std::wstring WideAscii(const std::string& s) {
     std::wstring w;
@@ -178,6 +179,35 @@ float SuiteRows(Pages& p, std::size_t i, float y) {
     return y + kSuiteGap;
 }
 
+// Angel Tower Skip (DIV-0278; the owner, 2026-12-31): a behaviour in on=, not
+// a suite - no disc's data is needed, so it does not follow the install.
+void SkipRows(Pages& p, float y) {
+    const std::string why = PagesText(ConfigBehaviourWhyGrey(*p.cfg, kAngelTowerSkipBehaviour));
+    const char* const text =
+        "Enabled: After a battle in the room before, a battle can start behind the ledge and put the party on it. "
+        "The US and European PlayStation versions do this. Disabled: No battle starts there.";
+    const float text_h = LabelHeight(text, Dx(kTextW)) / Dy(1);
+    const float why_h = why.empty() ? 0 : 1 + LabelHeight(why.c_str(), Dx(kTextW)) / Dy(1);
+    GroupBegin("PlayStation tricks", 0, Dy(y), Dx(kBoxW), Dy(12 + 11 + text_h + why_h + 6));
+    Place(Dx(8), Dy(12));
+    Label("Angel Tower Skip:");
+    Place(Dx(84), Dy(11));
+    if (!why.empty()) Grey(why.c_str());
+    Radio("Enabled##angel-tower-skip", &g_skip, 0);
+    Place(Dx(156), Dy(11));
+    if (!why.empty()) Grey(why.c_str());
+    Radio("Disabled##angel-tower-skip", &g_skip, 1);
+    Place(Dx(kTextX), Dy(23));
+    Size(Dx(kTextW));
+    Label(text);
+    if (!why.empty()) {
+        Place(Dx(kTextX), Dy(23 + text_h + 1));
+        Size(Dx(kTextW));
+        Label(why.c_str());
+    }
+    GroupEnd();
+}
+
 }  // namespace
 
 void VersionsOpen(Pages& p) {
@@ -187,6 +217,7 @@ void VersionsOpen(Pages& p) {
     // Each suite's side as opt= plays it now (an empty opt= the default
     // layers, none of which is a suite's).
     SuitesRefresh(p);
+    g_skip = ConfigListTurnsOff(p.cfg->on, kAngelTowerSkipBehaviour) ? 0 : 1;
 }
 
 // The suites: a choice moves its layers in opt=; none chosen, opt= as read.
@@ -199,6 +230,7 @@ void VersionsApply(Pages& p) {
     if (p.chord >= 0) extra.emplace_back(kChordLayer, p.chord == 1);
     cfg.opt = SuitesOptEdit(cfg.opt, ConfigOptDefaultInstalled(p.game_dir, PagesDataRoot(p)), p.suites, p.choice, extra);
     cfg.psp = SuitesPspEdit(cfg.psp, p.suites, p.choice);   // DIV-0108: the code members
+    cfg.on = ConfigBehaviourEdit(cfg.on, kAngelTowerSkipBehaviour, g_skip == 0);
 }
 
 // The three suites, one under the other. The box is as high as its rows: the
@@ -223,6 +255,7 @@ void VersionsPage(Pages& p) {
     float y = first;
     for (std::size_t i = 0; i < p.suites.size(); ++i) y = SuiteRows(p, i, y);
     GroupEnd();
+    SkipRows(p, h + 6);
 }
 
 }  // namespace bof3x::ui
