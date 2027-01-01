@@ -889,8 +889,8 @@ inline constexpr Entry kEntries[kEntryCount] = {
      Tier::Extension, State::Active, 0, 256, 1, false, Player::Yes, 0, kLangAny},
     {277, "Under RecompLauncher: Play goes straight to the game",
      Tier::Extension, State::Active, 0, 257, 0, true, Player::Never, 0, kLangAny},
-    {278, "Angel Tower's skip can be turned on, as the Western PlayStation discs have it",
-     Tier::Extension, State::Active, 0, 257, 1, false, Player::Yes, kTowardPsx, kLangAny},
+    {278, "Angel Tower's skip works, as on the Western PlayStation discs",
+     Tier::Extension, State::Active, 0, 257, 1, true, Player::Yes, kTowardPsx, kLangAny},
 };
 
 // The switches of one entry.

@@ -14707,7 +14707,7 @@ site	src/game/effect/rest_4f_fuzz.cpp	579	global	B	at::kChapterByte4A	0x90384a	-
 site	src/game/effect/world_map.cpp	57	record	L	slot + index * effect_1a::at::kRecordSize	-	-	-	-	-	0
 site	src/game/effect/world_map.cpp	106	global	-	worldmap_area::at::kRecordAreasEnd	0x653a5c	-	inside	EffectKind07_States+0x10	unsigned long	0
 site	src/game/effect/world_map.cpp	122	global	LRest4f	rest_4f::at::kExitRecords	0x653924	-	inside	WorldMap_Records+0x14	unsigned long	0
-site	src/game/field/angel_tower_skip.cpp	47	global	At	inventory_ops::at::kCellMap	0x8c3d80	-	none	-	-	0
+site	src/game/field/angel_tower_skip.cpp	57	global	At	inventory_ops::at::kCellMap	0x8c3d80	-	none	-	-	0
 site	src/game/field/area_backdrop_fuzz.cpp	99	record	SetDword	prim + 4	-	-	-	-	-	1
 site	src/game/field/area_backdrop_fuzz.cpp	102	record	SetDword	prim + 8	-	-	-	-	-	1
 site	src/game/field/area_backdrop_fuzz.cpp	118	record	SetDword	prim + z	-	param	-	-	-	1

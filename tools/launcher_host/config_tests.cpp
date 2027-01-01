@@ -1157,19 +1157,20 @@ void TestSolo() {
         Check(bof3x::ConfigListTurnsOff(got, "SoloCharacter") == e.want, "  the result says what the box says", got);
     }
 
-    // the Release Differences page's Angel Tower Skip (DIV-0278): why it is grey
+    // the Release Differences page's Angel Tower Skip (DIV-0278): a code name
+    // in off=, on by default; why it is grey, and the page's edit of off=
     {
-        const std::vector<std::string> has = {bof3x::kAngelTowerSkipBehaviour}, lacks = {"SelfTestAlpha"};
-        bof3x::Config c;
-        Check(bof3x::ConfigBehaviourWhyGrey(c, bof3x::kAngelTowerSkipBehaviour, &has).empty(),
-              "Angel Tower Skip: it can be chosen");
-        Check(!bof3x::ConfigBehaviourWhyGrey(c, bof3x::kAngelTowerSkipBehaviour, &lacks).empty(),
-              "  a release without it: grey, the reason said");
-        c.off = "AngelTowerSkip";
-        Check(!bof3x::ConfigBehaviourWhyGrey(c, bof3x::kAngelTowerSkipBehaviour, &has).empty(),
-              "  off= names it: grey, the reason said");
-        Check(bof3x::ConfigBehavioursMissing({bof3x::kAngelTowerSkipBehaviour}, bof3x::ConfigBehavioursKnown()).empty(),
-              "  this release has it (src/hook/code_names.h)");
+        const std::string skip = bof3x::kAngelTowerSkipCode;
+        const std::vector<std::string> has = {skip}, lacks = {"SelfTestAlpha"};
+        Check(bof3x::ConfigCodeWhyGrey(skip.c_str(), "", &has).empty(), "Angel Tower Skip: it can be chosen");
+        Check(!bof3x::ConfigCodeWhyGrey(skip.c_str(), "", &lacks).empty(), "  a release without it: grey, the reason said");
+        Check(!bof3x::ConfigCodeWhyGrey(skip.c_str(), "PadReset," + skip, &has).empty(),
+              "  the preset turns it off: grey, the reason said");
+        Check(bof3x::ConfigCodeWhyGrey(skip.c_str(), "").empty(), "  this release has it (src/hook/code_names.h)");
+        Check(!bof3x::ConfigListTurnsOff(bof3x::Config().off, skip), "  on by default");
+        const std::string off = bof3x::ConfigBehaviourEdit("PadReset", skip, true);
+        Check(off == "PadReset," + skip, "  Disabled: its name added to off=", off);
+        Check(bof3x::ConfigBehaviourEdit(off, skip, false) == "PadReset", "  Enabled again: its name taken out");
     }
 
     // what the page greys
@@ -1990,8 +1991,9 @@ void TestPresetPlan() {
         // 96 with DIV-0248 (the state-by-name round's SaveCameFrom, merged 2026-11-26);
         // 96 again with DIV-0246 withdrawn (2026-11-30, Player never), from 97;
         // 97 with DIV-0264 (PsxSoundLevels, 2026-12-15);
-        // 98 with DIV-0266 (present=vsync, the original's flip at the refresh, 2026-12-17).
-        Check(off == 98, "as shipped, original: 98 entries off, as the tool's table", std::to_string(off));
+        // 98 with DIV-0266 (present=vsync, the original's flip at the refresh, 2026-12-17);
+        // 99 with DIV-0278 (the Angel Tower skip, 2026-12-31).
+        Check(off == 99, "as shipped, original: 99 entries off, as the tool's table", std::to_string(off));
         const std::vector<std::string> n = names(plan.off);
         Check(std::find(n.begin(), n.end(), "SunderLoop") != n.end() &&
                   std::find(n.begin(), n.end(), "Game_Clock") != n.end(),

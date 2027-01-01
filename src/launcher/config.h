@@ -694,8 +694,9 @@ std::string ConfigBehaviourEdit(const std::string& on, const std::string& name, 
 // characters, not text read from the game. The ids are BOF3X_SOLO's values.
 constexpr const char* kSoloBehaviour = "SoloCharacter";
 constexpr const char* kSoloIfPresentBehaviour = "SoloChampionIfPresent";
-// DIV-0278, the Release Differences page's Angel Tower Skip.
-constexpr const char* kAngelTowerSkipBehaviour = "AngelTowerSkip";
+// DIV-0278, the Release Differences page's Angel Tower Skip: a code name in
+// off=, on by default.
+constexpr const char* kAngelTowerSkipCode = "AngelTowerSkip";
 struct SoloChampion {
     const char* id;
     const wchar_t* label;
@@ -718,9 +719,11 @@ struct SoloState {
     std::wstring why;
 };
 SoloState ConfigSoloState(const Config& cfg, bool mode_ticked, const std::vector<std::string>* known = nullptr);
-// Why the behaviour `name` cannot be chosen: the release lacks it (`known` as
-// above), or off= names it. Empty when it can be.
-std::wstring ConfigBehaviourWhyGrey(const Config& cfg, const char* name, const std::vector<std::string>* known = nullptr);
+// Why the code name `name` cannot be chosen on a page: the release lacks it
+// (`known`; null: ConfigCodeNamesKnown), or the preset turns it off
+// (`preset_off`, PresetPlan::off). Empty when it can be.
+std::wstring ConfigCodeWhyGrey(const char* name, const std::string& preset_off,
+                               const std::vector<std::string>* known = nullptr);
 
 // IDEAS I76, the achievements setting (docs/retroachievements-feasibility.md 7):
 // achievements='s words in Achievements' order.
