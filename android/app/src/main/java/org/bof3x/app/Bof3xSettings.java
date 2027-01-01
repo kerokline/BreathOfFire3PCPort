@@ -1,6 +1,9 @@
-// The app's settings screen, and its one setting: the system bars shown or
-// hidden over the game (android_bars= in <home>/bof3x.ini; the default 0,
-// hidden). The screen is the game's flavour's alone, as the import's is, and
+// The app's settings screen. Its settings: the system bars shown or hidden
+// over the game (android_bars= in <home>/bof3x.ini; the default 0, hidden),
+// and fast transparency (fast_transparency=, the default 1 on Android;
+// DIV-0279), which the launcher's steps alone read. The notes below are on
+// the bars, the first setting; the file is written the same way for both.
+// The screen is the game's flavour's alone, as the import's is, and
 // shows in place of SDL's surface before SDL_main runs: from the import's
 // screen (its Settings button), and from the app's shortcut on its icon
 // (the extra bof3x.settings; res/xml/shortcuts.xml of src/gameDebug and
@@ -73,7 +76,12 @@ final class Bof3xSettings {
     private final Runnable onDone;
     private final int doneLabel;
 
+    /** Transparent effects in fewer render passes (launcher/config.cpp fast_transparency=): on with no line. */
+    static final String FAST_KEY = "fast_transparency";
+    static final String FAST_COMMENT = "# 1 transparent effects with less work for the graphics chip | 0 the exact colors (DIV-0279)";
+
     private Switch bars;
+    private Switch fast;
     private Button done;
     private TextView message;
 
@@ -114,12 +122,36 @@ final class Bof3xSettings {
         return shown;
     }
 
-    /** Puts android_bars=0|1 in the ini, every other line kept (see the top). */
+    /** The ini's fast_transparency=: the last line with 0 or 1, as the launcher reads it; true (on) with none. */
+    static boolean readFast(File home) {
+        File f = new File(home, INI);
+        if (!f.isFile()) return true;
+        boolean on = true;
+        try {
+            String text = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
+            for (String raw : text.split("\r\n|\n|\r", -1)) {
+                if (!FAST_KEY.equals(keyOf(raw))) continue;
+                String value = raw.substring(raw.indexOf('=') + 1).trim();
+                if (value.equals("1")) on = true;
+                else if (value.equals("0")) on = false;
+            }
+        } catch (IOException e) {
+            Log.e(TAG, f + " cannot be read; fast transparency is shown as on", e);
+            return true;
+        }
+        return on;
+    }
+
     static void writeBars(File home, boolean shown) throws IOException {
+        writeKey(home, KEY, shown ? "1" : "0", COMMENT);
+    }
+
+    /** Puts key=value in the ini, every other line kept (see the top). */
+    static void writeKey(File home, String key, String value, String comment) throws IOException {
         File f = new File(home, INI);
         String text = f.isFile() ? new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8) : "";
         String eol = text.contains("\r\n") ? "\r\n" : text.contains("\n") ? "\n" : "\r\n";
-        String line = KEY + "=" + (shown ? "1" : "0");
+        String line = key + "=" + value;
         StringBuilder out = new StringBuilder(text.length() + 160);
         boolean put = false;
         int at = 0;
@@ -129,7 +161,7 @@ final class Bof3xSettings {
             String whole = text.substring(at, end);
             String body = whole.endsWith("\n") ? whole.substring(0, whole.length() - 1) : whole;
             if (body.endsWith("\r")) body = body.substring(0, body.length() - 1);
-            if (KEY.equals(keyOf(body))) {
+            if (key.equals(keyOf(body))) {
                 if (!put) {
                     out.append(line).append(whole.substring(body.length()));
                     put = true;
@@ -141,7 +173,7 @@ final class Bof3xSettings {
         }
         if (!put) {
             if (out.length() > 0 && out.charAt(out.length() - 1) != '\n') out.append(eol);
-            out.append(COMMENT).append(eol).append(line).append(eol);
+            out.append(comment).append(eol).append(line).append(eol);
         }
         File next = new File(home, INI + ".new");
         try (FileOutputStream o = new FileOutputStream(next)) {
@@ -193,6 +225,19 @@ final class Bof3xSettings {
         help.setText(R.string.settings_bars_help);
         col.addView(help);
 
+        fast = new Switch(new ContextThemeWrapper(activity, android.R.style.Theme_DeviceDefault));
+        fast.setText(R.string.settings_fast);
+        fast.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        fast.setPadding(0, dp(12), 0, dp(6));
+        fast.setChecked(readFast(ini.getParentFile()));
+        fast.setFocusable(true);
+        fast.setOnCheckedChangeListener((view, on) -> fastChanged(on));
+        col.addView(fast, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+        TextView fastHelp = text(17);
+        fastHelp.setText(R.string.settings_fast_help);
+        col.addView(fastHelp);
+
         LinearLayout row = new LinearLayout(activity);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -235,6 +280,19 @@ final class Bof3xSettings {
         activity.setBarsShown(on);
     }
 
+    private void fastChanged(boolean on) {
+        try {
+            writeKey(ini.getParentFile(), FAST_KEY, on ? "1" : "0", FAST_COMMENT);
+            message.setText(activity.getString(R.string.settings_saved, ini.getPath()));
+        } catch (IOException e) {
+            Log.e(TAG, ini + " cannot be written", e);
+            message.setText(activity.getString(R.string.settings_write_failed, ini.getPath(), e.getMessage()));
+            fast.setOnCheckedChangeListener(null);
+            fast.setChecked(!on);
+            fast.setOnCheckedChangeListener((view, v) -> fastChanged(v));
+        }
+    }
+
     private void finish() {
         Log.i(TAG, "the settings screen ends");
         onDone.run();
@@ -248,7 +306,7 @@ final class Bof3xSettings {
     /** A pad's press with no control in focus: the switch takes it (see Bof3xImport.focusDefault). UI thread. */
     void focusDefault() {
         View focus = activity.getCurrentFocus();
-        if ((focus == bars || focus == done) && focus.isFocused()) return;
+        if ((focus == bars || focus == fast || focus == done) && focus.isFocused()) return;
         bars.requestFocusFromTouch();
     }
 }
